@@ -934,6 +934,9 @@
     store.set('positions', state.positions);
     changeSurah(1);
   });
+  audio.addEventListener('playing', function () {
+    pErr.hidden = true; pErr.textContent = '';
+  });
   audio.addEventListener('error', function () {
     if (!audio.src) return;
     pErr.hidden = false;
