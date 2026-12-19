@@ -173,8 +173,8 @@
 
   function buildTextIndex() {
     if (textIndex) return textIndex;
-    var T = embedText();
-    if (!T) return null;
+    var T = window.__LAQ_TEXT__;
+    if (!T || !T[1]) return null;
     var out = [];
     for (var n = 1; n <= 114; n++) {
       var arr = T[n] || [];
@@ -193,7 +193,7 @@
       ayahResults.hidden = false;
       arCount.textContent = '';
       arList.innerHTML = '<li class="ar-empty">جارٍ تجهيز فهرس النص…</li>';
-      loadText().then(function () { searchAyahs(q); }).catch(function () { });
+      loadAllText().then(function () { searchAyahs(q); }).catch(function () { });
       return;
     }
     var hits = [];
@@ -227,12 +227,12 @@
       var hit = !query || norm(s.name).indexOf(query) > -1 || norm(s.en).indexOf(query) > -1 || String(s.n) === query || norm(s.tr).indexOf(query) > -1;
       if (!hit) continue;
       out.push(
-        '<li><div class="surah-item" data-n="' + s.n + '" role="button" tabindex="0">' +
+        '<li><a class="surah-item" href="surah/' + s.n + '/" data-n="' + s.n + '">' +
           '<span class="num">' + toAr(s.n) + '</span>' +
           '<span class="body"><span class="nm">' + esc(s.name) + '</span>' +
           '<span class="mt">' + esc(s.type) + ' · ' + toAr(s.ayahs) + ' آية</span></span>' +
           '<button class="play" data-play="' + s.n + '" aria-label="تشغيل سورة ' + esc(s.name) + '">' + ICON.playSm + '</button>' +
-        '</div></li>'
+        '</a></li>'
       );
     }
     listEl.innerHTML = out.join('');
@@ -257,32 +257,57 @@
   }
 
   /* ---------- text loading ---------- */
-  var textPromise = null;
-  function embedText() {
-    var t = window.__LAQ_TEXT__;
-    return (t && t[1] && t[1].length) ? t : null;
-  }
-  function loadText() {
-    var t = embedText();
-    if (t) return Promise.resolve(t);
-    if (!textPromise) {
-      textPromise = new Promise(function (resolve, reject) {
-        var s = document.createElement('script');
-        s.src = 'quran-text.js';
-        s.async = true;
-        s.onload = function () { var x = embedText(); if (x) resolve(x); else reject(new Error('empty text')); };
-        s.onerror = function () { reject(new Error('text load failed')); };
-        document.head.appendChild(s);
-      });
-    }
-    return textPromise;
+  var BASEURL = (function () {
+    var sc = (document.currentScript && document.currentScript.src) || '';
+    return sc.replace(/app\.js(\?.*)?$/, '');
+  })();
+  var TX = window.__LAQ_TX || (window.__LAQ_TX = {});
+  var STATIC_SURAH = +(document.documentElement.getAttribute('data-surah') || 0);
+  (function seedFromPage() {
+    var el = document.getElementById('surah-data');
+    if (!el) return;
+    try {
+      var j = JSON.parse(el.textContent);
+      if (j && j.n && j.ayahs && j.ayahs.length) { TX[j.n] = j.ayahs; store.set('text.' + j.n, j.ayahs); }
+    } catch (e) { }
+  })();
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = src;
+      sc.async = true;
+      sc.onload = function () { resolve(); };
+      sc.onerror = function () { reject(new Error('load failed')); };
+      document.head.appendChild(sc);
+    });
   }
   function cacheKey(n) { return 'text.' + n; }
   function getCached(n) {
-    var t = embedText();
-    if (t && t[n] && t[n].length) return t[n];
+    if (TX[n] && TX[n].length) return TX[n];
     var c = store.get(cacheKey(n), null);
-    return (c && c.length) ? c : null;
+    if (c && c.length) { TX[n] = c; return c; }
+    return null;
+  }
+  function loadSurahText(n) {
+    var c = getCached(n);
+    if (c) return Promise.resolve(c);
+    return loadScript(BASEURL + 'text/' + n + '.js').then(function () {
+      var x = TX[n];
+      if (!x || !x.length) throw new Error('empty');
+      store.set(cacheKey(n), x);
+      return x;
+    });
+  }
+  var allTextPromise = null;
+  function loadAllText() {
+    if (window.__LAQ_TEXT__ && window.__LAQ_TEXT__[1]) return Promise.resolve(window.__LAQ_TEXT__);
+    if (allTextPromise) return allTextPromise;
+    allTextPromise = loadScript(BASEURL + 'quran-text.js').then(function () {
+      var t = window.__LAQ_TEXT__;
+      if (!t || !t[1]) throw new Error('empty');
+      return t;
+    }).catch(function (e) { allTextPromise = null; throw e; });
+    return allTextPromise;
   }
   function apiText(n) {
     return fetch(API + n + '/quran-uthmani', { cache: 'default' })
@@ -295,10 +320,7 @@
       });
   }
   function fetchText(n) {
-    return loadText().then(function (t) {
-      if (t && t[n] && t[n].length) return t[n];
-      return apiText(n);
-    }, function () { return apiText(n); });
+    return loadSurahText(n).catch(function () { return apiText(n); });
   }
 
   /* ---------- reader ---------- */
@@ -339,7 +361,7 @@
     readerName.textContent = 'سورة ' + m.name;
     readerMeta.textContent = m.type + ' · ' + toAr(m.ayahs) + ' آية';
     document.title = 'سورة ' + m.name + ' · ليلة القدر';
-    if (location.hash !== '#/surah/' + n) {
+    if (!(STATIC_SURAH === n && !location.hash) && location.hash !== '#/surah/' + n) {
       try { location.hash = '#/surah/' + n; } catch (e) { }
     }
     bindPlayerTo(n);
@@ -441,8 +463,15 @@
     return (i === 1 && n !== 1 && n !== 9) ? stripBasmala(t) : t;
   }
   function ayahRef(n, i) { return 'سورة ' + surahMeta(n).name + ' — الآية ' + toAr(i); }
+  function surahUrl(n) { return BASEURL + 'surah/' + n + '/'; }
   function ayahShareText(n, i) {
-    return '﴿' + ayahBody(n, i) + '﴾\n' + ayahRef(n, i);
+    return '﴿' + ayahBody(n, i) + '﴾\n' + ayahRef(n, i) + '\n' + surahUrl(n) + '?a=' + i;
+  }
+  function shareSurah() {
+    var n = state.surah || 1;
+    var t = 'سورة ' + surahMeta(n).name + ' — ليلة القدر\n' + surahUrl(n);
+    if (navigator.share) navigator.share({ text: t, url: surahUrl(n) }).catch(function () { });
+    else copyText(t).then(function () { toast('اتنسخ لينك السورة'); });
   }
   var toastTimer = null;
   function toast(msg) {
@@ -503,20 +532,17 @@
       .replace(/\n{3,}/g, '\n\n')
       .trim();
   }
-  function loadEmbedded(t) {
-    var all = window.__LAQ_TAFSIR__ || {};
-    var key = t.key === 'muyassar' ? 'ar.muyassar' : t.key;
-    if (all[key]) return Promise.resolve(all[key]);
-    if (tfLoading[t.key]) return tfLoading[t.key];
-    tfLoading[t.key] = new Promise(function (resolve, reject) {
-      var sc = document.createElement('script');
-      sc.src = t.file;
-      sc.async = true;
-      sc.onload = function () { delete tfLoading[t.key]; var x = (window.__LAQ_TAFSIR__ || {})[key]; x ? resolve(x) : reject(new Error('empty')); };
-      sc.onerror = function () { delete tfLoading[t.key]; reject(new Error('load failed')); };
-      document.head.appendChild(sc);
+  var TFM = window.__LAQ_TFM || (window.__LAQ_TFM = {});
+  function loadMuyassar(n) {
+    if (TFM[n] && TFM[n].length) return Promise.resolve(TFM[n]);
+    var c = store.get('tfm.' + n, null);
+    if (c && c.length) { TFM[n] = c; return Promise.resolve(c); }
+    return loadScript(BASEURL + 'tafsir/muyassar/' + n + '.js').then(function () {
+      var x = TFM[n];
+      if (!x || !x.length) throw new Error('empty');
+      store.set('tfm.' + n, x);
+      return x;
     });
-    return tfLoading[t.key];
   }
   function renderTfChips() {
     if (!tfChips) return;
@@ -533,11 +559,10 @@
     tfSrc.textContent = '';
     var n = selected.n, a = selected.a;
     if (t.embedded) {
-      loadEmbedded(t).then(function (d) {
+      loadMuyassar(n).then(function (arr) {
         if (!selected || selected.n !== n || selected.a !== a) return;
-        var arr = d.s && d.s[String(n)];
         tfText.textContent = (arr && arr[a - 1]) || 'لا يوجد تفسير لهذه الآية في هذا التفسير.';
-        tfSrc.textContent = 'المصدر: ' + (d.source || t.src);
+        tfSrc.textContent = 'المصدر: ' + t.src;
       }).catch(function () {
         tfText.textContent = 'التفسير مش محمّل على الجهاز ومفيش اتصال. اتصل بالنت مرة واحدة وهو هيتحفظ للاستخدام أوفلاين.';
       });
@@ -1162,6 +1187,7 @@
     var playBtn = e.target.closest('[data-play]');
     var row = e.target.closest('[data-n]');
     if (playBtn) {
+      e.preventDefault();
       var pn = +playBtn.getAttribute('data-play');
       openSurah(pn, {});
       bindPlayerTo(pn);
@@ -1174,7 +1200,7 @@
       gotoAyah(+gp[0], +gp[1]);
       return;
     }
-    if (row) openSurah(+row.getAttribute('data-n'), {});
+    if (row) { if (row.tagName === 'A') e.preventDefault(); openSurah(+row.getAttribute('data-n'), {}); }
   });
   listEl.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -1203,6 +1229,8 @@
     else showIndex();
   });
   $('btn-font').addEventListener('click', function () { openSheet(sheetSettings); });
+  var btnShare = $('btn-share');
+  if (btnShare) btnShare.addEventListener('click', shareSurah);
 
   btnPlay.addEventListener('click', togglePlay);
   if (playerMin) playerMin.addEventListener('click', function () {
@@ -1372,6 +1400,7 @@
 
   /* ---------- routing / init ---------- */
   function route() {
+    if (!location.hash && STATIC_SURAH) { openSurah(STATIC_SURAH, {}); return; }
     if ((location.hash || '') === '#/qadr') { showQadr(); return; }
     var m = /^#\/surah\/(\d+)/.exec(location.hash || '');
     if (m) {
@@ -1383,6 +1412,16 @@
     }
   }
   window.addEventListener('hashchange', route);
+
+  (function deepLink() {
+    var a = 0;
+    try { a = +(new URLSearchParams(location.search).get('a') || 0); } catch (e) { }
+    if (!a || !STATIC_SURAH) return;
+    setTimeout(function () {
+      gotoAyah(STATIC_SURAH, a);
+      openAyahSheet(STATIC_SURAH, a);
+    }, 500);
+  })();
 
   applyTheme();
   applyFont();
@@ -1408,8 +1447,5 @@
     });
   }
 
-  // Prefetch the embedded mushaf text after the index paints, so every surah opens offline.
-  setTimeout(function () { loadText().catch(function () { }); }, 1500);
-  // Warm the tafsir cache once the app is idle, so it reads offline too.
-  setTimeout(function () { if (tfByKey(tfSel).embedded) loadEmbedded(tfByKey(tfSel)).catch(function () { }); }, 6000);
+  // Nothing heavy is prefetched: surah text, tafsir and the full search index load on demand only.
 })();
