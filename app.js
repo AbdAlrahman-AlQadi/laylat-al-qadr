@@ -66,7 +66,7 @@
     if (m >= 60) { var h = Math.floor(m / 60); return h + ':' + String(m % 60).padStart(2, '0') + ':' + String(r).padStart(2, '0'); }
     return m + ':' + String(r).padStart(2, '0');
   }
-  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function norm(s) {
     return String(s)
       .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
@@ -102,6 +102,7 @@
   var sheetSettings = $('sheet-settings'), fontRange = $('font-range'), fontVal = $('font-val');
   var themeSwitch = $('theme-switch'), backdrop = $('backdrop'), preview = $('font-preview');
   var installBtn = $('install-btn');
+  var viewQadr = $('view-qadr'), qadrBody = $('qadr-body'), qadrBtn = $('qadr-btn'), qadrBack = $('qadr-back');
   var modeBtn = $('mode-btn'), dlBtn = $('dl-btn');
 
   var ICON = {
@@ -161,6 +162,7 @@
   function showIndex() {
     viewIndex.hidden = false;
     viewSurah.hidden = true;
+    if (viewQadr) viewQadr.hidden = true;
     renderContinue();
     document.title = 'ليلة القدر · المصحف';
     window.scrollTo(0, 0);
@@ -904,8 +906,43 @@
   }
   window.addEventListener('online', function () { pErr.hidden = true; });
 
+  /* ---------- laylat al-qadr mode ---------- */
+  function renderQadr() {
+    var data = window.__LAQ_QADR__ || [];
+    qadrBody.innerHTML = data.map(function (sec) {
+      return '<section class="q-sec">' +
+        '<h2 class="q-h">' + esc(sec.title) + '</h2>' +
+        sec.items.map(function (it, i) {
+          return '<div class="q-item">' +
+            '<p class="q-text">' + esc(it.text) + '</p>' +
+            '<div class="q-foot"><span class="q-src">' + esc(it.src) + '</span>' +
+            (it.copy ? '<button class="q-copy" type="button" data-copy="' + esc(it.text) + '">نسخ</button>' : '') +
+            '</div></div>';
+        }).join('') +
+        '</section>';
+    }).join('');
+  }
+  function showQadr() {
+    viewIndex.hidden = true;
+    viewSurah.hidden = true;
+    viewQadr.hidden = false;
+    if (location.hash !== '#/qadr') { try { location.hash = '#/qadr'; } catch (e) { } }
+    document.title = 'ليلة القدر · فضلها وعلاماتها';
+    window.scrollTo(0, 0);
+  }
+  if (qadrBtn) qadrBtn.addEventListener('click', showQadr);
+  if (qadrBack) qadrBack.addEventListener('click', function () {
+    if (location.hash && location.hash !== '#/') location.hash = '#/'; else showIndex();
+  });
+  qadrBody.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy]');
+    if (!b) return;
+    copyText(b.getAttribute('data-copy')).then(function () { toast('اتنسخ الدعاء'); });
+  });
+
   /* ---------- routing / init ---------- */
   function route() {
+    if ((location.hash || '') === '#/qadr') { showQadr(); return; }
     var m = /^#\/surah\/(\d+)/.exec(location.hash || '');
     if (m) {
       var n = +m[1];
@@ -921,6 +958,7 @@
   applyFont();
   renderList('');
   renderMarks();
+  renderQadr();
   updateModeBtn();
   updateDlBtn();
   fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {

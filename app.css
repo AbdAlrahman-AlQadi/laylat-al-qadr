@@ -211,3 +211,22 @@ input[type=range].font::-moz-range-thumb{width:18px;height:18px;border:0;border-
 .p-modes{display:flex;gap:8px;padding:8px 0 0;flex-wrap:wrap}
 .p-modes .reciter-btn.on{color:var(--gold);border-color:var(--gold);background:var(--gold-soft)}
 .ayah.playing{background:var(--gold-soft);border-radius:8px;box-shadow:inset 0 -2px 0 var(--gold)}
+
+/* ---- وضع ليلة القدر ---- */
+.qadr-card{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px 16px;padding:14px 16px;border-radius:18px;text-align:right;
+  background:linear-gradient(160deg,var(--gold-soft),transparent 70%),var(--surface);border:1px solid var(--line-strong);color:var(--text)}
+.qadr-card:active{background:var(--surface-2)}
+.qadr-card .q-ic{font-size:1.5rem;color:var(--gold);line-height:1}
+.qadr-card .q-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.qadr-card .q-t{font-size:1rem;font-weight:600}
+.qadr-card .q-s{font-size:.74rem;color:var(--muted)}
+.qadr-card .q-go{color:var(--gold);font-size:1.2rem}
+.q-sec{margin:6px 0 22px}
+.q-h{margin:0 4px 10px;font-size:1.02rem;color:var(--gold);font-weight:600}
+.q-item{padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);margin-bottom:10px}
+.q-text{margin:0;font-size:.98rem;line-height:2.1}
+.q-item:has(.q-text){font-family:inherit}
+.q-text:lang(ar){font-family:'Amiri Quran',serif}
+.q-foot{display:flex;align-items:center;gap:8px;margin-top:8px}
+.q-src{font-size:.7rem;color:var(--muted);line-height:1.7;flex:1}
+.q-copy{flex:none;border:1px solid var(--line-strong);border-radius:999px;padding:6px 14px;font-size:.74rem;color:var(--gold);min-height:32px}

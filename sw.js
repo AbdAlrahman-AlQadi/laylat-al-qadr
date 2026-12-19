@@ -1,4 +1,4 @@
-const CACHE = 'laylat-al-qadr-v1.4.0';
+const CACHE = 'laylat-al-qadr-v1.5.0';
 const AUDIO = 'laq-audio-v1';
 const SHELL = [
   './',
@@ -7,6 +7,7 @@ const SHELL = [
   './app.js',
   './surahs-data.js',
   './quran-text.js',
+  './qadr-data.js',
   './manifest.webmanifest',
   './fonts/amiri-quran.woff2',
   './icons/icon-192.png',
