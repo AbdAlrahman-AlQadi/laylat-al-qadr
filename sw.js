@@ -6,7 +6,6 @@ const SHELL = [
   './app.css',
   './app.js',
   './surahs-data.js',
-  './quran-text.js',
   './qadr-data.js',
   './juz-data.js',
   './manifest.webmanifest',
