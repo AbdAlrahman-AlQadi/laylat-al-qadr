@@ -1027,13 +1027,15 @@
     if (id === state.reciter) { closeSheets(); return; }
     var wasPlaying = !audio.paused && !!audio.src;
     var t = audio.currentTime || 0;
+    var cur = state.audioSurah || state.surah;
     state.reciter = id;
     store.set('reciter', id);
     renderReciters();
     updatePlayerText();
-    if (state.audioSurah) {
-      audio.src = audioUrl(state.audioSurah);
-      audio.load();
+    if (cur) {
+      audio.pause();
+      state.audioSurah = null;
+      bindPlayerTo(cur);
       audio.addEventListener('loadedmetadata', function once() {
         audio.removeEventListener('loadedmetadata', once);
         try { audio.currentTime = t; } catch (e) { }
