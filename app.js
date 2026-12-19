@@ -1434,7 +1434,7 @@
   if (sleepBtn) sleepBtn.textContent = sleepLabel();
   updateModeBtn();
   updateDlBtn();
-  fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+  fetch(BASEURL + 'version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
     var el = $('app-ver');
     if (el && v && v.version) el.textContent = 'الإصدار ' + v.version + ' · ' + v.build;
   }).catch(function () { });
