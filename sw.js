@@ -1,4 +1,5 @@
-const CACHE = 'laylat-al-qadr-v1.3.0';
+const CACHE = 'laylat-al-qadr-v1.4.0';
+const AUDIO = 'laq-audio-v1';
 const SHELL = [
   './',
   './index.html',
@@ -28,8 +29,15 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Audio: never cache, stream straight through (large files, range requests).
-  if (url.hostname.endsWith('mp3quran.net')) return;
+  // Audio: serve a downloaded surah from the audio cache first, otherwise stream through.
+  if (url.hostname.endsWith('mp3quran.net') || url.hostname.endsWith('islamic.network')) {
+    e.respondWith(
+      caches.open(AUDIO).then(function (c) {
+        return c.match(req).then(function (hit) { return hit || fetch(req); });
+      }).catch(function () { return fetch(req); })
+    );
+    return;
+  }
 
   // Quran text API: cache first, then network, so opened surahs stay readable offline.
   if (url.hostname.endsWith('alquran.cloud')) {
