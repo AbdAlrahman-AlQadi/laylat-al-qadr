@@ -34,12 +34,21 @@
       <div class="rule" aria-hidden="true"></div>
     </header>
 
-    <div id="continue" class="continue" hidden>
-      <div>
-        <div class="c-label">متابعة القراءة</div>
-        <div class="c-title" id="continue-title">—</div>
-      </div>
-      <button id="continue-btn" class="c-btn" type="button">متابعة</button>
+    <div class="row3">
+      <button id="continue" class="mini m-cont" type="button" hidden>
+        <span class="m-l">متابعة</span>
+        <span class="m-t" id="continue-title">—</span>
+        <span class="m-s" id="continue-ayah"></span>
+      </button>
+      <button id="qadr-btn" class="mini m-qadr" type="button">
+        <span class="m-l">دعاء</span>
+        <span class="m-ic" aria-hidden="true">☾</span>
+      </button>
+      <button id="wird" class="mini m-wird" type="button">
+        <span class="m-l">ورد اليوم</span>
+        <span class="m-c" id="wird-count">—</span>
+        <span class="w-bar"><i id="wird-fill"></i></span>
+      </button>
     </div>
 
     <div id="marks" class="marks" hidden>
@@ -48,21 +57,6 @@
         <span class="mk-c" id="marks-count"></span>
       </div>
       <ul id="marks-list" class="marks-list"></ul>
-    </div>
-
-    <button id="qadr-btn" class="qadr-card" type="button">
-      <span class="q-ic" aria-hidden="true">☾</span>
-      <span class="q-tx">
-        <span class="q-t">ليلة القدر</span>
-        <span class="q-s">فضلها وعلاماتها ودعاؤها وخطة العشر الأواخر</span>
-      </span>
-      <span class="q-go" aria-hidden="true">‹</span>
-    </button>
-
-    <div id="wird" class="wird" hidden>
-      <div class="w-top"><span class="w-l">ورد اليوم</span><span class="w-c" id="wird-count"></span></div>
-      <div class="w-bar"><i id="wird-fill"></i></div>
-      <button class="w-goal" id="wird-goal" type="button">الهدف ٢٠ آية</button>
     </div>
 
     <div class="searchwrap">
@@ -133,10 +127,15 @@
         <div class="p-name" id="p-name">—</div>
         <div class="p-sub" id="p-sub">—</div>
       </div>
-      <button class="reciter-btn" id="reciter-btn" type="button" aria-label="اختيار القارئ">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
-        <span id="reciter-name">القارئ</span>
-      </button>
+      <div class="p-right">
+        <button class="reciter-btn" id="reciter-btn" type="button" aria-label="اختيار القارئ">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+          <span id="reciter-name">القارئ</span>
+        </button>
+        <button class="reciter-btn p-min" id="player-min" type="button" aria-label="إغلاق شريط التشغيل">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
     </div>
     <div class="p-modes">
       <button class="reciter-btn" id="mode-btn" type="button" aria-pressed="false">سورة كاملة</button>
@@ -204,6 +203,11 @@
     </div>
   </div>
 </div>
+
+<button id="player-fab" class="pfab" type="button" hidden>
+  <span class="pfab-ic" id="player-fab-ic" aria-hidden="true"></span>
+  <span class="pfab-tx" id="player-fab-tx">التلاوة</span>
+</button>
 
 <div id="toast" class="toast" hidden></div>
 

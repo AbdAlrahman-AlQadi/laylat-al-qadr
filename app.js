@@ -49,6 +49,7 @@
     audioMode: store.get('audioMode', 'surah'),
     audioAyah: 1,
     downloading: false,
+    playerCollapsed: false,
     hlAyah: 0,
     repeat: { on: false, from: 0, to: 0, times: 0, left: 0 },
     sleepAt: 0,
@@ -95,7 +96,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var viewIndex = $('view-index'), viewSurah = $('view-surah');
   var listEl = $('surah-list'), searchEl = $('search'), noRes = $('no-results');
-  var contEl = $('continue'), contTitle = $('continue-title'), contBtn = $('continue-btn');
+  var contEl = $('continue'), contTitle = $('continue-title'), contAyah = $('continue-ayah');
+  var playerMin = $('player-min'), fab = $('player-fab'), fabTx = $('player-fab-tx'), fabIc = $('player-fab-ic');
   var readerBody = $('reader-body'), readerName = $('reader-name'), readerMeta = $('reader-meta');
   var playerEl = $('player'), pName = $('p-name'), pSub = $('p-sub');
   var seekEl = $('seek'), tCur = $('t-cur'), tDur = $('t-dur');
@@ -240,7 +242,8 @@
   function renderContinue() {
     if (!state.last || !state.last.n) { contEl.hidden = true; return; }
     var m = surahMeta(state.last.n);
-    contTitle.textContent = 'سورة ' + m.name + ' · الآية ' + toAr(state.last.ayah || 1);
+    contTitle.textContent = 'سورة ' + m.name;
+    if (contAyah) contAyah.textContent = 'الآية ' + toAr(state.last.ayah || 1);
     contEl.hidden = false;
   }
 
@@ -584,7 +587,7 @@
   function srcFor(n, a) { return ayahMode() ? ayahUrl(n, a) : audioUrl(n); }
 
   function bindPlayerTo(n) {
-    playerEl.hidden = false;
+    playerEl.hidden = !!state.playerCollapsed;
     if (state.audioMode === 'ayah' && !hasAyahAudio()) state.audioMode = 'surah';
     if (state.audioSurah === n && audio.src) { updatePlayerText(); return; }
     var wasPlaying = !audio.paused && !!audio.src;
@@ -647,6 +650,18 @@
     var playing = audio.src && !audio.paused && !audio.ended;
     btnPlay.innerHTML = playing ? ICON.pause : ICON.play;
     btnPlay.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
+    updateFab();
+  }
+  function updateFab() {
+    if (!fab) return;
+    var show = state.playerCollapsed && !!state.audioSurah;
+    fab.hidden = !show;
+    if (!show) return;
+    var m = surahMeta(state.audioSurah);
+    var playing = !!audio.src && !audio.paused && !audio.ended;
+    fabTx.textContent = 'سورة ' + m.name + ' · ' + (playing ? 'شغال' : 'متوقف');
+    fab.classList.toggle('on', playing);
+    if (fabIc) fabIc.innerHTML = playing ? ICON.pause : ICON.play;
   }
 
   function playAudio() {
@@ -990,9 +1005,10 @@
     var w = getWird();
     var pct = Math.min(100, Math.round(w.count * 100 / w.goal));
     wirdEl.hidden = false;
-    wirdCount.textContent = toAr(w.count) + ' / ' + toAr(w.goal) + ' آية' + (pct >= 100 ? ' ✓' : '');
+    wirdCount.textContent = toAr(w.count) + '/' + toAr(w.goal) + (pct >= 100 ? ' ✓' : '');
     wirdFill.style.width = pct + '%';
     if (wirdGoal) wirdGoal.textContent = 'الهدف ' + toAr(w.goal) + ' آية';
+    wirdEl.setAttribute('aria-label', 'ورد اليوم ' + toAr(w.count) + ' من ' + toAr(w.goal) + ' آية، اضغط لتغيير الهدف');
   }
 
   /* ---------- sheets ---------- */
@@ -1082,7 +1098,7 @@
     gotoAyah(+p[0], +p[1]);
   });
 
-  contBtn.addEventListener('click', function () {
+  contEl.addEventListener('click', function () {
     if (state.last) openSurah(state.last.n, { restore: true });
   });
 
@@ -1093,6 +1109,17 @@
   $('btn-font').addEventListener('click', function () { openSheet(sheetSettings); });
 
   btnPlay.addEventListener('click', togglePlay);
+  if (playerMin) playerMin.addEventListener('click', function () {
+    state.playerCollapsed = true;
+    playerEl.hidden = true;
+    updateFab();
+    toast('اتقفل شريط التشغيل — الصوت شغال');
+  });
+  if (fab) fab.addEventListener('click', function () {
+    state.playerCollapsed = false;
+    if (state.audioSurah) playerEl.hidden = false;
+    updateFab();
+  });
   if (modeBtn) modeBtn.addEventListener('click', function () { setAudioMode(ayahMode() ? 'surah' : 'ayah'); });
   if (dlBtn) dlBtn.addEventListener('click', downloadSurah);
   btnPrev.addEventListener('click', function () { changeSurah(-1); });
@@ -1166,11 +1193,12 @@
     var next = cur === 0 ? 15 : cur === 15 ? 30 : cur === 30 ? 60 : 0;
     setSleep(next);
   });
-  if (wirdGoal) wirdGoal.addEventListener('click', function () {
+  if (wirdEl) wirdEl.addEventListener('click', function () {
     var w = getWird();
     w.goal = w.goal === 20 ? 50 : w.goal === 50 ? 100 : w.goal === 100 ? 10 : 20;
     store.set('wird', w);
     renderWird();
+    toast('الهدف ' + toAr(w.goal) + ' آية');
   });
   actMark.addEventListener('click', function () {
     if (!selected) return;
@@ -1260,6 +1288,7 @@
   renderQadr();
   renderWird();
   syncRepeatUI();
+  updateFab();
   if (sleepBtn) sleepBtn.textContent = sleepLabel();
   updateModeBtn();
   updateDlBtn();

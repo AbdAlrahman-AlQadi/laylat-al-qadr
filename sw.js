@@ -1,4 +1,4 @@
-const CACHE = 'laylat-al-qadr-v1.8.0';
+const CACHE = 'laylat-al-qadr-v1.9.0';
 const AUDIO = 'laq-audio-v1';
 const SHELL = [
   './',

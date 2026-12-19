@@ -261,3 +261,30 @@ input[type=range].font::-moz-range-thumb{width:18px;height:18px;border:0;border-
 .w-bar{height:6px;border-radius:99px;background:var(--line-strong);overflow:hidden}
 .w-bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .3s}
 .w-goal{margin-top:8px;font-size:.72rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px;min-height:30px}
+
+/* ---- صف الكروت التلاتة + قفل شريط التشغيل ---- */
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 16px 14px}
+.mini{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;
+  padding:10px;border-radius:16px;background:var(--surface);border:1px solid var(--line-strong);
+  min-height:74px;text-align:right;color:var(--text);overflow:hidden}
+.mini:active{background:var(--surface-2)}
+.mini[hidden]{display:none}
+.m-l{font-size:.6rem;color:var(--gold);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.m-t{font-size:.78rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.m-s{font-size:.64rem;color:var(--muted);white-space:nowrap}
+.m-qadr{align-items:center;justify-content:center;gap:2px}
+.m-ic{font-size:1.25rem;color:var(--gold);line-height:1}
+.m-wird{align-items:stretch;justify-content:center}
+.m-c{font-size:.72rem;color:var(--text);font-variant-numeric:tabular-nums}
+.m-wird .w-bar{display:block;height:5px;border-radius:99px;background:var(--line-strong);overflow:hidden;margin-top:2px}
+.m-wird .w-bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .3s}
+.p-right{display:flex;align-items:center;gap:6px;flex:none}
+.p-min{padding:8px 10px;min-height:34px}
+.pfab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:70;
+  display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:var(--surface);
+  border:1px solid var(--gold);color:var(--text);box-shadow:0 8px 26px rgba(0,0,0,.45);max-width:88vw}
+.pfab[hidden]{display:none}
+.pfab-ic{display:grid;place-items:center;width:20px;height:20px;color:var(--gold)}
+.pfab-ic svg{width:16px;height:16px}
+.pfab-tx{font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.pfab.on{box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 0 2px var(--gold-soft)}
