@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /sw.js
+
+Sitemap: https://laylat-al-qadr.pages.dev/sitemap.xml
