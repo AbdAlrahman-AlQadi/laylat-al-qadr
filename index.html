@@ -66,8 +66,19 @@
       </div>
     </div>
 
+    <div class="segbar" role="tablist" aria-label="عرض الفهرس">
+      <button class="seg on" id="seg-surah" role="tab" aria-selected="true" type="button">سور</button>
+      <button class="seg" id="seg-juz" role="tab" aria-selected="false" type="button">أجزاء</button>
+      <button class="seg" id="seg-hizb" role="tab" aria-selected="false" type="button">أحزاب</button>
+    </div>
+
     <ol id="surah-list" class="surah-list"></ol>
     <p id="no-results" class="empty" hidden>لا توجد سورة بهذا الاسم</p>
+
+    <div id="ayah-results" class="ayah-results" hidden>
+      <div class="ar-head">نتائج في نص المصحف <span id="ar-count"></span></div>
+      <ul id="ar-list" class="ar-list"></ul>
+    </div>
 
     <div class="index-foot">
       <div>النص العثماني كاملًا مضمَّن في التطبيق · مصدره alquran.cloud (رسم عثماني) · التلاوات من mp3quran.net</div>
@@ -200,6 +211,7 @@
 
 <script src="surahs-data.js"></script>
 <script src="qadr-data.js"></script>
+<script src="juz-data.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

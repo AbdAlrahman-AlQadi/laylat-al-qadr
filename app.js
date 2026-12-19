@@ -102,6 +102,8 @@
   var sheetSettings = $('sheet-settings'), fontRange = $('font-range'), fontVal = $('font-val');
   var themeSwitch = $('theme-switch'), backdrop = $('backdrop'), preview = $('font-preview');
   var installBtn = $('install-btn');
+  var segSurah = $('seg-surah'), segJuz = $('seg-juz'), segHizb = $('seg-hizb');
+  var ayahResults = $('ayah-results'), arList = $('ar-list'), arCount = $('ar-count');
   var viewQadr = $('view-qadr'), qadrBody = $('qadr-body'), qadrBtn = $('qadr-btn'), qadrBack = $('qadr-back');
   var modeBtn = $('mode-btn'), dlBtn = $('dl-btn');
 
@@ -132,7 +134,85 @@
   }
 
   /* ---------- index ---------- */
+  var idxMode = 'surah';
+  var textIndex = null;
+
+  function setIdxMode(m) {
+    idxMode = m;
+    [[segSurah, 'surah'], [segJuz, 'juz'], [segHizb, 'hizb']].forEach(function (pair) {
+      if (!pair[0]) return;
+      var on = pair[1] === m;
+      pair[0].classList.toggle('on', on);
+      pair[0].setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    renderList(searchEl.value);
+  }
+
+  function renderJuzList(which) {
+    var D = window.__LAQ_JUZ__ || {};
+    var arr = which === 'juz' ? (D.juz || []) : (D.hizb || []);
+    var label = which === 'juz' ? 'الجزء ' : 'الحزب ';
+    var out = arr.map(function (ref, i) {
+      var m = surahMeta(ref[0]);
+      return '<li><div class="surah-item" data-goto="' + ref[0] + ':' + ref[1] + '" role="button" tabindex="0">' +
+        '<span class="num">' + toAr(i + 1) + '</span>' +
+        '<span class="body"><span class="nm">' + label + toAr(i + 1) + '</span>' +
+        '<span class="mt">يبدأ من سورة ' + esc(m.name) + ' · الآية ' + toAr(ref[1]) + '</span></span>' +
+        '</div></li>';
+    });
+    listEl.innerHTML = out.join('');
+    noRes.hidden = arr.length > 0;
+  }
+
+  function buildTextIndex() {
+    if (textIndex) return textIndex;
+    var T = embedText();
+    if (!T) return null;
+    var out = [];
+    for (var n = 1; n <= 114; n++) {
+      var arr = T[n] || [];
+      for (var i = 0; i < arr.length; i++) out.push({ n: n, a: i + 1, t: norm(arr[i]) });
+    }
+    textIndex = out;
+    return out;
+  }
+
+  function searchAyahs(q) {
+    var query = norm(q || '');
+    if (!ayahResults) return;
+    if (query.length < 3) { ayahResults.hidden = true; arList.innerHTML = ''; return; }
+    var idx = buildTextIndex();
+    if (!idx) {
+      ayahResults.hidden = false;
+      arCount.textContent = '';
+      arList.innerHTML = '<li class="ar-empty">جارٍ تجهيز فهرس النص…</li>';
+      loadText().then(function () { searchAyahs(q); }).catch(function () { });
+      return;
+    }
+    var hits = [];
+    for (var i = 0; i < idx.length && hits.length < 60; i++) {
+      if (idx[i].t.indexOf(query) > -1) hits.push(idx[i]);
+    }
+    ayahResults.hidden = false;
+    arCount.textContent = hits.length ? '(' + toAr(hits.length) + (hits.length === 60 ? '+' : '') + ')' : '';
+    if (!hits.length) { arList.innerHTML = '<li class="ar-empty">مفيش آية فيها الكلمة دي</li>'; return; }
+    arList.innerHTML = hits.map(function (h) {
+      var body = ayahBody(h.n, h.a);
+      var plain = norm(body);
+      var pos = plain.indexOf(query);
+      var snippet = body;
+      if (pos > -1) {
+        var start = Math.max(0, pos - 40), end = Math.min(plain.length, pos + query.length + 60);
+        snippet = (start > 0 ? '… ' : '') + plain.slice(start, end) + (end < plain.length ? ' …' : '');
+      }
+      return '<li class="ar-row" data-goto="' + h.n + ':' + h.a + '" role="button" tabindex="0">' +
+        '<span class="ar-ref">' + esc('سورة ' + surahMeta(h.n).name + ' · ' + toAr(h.a)) + '</span>' +
+        '<span class="ar-tx">' + esc(snippet) + '</span></li>';
+    }).join('');
+  }
+
   function renderList(q) {
+    if (idxMode === 'juz' || idxMode === 'hizb') { renderJuzList(idxMode); return; }
     var query = norm(q || '');
     var out = [];
     for (var i = 0; i < SURAHS.length; i++) {
@@ -794,6 +874,12 @@
       playAudio();
       return;
     }
+    var g = e.target.closest('[data-goto]');
+    if (g) {
+      var gp = g.getAttribute('data-goto').split(':');
+      gotoAyah(+gp[0], +gp[1]);
+      return;
+    }
     if (row) openSurah(+row.getAttribute('data-n'), {});
   });
   listEl.addEventListener('keydown', function (e) {
@@ -803,7 +889,16 @@
     }
   });
 
-  searchEl.addEventListener('input', function () { renderList(searchEl.value); });
+  searchEl.addEventListener('input', function () { renderList(searchEl.value); searchAyahs(searchEl.value); });
+  if (segSurah) segSurah.addEventListener('click', function () { setIdxMode('surah'); });
+  if (segJuz) segJuz.addEventListener('click', function () { setIdxMode('juz'); });
+  if (segHizb) segHizb.addEventListener('click', function () { setIdxMode('hizb'); });
+  if (arList) arList.addEventListener('click', function (e) {
+    var row = e.target.closest('[data-goto]');
+    if (!row) return;
+    var p = row.getAttribute('data-goto').split(':');
+    gotoAyah(+p[0], +p[1]);
+  });
 
   contBtn.addEventListener('click', function () {
     if (state.last) openSurah(state.last.n, { restore: true });
