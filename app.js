@@ -671,9 +671,12 @@
   function ayahMode() { return state.audioMode === 'ayah' && hasAyahAudio(); }
   function hasSync() { return !!reciter().qdc; }
   var TM = {};
+  function tmKey(n) { return 'tm.' + (reciter().qdc || 0) + '.' + n; }
   function loadTimings(n) {
     if (TM[n]) return Promise.resolve(TM[n]);
     var id = reciter().qdc;
+    var cached = store.get(tmKey(n), null);
+    if (cached && cached.url && cached.t && cached.t.length) { TM[n] = cached; return Promise.resolve(cached); }
     var u = 'https://api.qurancdn.com/api/qdc/audio/reciters/' + id + '/audio_files?chapter=' + n + '&segments=true';
     return fetch(u, { cache: 'default' }).then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);
@@ -686,6 +689,7 @@
       }).sort(function (x, y) { return x.from - y.from; });
       var out = { url: f.audio_url, t: t };
       TM[n] = out;
+      store.set(tmKey(n), out);
       return out;
     });
   }
@@ -707,6 +711,36 @@
   }
   function srcFor(n, a) { return ayahMode() ? ayahUrl(n, a) : audioUrl(n); }
 
+  var swapPending = null;
+  function readyUrl(n, a) {
+    if (!ayahMode() && hasSync()) {
+      var d = TM[n];
+      if (d && d.url) return d.url;
+    }
+    return srcFor(n, a);
+  }
+  function swapTo(url, n) {
+    var at = audio.currentTime || 0;
+    var playing = !!audio.src && !audio.paused && !audio.ended;
+    swapPending = { n: n, at: at };
+    audio.src = url;
+    audio.load();
+    if (playing) playAudio();
+  }
+  function upgradeToSync(n) {
+    if (ayahMode() || !hasSync()) return;
+    if (state.audioSurah !== n) return;
+    var d0 = TM[n];
+    if (d0 && d0.url) {
+      if (audio.src !== d0.url) swapTo(d0.url, n);
+      return;
+    }
+    loadTimings(n).then(function (d) {
+      if (!d || !d.url || state.audioSurah !== n || ayahMode()) return;
+      if (audio.src === d.url) return;
+      swapTo(d.url, n);
+    }).catch(function () { });
+  }
   function bindPlayerTo(n) {
     playerEl.hidden = !!state.playerCollapsed;
     if (state.audioMode === 'ayah' && !hasAyahAudio()) state.audioMode = 'surah';
@@ -718,27 +752,13 @@
     state.audioAyah = a;
     state.hlAyah = 0;
     pErr.hidden = true;
-    if (!ayahMode() && hasSync()) {
-      updatePlayerText();
-      highlightAyah(0);
-      loadTimings(n).then(function (d) {
-        if (state.audioSurah !== n) return;
-        audio.src = d.url;
-        audio.load();
-        if (wasPlaying) playAudio();
-      }).catch(function () {
-        if (state.audioSurah !== n) return;
-        audio.src = audioUrl(n);
-        audio.load();
-        if (wasPlaying) playAudio();
-      });
-      return;
-    }
-    audio.src = srcFor(n, a);
+    swapPending = null;
+    audio.src = readyUrl(n, a);
     audio.load();
     updatePlayerText();
     highlightAyah(ayahMode() ? a : 0);
     if (wasPlaying) playAudio();
+    upgradeToSync(n);
   }
 
   function highlightAyah(a) {
@@ -803,24 +823,12 @@
     state.audioAyah = 1;
     state.hlAyah = 0;
     pErr.hidden = true;
-    if (!ayahMode() && hasSync()) {
-      updatePlayerText();
-      loadTimings(n).then(function (d) {
-        if (state.audioSurah !== n) return;
-        audio.src = d.url;
-        audio.load();
-        if (wasPlaying) playAudio();
-      }).catch(function () {
-        audio.src = audioUrl(n);
-        audio.load();
-        if (wasPlaying) playAudio();
-      });
-    } else {
-      audio.src = srcFor(n, 1);
-      audio.load();
-      updatePlayerText();
-      if (wasPlaying) playAudio();
-    }
+    swapPending = null;
+    audio.src = readyUrl(n, 1);
+    audio.load();
+    updatePlayerText();
+    if (wasPlaying) playAudio();
+    upgradeToSync(n);
     if (!viewSurah.hidden) openSurah(n, {});
   }
 
@@ -858,9 +866,14 @@
 
   audio.addEventListener('loadedmetadata', function () {
     state.duration = audio.duration || 0;
-    var saved = state.positions[posKey(state.audioSurah)] || 0;
-    if (saved > 5 && state.duration && saved < state.duration - 8) {
-      try { audio.currentTime = saved; } catch (e) { }
+    var sp = swapPending; swapPending = null;
+    if (sp && sp.n === state.audioSurah) {
+      try { audio.currentTime = sp.at || 0; } catch (e) { }
+    } else {
+      var saved = state.positions[posKey(state.audioSurah)] || 0;
+      if (saved > 5 && state.duration && saved < state.duration - 8) {
+        try { audio.currentTime = saved; } catch (e) { }
+      }
     }
     updateSeek();
     if ('mediaSession' in navigator) {
