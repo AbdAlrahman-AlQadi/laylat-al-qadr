@@ -294,7 +294,7 @@ input[type=range].font::-moz-range-thumb{width:18px;height:18px;border:0;border-
 .tf-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .tf-name{font-size:.72rem;color:var(--gold);font-weight:600}
 .tf-more{margin-inline-start:auto;font-size:.68rem;color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:4px 10px;min-height:26px}
-.tf-tx{margin:0;font-size:.9rem;line-height:2;color:var(--text)}
+.tf-tx{margin:0;font-size:.9rem;line-height:2;color:var(--text);max-height:30dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .tf-src{margin-top:8px;font-size:.66rem;color:var(--muted);line-height:1.7}
 .tf-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .tf-chips::-webkit-scrollbar{display:none}
