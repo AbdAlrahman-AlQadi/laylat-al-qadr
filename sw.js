@@ -26,6 +26,20 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+
+// Offline shell for a page that was never opened: serve the cached index.html with a
+// <base> so its relative asset paths resolve from the site root on any host.
+function offlineShell() {
+  const url = new URL('./index.html', self.registration.scope).toString();
+  return caches.match(url).then((hit) => {
+    if (!hit) return new Response('', { status: 504 });
+    return hit.text().then((html) => new Response(
+      html.replace(/<head>/i, '<head><base href="' + self.registration.scope + '">'),
+      { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+    ));
+  }).catch(() => new Response('', { status: 504 }));
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -68,11 +82,16 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== location.origin) return;
 
   // App shell: network first, fall back to cache (offline).
-  e.respondWith(
-    fetch(req).then((res) => {
+  const fallback = () => caches.match(req).then((hit) => hit || offlineShell());
+  let net;
+  try {
+    net = fetch(req).then((res) => {
       const copy = res.clone();
       caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
       return res;
-    }).catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
-  );
+    });
+  } catch (err) {
+    net = Promise.reject(err);
+  }
+  e.respondWith(net.catch(fallback));
 });
