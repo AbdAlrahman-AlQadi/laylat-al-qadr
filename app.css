@@ -321,3 +321,6 @@ a.surah-item{text-decoration:none;color:inherit;display:flex;align-items:center;
 .off-meta{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:.74rem;color:var(--muted)}
 .off-cancel{border:0;background:none;color:var(--gold);font-family:inherit;font-size:.74rem;padding:2px 4px}
 .off-del{margin:0 12px 12px;width:calc(100% - 24px);padding:10px;border:1px solid var(--line-strong);border-radius:12px;background:none;color:#e08b8b;font-family:inherit;font-size:.82rem}
+.off-tf{display:flex;flex-direction:column;gap:3px;margin:0 12px 10px;width:calc(100% - 24px);padding:10px;border:1px dashed var(--line-strong);border-radius:12px;background:none;color:var(--text);font-family:inherit;font-size:.8rem;text-align:center}
+.off-tf b{font-weight:700}
+.off-tf span{font-size:.68rem;color:var(--muted)}

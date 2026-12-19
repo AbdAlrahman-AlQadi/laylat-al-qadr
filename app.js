@@ -24,7 +24,8 @@
     { id: 'hudhaifi', name: 'علي بن عبدالرحمن الحذيفي', note: 'مرتل', path: 'ali-hudhaifi/r1/', py: { e: 'ar.hudhaify', q: 64 } },
     { id: 'rifai',    name: 'هاني الرفاعي',       note: 'مرتل', path: 'hani-rifai/r1/', py: { e: 'ar.hanirifai', q: 64 }, qdc: 5 },
     { id: 'banna',    name: 'محمود علي البنا',    note: 'مرتل', path: 'mahmoud-banna/r1/' },
-    { id: 'abkar',    name: 'إدريس أبكر',         note: 'مرتل', path: 'idrees-abkar/r1/' }
+    { id: 'abkar',    name: 'إدريس أبكر',         note: 'مرتل', path: 'idrees-abkar/r1/' },
+    { id: 'jaber',    name: 'علي جابر',           note: 'مرتل', path: 'ali-jaber/r1/' }
   ];
 
   /* ---------- storage ---------- */
@@ -976,7 +977,7 @@
   var offStateEl = $('off-state'), offFullBtn = $('off-full'), offSurahBtn = $('off-surah'),
     offProgEl = $('off-prog'), offBarEl = $('off-bar'), offPctEl = $('off-pct'),
     offCancelBtn = $('off-cancel'), offDelBtn = $('off-del'),
-    offSurahLabel = $('off-surah-label'), offSurahSz = $('off-surah-sz');
+    offSurahLabel = $('off-surah-label'), offSurahSz = $('off-surah-sz'), offTfBtn = $('off-tf');
 
   function offOk() { return typeof caches !== 'undefined' && !!caches.open; }
   function offTextUrl(n) { return BASEURL + 'text/' + n + '.js'; }
@@ -992,11 +993,13 @@
           var m = r.url.match(/\/text\/(\d+)\.js$/);
           if (m) list.push(+m[1]);
         });
+        var tfCount = 0;
+        keys.forEach(function (r) { if (/\/tafsir\/muyassar\/\d+\.js$/.test(r.url)) tfCount++; });
         return Promise.all(keys.map(function (r) {
           return c.match(r).then(function (res) { return res ? res.clone().blob() : null; })
             .then(function (b) { return b ? b.size : 0; }).catch(function () { return 0; });
         })).then(function (arr) {
-          return { list: list.sort(function (a, b) { return a - b; }), bytes: arr.reduce(function (a, b) { return a + b; }, 0) };
+          return { list: list.sort(function (a, b) { return a - b; }), tafsir: tfCount, bytes: arr.reduce(function (a, b) { return a + b; }, 0) };
         });
       });
     }).catch(function () { return { list: [], bytes: 0 }; });
@@ -1007,16 +1010,21 @@
     offScan().then(function (s) {
       var n = s.list.length;
       if (offRowState) offRowState.textContent = n >= 114 ? 'المصحف كامل محمّل ✓' : (n ? toAr(n) + ' سورة محمّلة' : 'مش محمّل — اضغط للتحميل');
+      var tfPart = s.tafsir ? ' · التفسير الميسر ' + toAr(s.tafsir) + '/١١٤' : '';
       offStateEl.textContent = n >= 114
-        ? 'المصحف كامل محمّل على الجهاز (' + offFmt(s.bytes) + ') — بيقرأ من غير نت.'
-        : (n ? 'محمّل: ' + toAr(n) + ' سورة من ١١٤ (' + offFmt(s.bytes) + ').' : 'مفيش حاجة محمّلة. اختار تحميل المصحف كامل أو السورة اللي فاتحة بس.');
-      offDelBtn.hidden = !n;
+        ? 'المصحف كامل محمّل على الجهاز (' + offFmt(s.bytes) + tfPart + ') — بيقرأ من غير نت.'
+        : (n ? 'محمّل: ' + toAr(n) + ' سورة من ١١٤ (' + offFmt(s.bytes) + tfPart + ').' : 'مفيش حاجة محمّلة. اختار تحميل المصحف كامل أو السورة اللي فاتحة بس.');
+      offDelBtn.hidden = !(n || s.tafsir);
       var hasCur = !!cur && s.list.indexOf(cur) !== -1;
       offSurahBtn.disabled = !cur;
       offSurahLabel.textContent = !cur ? 'افتح سورة الأول' : (hasCur ? 'حذف السورة دي' : 'تحميل السورة دي بس');
       offSurahSz.textContent = !cur ? '' : (hasCur ? 'محمّلة ✓' : 'سورة ' + surahMeta(cur).name);
       offFullBtn.disabled = n >= 114;
       offFullBtn.querySelector('b').textContent = n >= 114 ? 'المصحف محمّل ✓' : 'تحميل المصحف كامل';
+      if (offTfBtn) {
+        offTfBtn.hidden = !(n >= 114 && s.tafsir < 114);
+        offTfBtn.disabled = offBusy;
+      }
     });
   }
   function offSetProgress(done, total) {
@@ -1058,9 +1066,49 @@
     });
   }
   function offDownloadAll() {
+    if (offBusy || !offOk()) return;
+    offBusy = true; offCancel = false;
+    offProgEl.hidden = false;
+    offFullBtn.disabled = true; offSurahBtn.disabled = true;
+    if (offTfBtn) offTfBtn.disabled = true;
+    offSetProgress(0, 1);
+    var cache = null;
+    fetch(BASEURL + 'quran-text.js', { cache: 'reload' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.text();
+    }).then(function (code) {
+      (0, eval)(code);
+      var all = window.__LAQ_TEXT__;
+      if (!all || !all[1]) throw new Error('bad');
+      return offOpen().then(function (c) {
+        cache = c;
+        var n = 0;
+        function step() {
+          if (offCancel) return Promise.resolve('cancel');
+          n++;
+          if (n > 114) return Promise.resolve('done');
+          var arr = all[n] || [];
+          var body = 'window.__LAQ_TX_PART__=' + JSON.stringify(arr) + ';(window.__LAQ_TX__=window.__LAQ_TX__||{})[' + n + ']=window.__LAQ_TX_PART__;';
+          return cache.put(offTextUrl(n), new Response(body, { headers: { 'Content-Type': 'application/javascript; charset=utf-8' } }))
+            .then(function () { offSetProgress(n, 114); return step(); });
+        }
+        return step();
+      });
+    }).then(function (res) {
+      offBusy = false;
+      offProgEl.hidden = true;
+      offRender();
+      if (res === 'cancel') toast('اتلغى التحميل — اللي اتنزل فضل محفوظ');
+      else toast('المصحف كامل اتنزل — بيشتغل من غير نت');
+    }).catch(function () {
+      offBusy = false; offProgEl.hidden = true; offRender();
+      toast('التحميل مش كمل. اتأكد من الاتصال وجرب تاني.');
+    });
+  }
+  function offDownloadTafsirAll() {
     var urls = [];
-    for (var n = 1; n <= 114; n++) { urls.push(offTextUrl(n)); urls.push(offTfUrl(n)); }
-    offRun(urls, 'المصحف كامل اتنزل — بيشتغل من غير نت');
+    for (var n = 1; n <= 114; n++) urls.push(offTfUrl(n));
+    offRun(urls, 'التفسير الميسر اتنزل كله — يفتح من غير نت');
   }
   function offDownloadOne(n) {
     offRun([offTextUrl(n), offTfUrl(n)], 'سورة ' + surahMeta(n).name + ' اتنزلت — بتشتغل من غير نت');
@@ -1308,6 +1356,11 @@
     var cur = state.audioSurah || state.surah;
     state.reciter = id;
     store.set('reciter', id);
+    TM = {};
+    swapPending = null;
+    state.hlAyah = 0;
+    var oldPl = document.querySelectorAll('.ayah.playing');
+    for (var pi = 0; pi < oldPl.length; pi++) oldPl[pi].classList.remove('playing');
     renderReciters();
     updatePlayerText();
     if (cur) {
@@ -1377,6 +1430,7 @@
     if (!cur) return;
     offScan().then(function (s) { if (s.list.indexOf(cur) !== -1) offDeleteOne(cur); else offDownloadOne(cur); });
   });
+  if (offTfBtn) offTfBtn.addEventListener('click', offDownloadTafsirAll);
   if (offCancelBtn) offCancelBtn.addEventListener('click', function () { offCancel = true; });
   if (offDelBtn) offDelBtn.addEventListener('click', offDeleteAll);
   var btnShare = $('btn-share');
