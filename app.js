@@ -7,22 +7,22 @@
   var AUDIO = 'https://cdn.mp3quran.net/audio/';
 
   var RECITERS = [
-    { id: 'minshawi', name: 'محمد صديق المنشاوي', note: 'مرتل', path: 'muhammad-minshawi/r1/', py: { e: 'ar.minshawi', q: 128 } },
+    { id: 'minshawi', name: 'محمد صديق المنشاوي', note: 'مرتل', path: 'muhammad-minshawi/r1/', py: { e: 'ar.minshawi', q: 128 }, qdc: 9 },
     { id: 'dosari',   name: 'ياسر الدوسري',      note: 'مرتل', path: 'yasser-dosari/r1/' },
-    { id: 'alafasy',  name: 'مشاري راشد العفاسي', note: 'مرتل', path: 'mishary-alafasy/r1/', py: { e: 'ar.alafasy', q: 64 } },
-    { id: 'sudais',   name: 'عبدالرحمن السديس',   note: 'مرتل', path: 'abdulrahman-sudais/r1/', py: { e: 'ar.abdurrahmaansudais', q: 64 } },
+    { id: 'alafasy',  name: 'مشاري راشد العفاسي', note: 'مرتل', path: 'mishary-alafasy/r1/', py: { e: 'ar.alafasy', q: 64 }, qdc: 7 },
+    { id: 'sudais',   name: 'عبدالرحمن السديس',   note: 'مرتل', path: 'abdulrahman-sudais/r1/', py: { e: 'ar.abdurrahmaansudais', q: 64 }, qdc: 3 },
     { id: 'muaiqly',  name: 'ماهر المعيقلي',     note: 'مرتل', path: 'maher-muaiqly/r1/', py: { e: 'ar.mahermuaiqly', q: 64 } },
     { id: 'ghamdi',   name: 'سعد الغامدي',        note: 'مرتل', path: 'saad-ghamdi/r1/' },
-    { id: 'shatri',   name: 'أبو بكر الشاطري',    note: 'مرتل', path: 'abubakr-shatri/r1/', py: { e: 'ar.shaatree', q: 64 } },
-    { id: 'husary',   name: 'محمود خليل الحصري',  note: 'مرتل', path: 'mahmoud-husary/r1/', py: { e: 'ar.husary', q: 64 } },
+    { id: 'shatri',   name: 'أبو بكر الشاطري',    note: 'مرتل', path: 'abubakr-shatri/r1/', py: { e: 'ar.shaatree', q: 64 }, qdc: 4 },
+    { id: 'husary',   name: 'محمود خليل الحصري',  note: 'مرتل', path: 'mahmoud-husary/r1/', py: { e: 'ar.husary', q: 64 }, qdc: 6 },
     { id: 'ajmi',     name: 'أحمد بن علي العجمي', note: 'مرتل', path: 'ahmad-ajmi/r1/', py: { e: 'ar.ahmedajamy', q: 64 } },
     { id: 'juhani',   name: 'عبدالله عواد الجهني', note: 'مرتل', path: 'abdullah-juhani/r1/' },
-    { id: 'shuraim',  name: 'سعود الشريم',        note: 'مرتل', path: 'saud-shuraim/r1/', py: { e: 'ar.saoodshuraym', q: 64 } },
-    { id: 'basit',    name: 'عبدالباسط عبدالصمد', note: 'مرتل', path: 'abdulbasit-abdulsamad/r3/', py: { e: 'ar.abdulbasitmurattal', q: 64 } },
+    { id: 'shuraim',  name: 'سعود الشريم',        note: 'مرتل', path: 'saud-shuraim/r1/', py: { e: 'ar.saoodshuraym', q: 64 }, qdc: 10 },
+    { id: 'basit',    name: 'عبدالباسط عبدالصمد', note: 'مرتل', path: 'abdulbasit-abdulsamad/r3/', py: { e: 'ar.abdulbasitmurattal', q: 64 }, qdc: 2 },
     { id: 'jalil',    name: 'خالد الجليل',        note: 'مرتل', path: 'khalid-jalil/r1/' },
     { id: 'ayyub',    name: 'محمد أيوب',          note: 'مرتل', path: 'muhammad-ayyub/r1/', py: { e: 'ar.muhammadayyoub', q: 128 } },
     { id: 'hudhaifi', name: 'علي بن عبدالرحمن الحذيفي', note: 'مرتل', path: 'ali-hudhaifi/r1/', py: { e: 'ar.hudhaify', q: 64 } },
-    { id: 'rifai',    name: 'هاني الرفاعي',       note: 'مرتل', path: 'hani-rifai/r1/', py: { e: 'ar.hanirifai', q: 64 } },
+    { id: 'rifai',    name: 'هاني الرفاعي',       note: 'مرتل', path: 'hani-rifai/r1/', py: { e: 'ar.hanirifai', q: 64 }, qdc: 5 },
     { id: 'banna',    name: 'محمود علي البنا',    note: 'مرتل', path: 'mahmoud-banna/r1/' },
     { id: 'abkar',    name: 'إدريس أبكر',         note: 'مرتل', path: 'idrees-abkar/r1/' }
   ];
@@ -49,6 +49,7 @@
     audioMode: store.get('audioMode', 'surah'),
     audioAyah: 1,
     downloading: false,
+    hlAyah: 0,
     repeat: { on: false, from: 0, to: 0, times: 0, left: 0 },
     sleepAt: 0,
     duration: 0,
@@ -544,6 +545,42 @@
   function audioUrl(n) { return AUDIO + reciter().path + pad3(n) + '.mp3'; }
   function posKey(n) { return n + '|' + state.reciter; }
   function ayahMode() { return state.audioMode === 'ayah' && hasAyahAudio(); }
+  function hasSync() { return !!reciter().qdc; }
+  var TM = {};
+  function loadTimings(n) {
+    if (TM[n]) return Promise.resolve(TM[n]);
+    var id = reciter().qdc;
+    var u = 'https://api.qurancdn.com/api/qdc/audio/reciters/' + id + '/audio_files?chapter=' + n + '&segments=true';
+    return fetch(u, { cache: 'default' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      var f = j && j.audio_files && j.audio_files[0];
+      if (!f || !f.audio_url) throw new Error('no audio');
+      var t = (f.verse_timings || []).map(function (v) {
+        return { a: +String(v.verse_key).split(':')[1], from: v.timestamp_from, to: v.timestamp_to };
+      }).sort(function (x, y) { return x.from - y.from; });
+      var out = { url: f.audio_url, t: t };
+      TM[n] = out;
+      return out;
+    });
+  }
+  function ayahAt(ms) {
+    var d = TM[state.audioSurah];
+    if (!d || !d.t || !d.t.length) return 0;
+    var lo = 0, hi = d.t.length - 1, res = d.t[0].a;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      if (ms < d.t[mid].from) hi = mid - 1;
+      else { res = d.t[mid].a; lo = mid + 1; }
+    }
+    return res;
+  }
+  function syncHighlight() {
+    if (ayahMode()) return;
+    var a = ayahAt((audio.currentTime || 0) * 1000);
+    if (a && a !== state.hlAyah) { state.hlAyah = a; highlightAyah(a); }
+  }
   function srcFor(n, a) { return ayahMode() ? ayahUrl(n, a) : audioUrl(n); }
 
   function bindPlayerTo(n) {
@@ -555,7 +592,24 @@
     if (ayahMode()) a = state.positions[posKey(n) + '#a'] || 1;
     state.audioSurah = n;
     state.audioAyah = a;
+    state.hlAyah = 0;
     pErr.hidden = true;
+    if (!ayahMode() && hasSync()) {
+      updatePlayerText();
+      highlightAyah(0);
+      loadTimings(n).then(function (d) {
+        if (state.audioSurah !== n) return;
+        audio.src = d.url;
+        audio.load();
+        if (wasPlaying) playAudio();
+      }).catch(function () {
+        if (state.audioSurah !== n) return;
+        audio.src = audioUrl(n);
+        audio.load();
+        if (wasPlaying) playAudio();
+      });
+      return;
+    }
     audio.src = srcFor(n, a);
     audio.load();
     updatePlayerText();
@@ -582,7 +636,7 @@
     if (ayahMode()) {
       pSub.textContent = reciter().name + ' · آية بآية ' + toAr(reciter().py.q) + 'k · الآية ' + toAr(state.audioAyah || 1);
     } else {
-      pSub.textContent = reciter().name + ' · ' + reciter().note;
+      pSub.textContent = reciter().name + ' · ' + reciter().note + (hasSync() ? ' · تتبّع الآية' : '');
     }
     reciterName.textContent = 'القارئ';
     updateModeBtn();
@@ -611,11 +665,26 @@
     var wasPlaying = !audio.paused;
     state.audioSurah = n;
     state.audioAyah = 1;
+    state.hlAyah = 0;
     pErr.hidden = true;
-    audio.src = srcFor(n, 1);
-    audio.load();
-    updatePlayerText();
-    if (wasPlaying) playAudio();
+    if (!ayahMode() && hasSync()) {
+      updatePlayerText();
+      loadTimings(n).then(function (d) {
+        if (state.audioSurah !== n) return;
+        audio.src = d.url;
+        audio.load();
+        if (wasPlaying) playAudio();
+      }).catch(function () {
+        audio.src = audioUrl(n);
+        audio.load();
+        if (wasPlaying) playAudio();
+      });
+    } else {
+      audio.src = srcFor(n, 1);
+      audio.load();
+      updatePlayerText();
+      if (wasPlaying) playAudio();
+    }
     if (!viewSurah.hidden) openSurah(n, {});
   }
 
@@ -681,7 +750,9 @@
       store.set('positions', state.positions);
     }
   }
-  audio.addEventListener('timeupdate', function () { updateSeek(); });
+  audio.addEventListener('timeupdate', function () { updateSeek(); syncHighlight(); });
+  audio.addEventListener('seeked', function () { state.hlAyah = 0; syncHighlight(); });
+  audio.addEventListener('play', function () { state.hlAyah = 0; syncHighlight(); });
   audio.addEventListener('play', setPlayIcon);
   audio.addEventListener('pause', function () { setPlayIcon(); saveAudioPos(); });
   setInterval(function () { if (!audio.paused && audio.src) saveAudioPos(); }, 5000);
@@ -785,7 +856,7 @@
           throw e;
         });
       }
-      var url = audioUrl(n);
+      var url = (!ayahMode() && hasSync() && TM[n]) ? TM[n].url : audioUrl(n);
       return fetch(url).then(function (res) {
         if (!res.ok) throw new Error('http ' + res.status);
         var len = +(res.headers.get('content-length') || 0);
@@ -948,7 +1019,7 @@
   function renderReciters() {
     reciterList.innerHTML = RECITERS.map(function (r) {
       return '<button class="rec-row" role="radio" aria-checked="' + (r.id === state.reciter) + '" data-rid="' + r.id + '">' +
-        '<span class="rn">' + esc(r.name) + '<span class="rt"> · ' + esc(r.note) + '</span></span>' +
+        '<span class="rn">' + esc(r.name) + '<span class="rt"> · ' + esc(r.note) + (r.qdc ? ' · تتبّع الآية' : '') + '</span></span>' +
         '<span class="tick">' + (r.id === state.reciter ? ICON.tick : '') + '</span></button>';
     }).join('');
   }

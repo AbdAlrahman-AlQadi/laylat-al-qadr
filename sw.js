@@ -1,4 +1,4 @@
-const CACHE = 'laylat-al-qadr-v1.7.0';
+const CACHE = 'laylat-al-qadr-v1.8.0';
 const AUDIO = 'laq-audio-v1';
 const SHELL = [
   './',
@@ -32,7 +32,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
 
   // Audio: serve a downloaded surah from the audio cache first, otherwise stream through.
-  if (url.hostname.endsWith('mp3quran.net') || url.hostname.endsWith('islamic.network')) {
+  if (url.hostname.endsWith('mp3quran.net') || url.hostname.endsWith('islamic.network') || url.hostname.endsWith('quranicaudio.com')) {
     e.respondWith(
       caches.open(AUDIO).then(function (c) {
         return c.match(req).then(function (hit) { return hit || fetch(req); });
