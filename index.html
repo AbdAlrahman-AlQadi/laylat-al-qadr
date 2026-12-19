@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ليلة القدر · المصحف</title>
+<meta name="description" content="مصحف للقراءة والاستماع: فهرس السور، النص العثماني، وتلاوات مختارة.">
+<meta name="theme-color" content="#070b16">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ليلة القدر">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<section id="view-index" class="view">
+  <div class="wrap">
+    <header class="hero">
+      <svg class="moon" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f4dfb3"/><stop offset="1" stop-color="#d6ad62"/>
+          </linearGradient>
+        </defs>
+        <path d="M39.8 7.6a24.2 24.2 0 1 0 16.4 34.9A19.2 19.2 0 0 1 39.8 7.6z" fill="url(#mg)"/>
+        <path d="M49.4 13.2l1.7 4.2 4.2 1.7-4.2 1.7-1.7 4.2-1.7-4.2-4.2-1.7 4.2-1.7z" fill="#e8c885" opacity=".95"/>
+      </svg>
+      <h1>ليلة القدر</h1>
+      <p>المصحف الشريف · قراءة واستماع</p>
+      <div class="rule" aria-hidden="true"></div>
+    </header>
+
+    <div id="continue" class="continue" hidden>
+      <div>
+        <div class="c-label">متابعة القراءة</div>
+        <div class="c-title" id="continue-title">—</div>
+      </div>
+      <button id="continue-btn" class="c-btn" type="button">متابعة</button>
+    </div>
+
+    <div class="searchwrap">
+      <div class="searchbox">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <input id="search" type="search" placeholder="ابحث باسم السورة أو رقمها…" aria-label="ابحث عن سورة" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+
+    <ol id="surah-list" class="surah-list"></ol>
+    <p id="no-results" class="empty" hidden>لا توجد سورة بهذا الاسم</p>
+
+    <div class="index-foot">
+      <div>النص العثماني من alquran.cloud · التلاوات من mp3quran.net</div>
+      <button id="install-btn" class="inst" type="button">أضف التطبيق إلى الشاشة الرئيسية</button>
+    </div>
+  </div>
+</section>
+
+<section id="view-surah" class="view" hidden>
+  <div class="wrap">
+    <header class="reader-bar">
+      <button id="btn-back" class="iconbtn" type="button" aria-label="رجوع إلى الفهرس">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <div class="titles">
+        <b id="reader-name">—</b>
+        <small id="reader-meta"></small>
+      </div>
+      <button id="btn-font" class="iconbtn gold" type="button" aria-label="حجم الخط والإعدادات">
+        <span class="font-icon" aria-hidden="true"><i>أ</i><b>أ</b></span>
+      </button>
+    </header>
+    <main id="reader" class="reader">
+      <div id="reader-body"></div>
+    </main>
+  </div>
+</section>
+
+<div id="player" class="player" hidden>
+  <div class="wrap">
+    <div class="p-top">
+      <div class="p-info">
+        <div class="p-name" id="p-name">—</div>
+        <div class="p-sub" id="p-sub">—</div>
+      </div>
+      <button class="reciter-btn" id="reciter-btn" type="button" aria-label="اختيار القارئ">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+        <span id="reciter-name">القارئ</span>
+      </button>
+    </div>
+    <div class="p-seek">
+      <span class="t" id="t-cur">0:00</span>
+      <input class="seek" id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="موضع التلاوة">
+      <span class="t" id="t-dur">0:00</span>
+    </div>
+    <div class="p-controls">
+      <button class="pbtn" id="btn-prev" type="button" aria-label="السورة السابقة">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2.2v14H6z"/><path d="M20 5.8v12.4L8.8 12z"/></svg>
+      </button>
+      <button class="pbtn main" id="btn-play" type="button" aria-label="تشغيل">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.4-6.8c.6-.4.6-1.4 0-1.8L9.6 4.3C8.9 3.9 8 4.4 8 5.2z"/></svg>
+      </button>
+      <button class="pbtn" id="btn-next" type="button" aria-label="السورة التالية">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.8 5H18v14h-2.2z"/><path d="M4 5.8v12.4L15.2 12z"/></svg>
+      </button>
+    </div>
+    <div class="p-err" id="p-err" hidden></div>
+  </div>
+</div>
+
+<div id="backdrop" class="backdrop" hidden></div>
+
+<div id="sheet-reciter" class="sheet" hidden role="dialog" aria-modal="true" aria-label="اختيار القارئ">
+  <div class="sh-head"><h3>القارئ</h3>
+    <button class="iconbtn" type="button" onclick="document.getElementById('backdrop').click()" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="sh-body" id="reciter-list" role="radiogroup" aria-label="قائمة القراء"></div>
+</div>
+
+<div id="sheet-settings" class="sheet" hidden role="dialog" aria-modal="true" aria-label="الإعدادات">
+  <div class="sh-head"><h3>الإعدادات</h3>
+    <button class="iconbtn" type="button" onclick="document.getElementById('backdrop').click()" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="sh-body">
+    <div class="preview" id="font-preview">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+    <div class="set-row">
+      <span class="lb">حجم الخط</span>
+      <input class="font" id="font-range" type="range" min="20" max="44" step="2" value="26" aria-label="حجم خط المصحف">
+      <span class="val" id="font-val">٢٦</span>
+    </div>
+    <div class="set-row">
+      <span class="lb">الوضع الليلي</span>
+      <button class="switch" id="theme-switch" type="button" role="switch" aria-checked="true" aria-label="الوضع الليلي"></button>
+    </div>
+  </div>
+</div>
+
+<script src="surahs-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

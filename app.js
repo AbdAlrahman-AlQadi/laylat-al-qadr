@@ -1,0 +1,545 @@
+/* ليلة القدر — تطبيق المصحف: فهرس، قراءة، واستماع */
+(function () {
+  'use strict';
+
+  var SURAHS = window.__LAQ_SURAHS__ || [];
+  var EMBED = window.__LAQ_TEXT__ || null;
+  var API = 'https://api.alquran.cloud/v1/surah/';
+  var AUDIO = 'https://cdn.mp3quran.net/audio/';
+
+  var RECITERS = [
+    { id: 'minshawi', name: 'محمد صديق المنشاوي', note: 'مرتل', path: 'muhammad-minshawi/r1/' },
+    { id: 'dosari',   name: 'ياسر الدوسري',      note: 'مرتل', path: 'yasser-dosari/r1/' },
+    { id: 'alafasy',  name: 'مشاري راشد العفاسي', note: 'مرتل', path: 'mishary-alafasy/r1/' },
+    { id: 'sudais',   name: 'عبدالرحمن السديس',   note: 'مرتل', path: 'abdulrahman-sudais/r1/' },
+    { id: 'muaiqly',  name: 'ماهر المعيقلي',     note: 'مرتل', path: 'maher-muaiqly/r1/' },
+    { id: 'ghamdi',   name: 'سعد الغامدي',        note: 'مرتل', path: 'saad-ghamdi/r1/' },
+    { id: 'shatri',   name: 'أبو بكر الشاطري',    note: 'مرتل', path: 'abubakr-shatri/r1/' },
+    { id: 'husary',   name: 'محمود خليل الحصري',  note: 'مرتل', path: 'mahmoud-husary/r1/' },
+    { id: 'ajmi',     name: 'أحمد بن علي العجمي', note: 'مرتل', path: 'ahmad-ajmi/r1/' },
+    { id: 'juhani',   name: 'عبدالله عواد الجهني', note: 'مرتل', path: 'abdullah-juhani/r1/' },
+    { id: 'shuraim',  name: 'سعود الشريم',        note: 'مرتل', path: 'saud-shuraim/r1/' },
+    { id: 'basit',    name: 'عبدالباسط عبدالصمد', note: 'مرتل', path: 'abdulbasit-abdulsamad/r3/' },
+    { id: 'jalil',    name: 'خالد الجليل',        note: 'مرتل', path: 'khalid-jalil/r1/' },
+    { id: 'ayyub',    name: 'محمد أيوب',          note: 'مرتل', path: 'muhammad-ayyub/r1/' },
+    { id: 'hudhaifi', name: 'علي بن عبدالرحمن الحذيفي', note: 'مرتل', path: 'ali-hudhaifi/r1/' },
+    { id: 'rifai',    name: 'هاني الرفاعي',       note: 'مرتل', path: 'hani-rifai/r1/' },
+    { id: 'banna',    name: 'محمود علي البنا',    note: 'مرتل', path: 'mahmoud-banna/r1/' },
+    { id: 'abkar',    name: 'إدريس أبكر',         note: 'مرتل', path: 'idrees-abkar/r1/' }
+  ];
+
+  /* ---------- storage ---------- */
+  var LS = (function () {
+    try { var k = '__laq'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return localStorage; }
+    catch (e) { var mem = {}; return { getItem: function (k) { return k in mem ? mem[k] : null; }, setItem: function (k, v) { mem[k] = String(v); }, removeItem: function (k) { delete mem[k]; } }; }
+  })();
+  var store = {
+    get: function (k, d) { try { var v = LS.getItem('laq.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { LS.setItem('laq.' + k, JSON.stringify(v)); } catch (e) { } }
+  };
+
+  var state = {
+    surah: null,
+    reciter: store.get('reciter', 'minshawi'),
+    fontSize: store.get('fontSize', 26),
+    theme: store.get('theme', 'dark'),
+    last: store.get('last', null),
+    positions: store.get('positions', {}),
+    audioSurah: null,
+    duration: 0,
+    dragging: false,
+    loading: false
+  };
+  if (!RECITERS.some(function (r) { return r.id === state.reciter; })) state.reciter = 'minshawi';
+
+  /* ---------- helpers ---------- */
+  var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  function toAr(n) { return String(n).replace(/\d/g, function (d) { return AR_DIGITS[+d]; }); }
+  function pad3(n) { return String(n).padStart(3, '0'); }
+  function fmt(s) {
+    if (!isFinite(s) || s < 0) s = 0;
+    s = Math.floor(s);
+    var m = Math.floor(s / 60), r = s % 60;
+    if (m >= 60) { var h = Math.floor(m / 60); return h + ':' + String(m % 60).padStart(2, '0') + ':' + String(r).padStart(2, '0'); }
+    return m + ':' + String(r).padStart(2, '0');
+  }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function norm(s) {
+    return String(s)
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+  var BASMALA_NORM = norm('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ');
+  function stripBasmala(t) {
+    var w = String(t).split(/\s+/);
+    if (w.length > 4 && norm(w.slice(0, 4).join(' ')) === BASMALA_NORM) return w.slice(4).join(' ');
+    return t;
+  }
+  function reciter() { return RECITERS.filter(function (r) { return r.id === state.reciter; })[0] || RECITERS[0]; }
+  function surahMeta(n) { return SURAHS[n - 1] || { n: n, name: 'سورة ' + n, ayahs: 0, type: '' }; }
+
+  /* ---------- elements ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var viewIndex = $('view-index'), viewSurah = $('view-surah');
+  var listEl = $('surah-list'), searchEl = $('search'), noRes = $('no-results');
+  var contEl = $('continue'), contTitle = $('continue-title'), contBtn = $('continue-btn');
+  var readerBody = $('reader-body'), readerName = $('reader-name'), readerMeta = $('reader-meta');
+  var playerEl = $('player'), pName = $('p-name'), pSub = $('p-sub');
+  var seekEl = $('seek'), tCur = $('t-cur'), tDur = $('t-dur');
+  var btnPlay = $('btn-play'), btnPrev = $('btn-prev'), btnNext = $('btn-next'), pErr = $('p-err');
+  var reciterBtn = $('reciter-btn'), reciterName = $('reciter-name');
+  var sheetReciter = $('sheet-reciter'), reciterList = $('reciter-list');
+  var sheetSettings = $('sheet-settings'), fontRange = $('font-range'), fontVal = $('font-val');
+  var themeSwitch = $('theme-switch'), backdrop = $('backdrop'), preview = $('font-preview');
+  var installBtn = $('install-btn');
+
+  var ICON = {
+    play: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.4-6.8c.6-.4.6-1.4 0-1.8L9.6 4.3C8.9 3.9 8 4.4 8 5.2z"/></svg>',
+    pause: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.4"/><rect x="13.5" y="5" width="4" height="14" rx="1.4"/></svg>',
+    prev: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5.5c0-.6.4-1 1-1s1 .4 1 1v5.1l8.3-5.5c.7-.4 1.7.1 1.7 1v12.8c0 .9-1 1.4-1.7 1l-8.3-5.5v5.1c0 .6-.4 1-1 1s-1-.4-1-1z"/></svg>',
+    next: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 5.5c0-.6-.4-1-1-1s-1 .4-1 1v5.1L7.7 5.1C7 4.7 6 5.2 6 6.1v11.8c0 .9 1 1.4 1.7 1l8.3-5.5v5.1c0 .6.4 1 1 1s1-.4 1-1z"/></svg>',
+    back: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+    search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>',
+    tick: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+    playSm: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.4-6.8c.6-.4.6-1.4 0-1.8L9.6 4.3C8.9 3.9 8 4.4 8 5.2z"/></svg>',
+    chevron: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>'
+  };
+
+  /* ---------- theme + font ---------- */
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    var m = document.querySelector('meta[name=theme-color]');
+    if (m) m.setAttribute('content', state.theme === 'dark' ? '#070b16' : '#f8f4ea');
+    if (themeSwitch) themeSwitch.setAttribute('aria-checked', state.theme === 'light' ? 'true' : 'false');
+  }
+  function applyFont() {
+    document.documentElement.style.setProperty('--mushaf', state.fontSize + 'px');
+    if (fontRange) fontRange.value = state.fontSize;
+    if (fontVal) fontVal.textContent = toAr(state.fontSize);
+    if (preview) preview.style.fontSize = state.fontSize + 'px';
+  }
+
+  /* ---------- index ---------- */
+  function renderList(q) {
+    var query = norm(q || '');
+    var out = [];
+    for (var i = 0; i < SURAHS.length; i++) {
+      var s = SURAHS[i];
+      var hit = !query || norm(s.name).indexOf(query) > -1 || norm(s.en).indexOf(query) > -1 || String(s.n) === query || norm(s.tr).indexOf(query) > -1;
+      if (!hit) continue;
+      out.push(
+        '<li><div class="surah-item" data-n="' + s.n + '" role="button" tabindex="0">' +
+          '<span class="num">' + toAr(s.n) + '</span>' +
+          '<span class="body"><span class="nm">' + esc(s.name) + '</span>' +
+          '<span class="mt">' + esc(s.type) + ' · ' + toAr(s.ayahs) + ' آية</span></span>' +
+          '<button class="play" data-play="' + s.n + '" aria-label="تشغيل سورة ' + esc(s.name) + '">' + ICON.playSm + '</button>' +
+        '</div></li>'
+      );
+    }
+    listEl.innerHTML = out.join('');
+    noRes.hidden = out.length > 0;
+  }
+
+  function renderContinue() {
+    if (!state.last || !state.last.n) { contEl.hidden = true; return; }
+    var m = surahMeta(state.last.n);
+    contTitle.textContent = 'سورة ' + m.name + ' · الآية ' + toAr(state.last.ayah || 1);
+    contEl.hidden = false;
+  }
+
+  function showIndex() {
+    viewIndex.hidden = false;
+    viewSurah.hidden = true;
+    renderContinue();
+    document.title = 'ليلة القدر · المصحف';
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- text loading ---------- */
+  function cacheKey(n) { return 'text.' + n; }
+  function getCached(n) {
+    if (EMBED && EMBED[n]) return EMBED[n];
+    var c = store.get(cacheKey(n), null);
+    return (c && c.length) ? c : null;
+  }
+  function fetchText(n) {
+    return fetch(API + n + '/quran-uthmani', { cache: 'default' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) {
+        if (!j || !j.data || !j.data.ayahs) throw new Error('bad payload');
+        var arr = j.data.ayahs.map(function (a) { return String(a.text).replace(/\uFEFF/g, '').trim(); });
+        store.set(cacheKey(n), arr);
+        return arr;
+      });
+  }
+
+  /* ---------- reader ---------- */
+  function renderSurah(n, ayahs) {
+    var m = surahMeta(n);
+    var html = '<div class="surah-head"><h2>سورة ' + esc(m.name) + '</h2><div class="sm">' +
+      esc(m.type) + ' · ' + toAr(ayahs.length) + ' آية</div></div>';
+    if (n !== 1 && n !== 9) {
+      html += '<div class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+    }
+    html += '<p class="mushaf">';
+    for (var i = 0; i < ayahs.length; i++) {
+      var body = (i === 0 && n !== 1 && n !== 9) ? stripBasmala(ayahs[i]) : ayahs[i];
+      html += '<span class="ayah" id="a' + (i + 1) + '" data-n="' + (i + 1) + '">' + esc(body) +
+        ' <span class="ayah-mark">﴿' + toAr(i + 1) + '﴾</span></span> ';
+    }
+    html += '</p><div class="reader-end" aria-hidden="true">۞</div>';
+    readerBody.innerHTML = html;
+  }
+
+  function readerMessage(msg, retry) {
+    readerBody.innerHTML = '<div class="reader-msg">' + esc(msg) +
+      (retry ? '<br><button id="retry">إعادة المحاولة</button>' : '') + '</div>';
+    if (retry) {
+      var b = $('retry');
+      if (b) b.onclick = function () { openSurah(state.surah, { restore: true, force: true }); };
+    }
+  }
+
+  function openSurah(n, opts) {
+    opts = opts || {};
+    if (!n || n < 1 || n > 114) { showIndex(); return; }
+    state.surah = n;
+    var m = surahMeta(n);
+    viewIndex.hidden = true;
+    viewSurah.hidden = false;
+    readerName.textContent = 'سورة ' + m.name;
+    readerMeta.textContent = m.type + ' · ' + toAr(m.ayahs) + ' آية';
+    document.title = 'سورة ' + m.name + ' · ليلة القدر';
+    if (location.hash !== '#/surah/' + n) {
+      try { location.hash = '#/surah/' + n; } catch (e) { }
+    }
+    bindPlayerTo(n);
+
+    var cached = getCached(n);
+    if (cached && !opts.force) {
+      renderSurah(n, cached);
+      afterRender(n, opts);
+      return;
+    }
+    readerBody.innerHTML = '<div class="reader-msg">جارٍ تحميل السورة…</div>';
+    fetchText(n).then(function (arr) {
+      if (state.surah !== n) return;
+      renderSurah(n, arr);
+      afterRender(n, opts);
+    }).catch(function () {
+      if (state.surah !== n) return;
+      if (cached) { renderSurah(n, cached); afterRender(n, opts); return; }
+      readerMessage(navigator.onLine === false
+        ? 'لا يوجد اتصال بالإنترنت، وهذه السورة لم تُحمّل بعد على هذا الجهاز.'
+        : 'تعذّر تحميل نص السورة. تحقّق من الاتصال ثم أعد المحاولة.', true);
+    });
+  }
+
+  function afterRender(n, opts) {
+    window.scrollTo(0, 0);
+    if (state.last && state.last.n === n && state.last.ayah > 1) {
+      requestAnimationFrame(function () {
+        var el = document.getElementById('a' + state.last.ayah);
+        if (el) el.scrollIntoView({ block: 'start' });
+      });
+    }
+  }
+
+  /* ---------- position memory ---------- */
+  var saveTimer = null;
+  function currentAyah() {
+    var els = readerBody.querySelectorAll('.ayah');
+    if (!els.length) return 1;
+    var line = (document.querySelector('.reader-bar').offsetHeight || 60) + 20;
+    var cur = 1;
+    for (var i = 0; i < els.length; i++) {
+      if (els[i].getBoundingClientRect().top <= line) cur = i + 1; else break;
+    }
+    return cur;
+  }
+  function savePosition() {
+    if (!state.surah) return;
+    var ayah = currentAyah();
+    state.last = { n: state.surah, ayah: ayah, at: Date.now() };
+    store.set('last', state.last);
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      if (viewSurah.hidden) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(savePosition, 350);
+    });
+  }, { passive: true });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) savePosition(); });
+
+  /* ---------- audio ---------- */
+  var audio = new Audio();
+  audio.preload = 'metadata';
+  audio.setAttribute('playsinline', '');
+
+  function audioUrl(n) { return AUDIO + reciter().path + pad3(n) + '.mp3'; }
+  function posKey(n) { return n + '|' + state.reciter; }
+
+  function bindPlayerTo(n) {
+    playerEl.hidden = false;
+    updatePlayerText();
+    if (state.audioSurah === n) return;
+    var wasPlaying = !audio.paused && !!audio.src;
+    state.audioSurah = n;
+    pErr.hidden = true;
+    audio.src = audioUrl(n);
+    audio.load();
+    if (wasPlaying) playAudio();
+  }
+
+  function updatePlayerText() {
+    var m = surahMeta(state.audioSurah || state.surah || 1);
+    pName.textContent = 'سورة ' + m.name;
+    pSub.textContent = reciter().name + ' · ' + reciter().note;
+    reciterName.textContent = 'القارئ';
+    setPlayIcon();
+  }
+  function setPlayIcon() {
+    var playing = audio.src && !audio.paused && !audio.ended;
+    btnPlay.innerHTML = playing ? ICON.pause : ICON.play;
+    btnPlay.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
+  }
+
+  function playAudio() {
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () { pErr.hidden = false; pErr.textContent = 'تعذّر تشغيل التلاوة. تحقّق من الاتصال بالإنترنت.'; });
+  }
+  function togglePlay() {
+    if (!audio.src) { bindPlayerTo(state.surah || 1); playAudio(); return; }
+    if (audio.paused) playAudio(); else audio.pause();
+  }
+  function changeSurah(delta) {
+    var cur = state.audioSurah || state.surah || 1;
+    var n = cur + delta;
+    if (n < 1) n = 114;
+    if (n > 114) n = 1;
+    var wasPlaying = !audio.paused;
+    state.audioSurah = n;
+    pErr.hidden = true;
+    audio.src = audioUrl(n);
+    audio.load();
+    updatePlayerText();
+    if (wasPlaying) playAudio();
+    if (!viewSurah.hidden) openSurah(n, {});
+  }
+
+  function updateSeek() {
+    if (state.dragging) return;
+    var d = audio.duration || state.duration || 0;
+    var c = audio.currentTime || 0;
+    var pct = d ? (c / d) * 100 : 0;
+    seekEl.value = String(Math.round(pct * 10));
+    seekEl.style.setProperty('--pct', pct.toFixed(2) + '%');
+    tCur.textContent = fmt(c);
+    tDur.textContent = fmt(d);
+  }
+
+  audio.addEventListener('loadedmetadata', function () {
+    state.duration = audio.duration || 0;
+    var saved = state.positions[posKey(state.audioSurah)] || 0;
+    if (saved > 5 && state.duration && saved < state.duration - 8) {
+      try { audio.currentTime = saved; } catch (e) { }
+    }
+    updateSeek();
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: 'سورة ' + surahMeta(state.audioSurah).name,
+          artist: reciter().name,
+          album: 'ليلة القدر'
+        });
+      } catch (e) { }
+    }
+  });
+  audio.addEventListener('timeupdate', function () {
+    updateSeek();
+    if (audio.currentTime % 5 < 0.3) {
+      state.positions[posKey(state.audioSurah)] = Math.floor(audio.currentTime);
+      store.set('positions', state.positions);
+    }
+  });
+  audio.addEventListener('play', setPlayIcon);
+  audio.addEventListener('pause', setPlayIcon);
+  audio.addEventListener('ended', function () { changeSurah(1); });
+  audio.addEventListener('error', function () {
+    if (!audio.src) return;
+    pErr.hidden = false;
+    pErr.textContent = 'تعذّر تشغيل التلاوة. تحقّق من الاتصال بالإنترنت.';
+  });
+
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.setActionHandler('play', playAudio);
+      navigator.mediaSession.setActionHandler('pause', function () { audio.pause(); });
+      navigator.mediaSession.setActionHandler('previoustrack', function () { changeSurah(-1); });
+      navigator.mediaSession.setActionHandler('nexttrack', function () { changeSurah(1); });
+      navigator.mediaSession.setActionHandler('seekto', function (d) { if (d && d.seekTime != null) audio.currentTime = d.seekTime; });
+    } catch (e) { }
+  }
+
+  /* ---------- sheets ---------- */
+  function openSheet(el) {
+    backdrop.hidden = false;
+    el.hidden = false;
+    requestAnimationFrame(function () { backdrop.classList.add('show'); el.classList.add('show'); });
+  }
+  function closeSheets() {
+    backdrop.classList.remove('show');
+    [sheetReciter, sheetSettings].forEach(function (s) { s.classList.remove('show'); });
+    setTimeout(function () {
+      if (!sheetReciter.classList.contains('show') && !sheetSettings.classList.contains('show')) {
+        backdrop.hidden = true;
+        sheetReciter.hidden = true;
+        sheetSettings.hidden = true;
+      }
+    }, 260);
+  }
+  function renderReciters() {
+    reciterList.innerHTML = RECITERS.map(function (r) {
+      return '<button class="rec-row" role="radio" aria-checked="' + (r.id === state.reciter) + '" data-rid="' + r.id + '">' +
+        '<span class="rn">' + esc(r.name) + '<span class="rt"> · ' + esc(r.note) + '</span></span>' +
+        '<span class="tick">' + (r.id === state.reciter ? ICON.tick : '') + '</span></button>';
+    }).join('');
+  }
+  function selectReciter(id) {
+    if (id === state.reciter) { closeSheets(); return; }
+    var wasPlaying = !audio.paused && !!audio.src;
+    var t = audio.currentTime || 0;
+    state.reciter = id;
+    store.set('reciter', id);
+    renderReciters();
+    updatePlayerText();
+    if (state.audioSurah) {
+      audio.src = audioUrl(state.audioSurah);
+      audio.load();
+      audio.addEventListener('loadedmetadata', function once() {
+        audio.removeEventListener('loadedmetadata', once);
+        try { audio.currentTime = t; } catch (e) { }
+        if (wasPlaying) playAudio();
+      });
+    }
+    closeSheets();
+  }
+
+  /* ---------- events ---------- */
+  listEl.addEventListener('click', function (e) {
+    var playBtn = e.target.closest('[data-play]');
+    var row = e.target.closest('[data-n]');
+    if (playBtn) {
+      var pn = +playBtn.getAttribute('data-play');
+      openSurah(pn, {});
+      bindPlayerTo(pn);
+      playAudio();
+      return;
+    }
+    if (row) openSurah(+row.getAttribute('data-n'), {});
+  });
+  listEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      var row = e.target.closest('[data-n]');
+      if (row) { e.preventDefault(); openSurah(+row.getAttribute('data-n'), {}); }
+    }
+  });
+
+  searchEl.addEventListener('input', function () { renderList(searchEl.value); });
+
+  contBtn.addEventListener('click', function () {
+    if (state.last) openSurah(state.last.n, { restore: true });
+  });
+
+  $('btn-back').addEventListener('click', function () {
+    if (location.hash && location.hash !== '#/') { location.hash = '#/'; }
+    else showIndex();
+  });
+  $('btn-font').addEventListener('click', function () { openSheet(sheetSettings); });
+
+  btnPlay.addEventListener('click', togglePlay);
+  btnPrev.addEventListener('click', function () { changeSurah(-1); });
+  btnNext.addEventListener('click', function () { changeSurah(1); });
+  reciterBtn.addEventListener('click', function () { renderReciters(); openSheet(sheetReciter); });
+  reciterList.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rid]');
+    if (b) selectReciter(b.getAttribute('data-rid'));
+  });
+
+  seekEl.addEventListener('input', function () {
+    state.dragging = true;
+    var d = audio.duration || state.duration || 0;
+    var t = (seekEl.value / 1000) * d;
+    seekEl.style.setProperty('--pct', (seekEl.value / 10).toFixed(2) + '%');
+    tCur.textContent = fmt(t);
+  });
+  seekEl.addEventListener('change', function () {
+    var d = audio.duration || state.duration || 0;
+    try { audio.currentTime = (seekEl.value / 1000) * d; } catch (e) { }
+    state.dragging = false;
+    updateSeek();
+  });
+
+  fontRange.addEventListener('input', function () {
+    state.fontSize = +fontRange.value;
+    store.set('fontSize', state.fontSize);
+    applyFont();
+  });
+  themeSwitch.addEventListener('click', function () {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    store.set('theme', state.theme);
+    applyTheme();
+  });
+  backdrop.addEventListener('click', closeSheets);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheets(); });
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    window.__laqPrompt = e;
+    if (installBtn) installBtn.style.display = 'inline-flex';
+  });
+  if (installBtn) {
+    installBtn.addEventListener('click', function () {
+      var p = window.__laqPrompt;
+      if (p) { p.prompt(); window.__laqPrompt = null; installBtn.style.display = 'none'; }
+    });
+  }
+  window.addEventListener('online', function () { pErr.hidden = true; });
+
+  /* ---------- routing / init ---------- */
+  function route() {
+    var m = /^#\/surah\/(\d+)/.exec(location.hash || '');
+    if (m) {
+      var n = +m[1];
+      if (state.surah === n && !viewSurah.hidden && readerBody.querySelector('.ayah')) return;
+      openSurah(n, {});
+    } else {
+      showIndex();
+    }
+  }
+  window.addEventListener('hashchange', route);
+
+  applyTheme();
+  applyFont();
+  renderList('');
+  updatePlayerText();
+  route();
+
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () { });
+    });
+  }
+})();
