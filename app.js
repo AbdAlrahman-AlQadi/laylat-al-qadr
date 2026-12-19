@@ -673,14 +673,38 @@
   function audioUrl(n) { return AUDIO + reciter().path + pad3(n) + '.mp3'; }
   function posKey(n) { return n + '|' + state.reciter; }
   function ayahMode() { return state.audioMode === 'ayah' && hasAyahAudio(); }
-  function hasSync() { return !!reciter().qdc; }
+  function hasSync() { return !!(reciter().qdc || reciter().path); }
   var TM = {};
-  function tmKey(n) { return 'tm.' + (reciter().qdc || 0) + '.' + n; }
+  function tmKey(n) { return 'tm.' + state.reciter + '.' + n; }
+  function loadTimingsMpq(n) {
+    var p = reciter().path;
+    if (!p) return Promise.reject(new Error('no path'));
+    var b = 'https://api.mp3quran.net/v4/recitations/' + p + 'surahs/' + n;
+    return Promise.all([
+      fetch(b + '/ayah-timings', { cache: 'default' }).then(function (r) { if (!r.ok) throw new Error('t'); return r.json(); }),
+      fetch(b, { cache: 'default' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    ]).then(function (a) {
+      var j = a[0], meta = a[1];
+      var list = j && j.data && j.data.ayahs;
+      if (!list || !list.length) throw new Error('empty');
+      var t = list.filter(function (v) { return +v[0] > 0; }).map(function (v) { return { a: +v[0], from: +v[1], to: +v[2] }; });
+      if (!t.length) throw new Error('empty');
+      var u = meta && meta.data && meta.data.files && meta.data.files.original && meta.data.files.original.url;
+      var out = { url: u || audioUrl(n), t: t };
+      TM[n] = out;
+      store.set(tmKey(n), out);
+      return out;
+    });
+  }
   function loadTimings(n) {
     if (TM[n]) return Promise.resolve(TM[n]);
-    var id = reciter().qdc;
     var cached = store.get(tmKey(n), null);
     if (cached && cached.url && cached.t && cached.t.length) { TM[n] = cached; return Promise.resolve(cached); }
+    return loadTimingsMpq(n).catch(function () { return loadTimingsQdc(n); });
+  }
+  function loadTimingsQdc(n) {
+    var id = reciter().qdc;
+    if (!id) return Promise.reject(new Error('no qdc'));
     var u = 'https://api.qurancdn.com/api/qdc/audio/reciters/' + id + '/audio_files?chapter=' + n + '&segments=true';
     return fetch(u, { cache: 'default' }).then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);
@@ -1345,7 +1369,7 @@
   function renderReciters() {
     reciterList.innerHTML = RECITERS.map(function (r) {
       return '<button class="rec-row" role="radio" aria-checked="' + (r.id === state.reciter) + '" data-rid="' + r.id + '">' +
-        '<span class="rn">' + esc(r.name) + '<span class="rt"> · ' + esc(r.note) + (r.qdc ? ' · تتبّع الآية' : '') + '</span></span>' +
+        '<span class="rn">' + esc(r.name) + '<span class="rt"> · ' + esc(r.note) + ((r.qdc || r.path) ? ' · تتبّع الآية' : '') + '</span></span>' +
         '<span class="tick">' + (r.id === state.reciter ? ICON.tick : '') + '</span></button>';
     }).join('');
   }
