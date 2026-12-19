@@ -3,7 +3,6 @@
   'use strict';
 
   var SURAHS = window.__LAQ_SURAHS__ || [];
-  var EMBED = window.__LAQ_TEXT__ || null;
   var API = 'https://api.alquran.cloud/v1/surah/';
   var AUDIO = 'https://cdn.mp3quran.net/audio/';
 
@@ -164,13 +163,34 @@
   }
 
   /* ---------- text loading ---------- */
+  var textPromise = null;
+  function embedText() {
+    var t = window.__LAQ_TEXT__;
+    return (t && t[1] && t[1].length) ? t : null;
+  }
+  function loadText() {
+    var t = embedText();
+    if (t) return Promise.resolve(t);
+    if (!textPromise) {
+      textPromise = new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = 'quran-text.js';
+        s.async = true;
+        s.onload = function () { var x = embedText(); if (x) resolve(x); else reject(new Error('empty text')); };
+        s.onerror = function () { reject(new Error('text load failed')); };
+        document.head.appendChild(s);
+      });
+    }
+    return textPromise;
+  }
   function cacheKey(n) { return 'text.' + n; }
   function getCached(n) {
-    if (EMBED && EMBED[n]) return EMBED[n];
+    var t = embedText();
+    if (t && t[n] && t[n].length) return t[n];
     var c = store.get(cacheKey(n), null);
     return (c && c.length) ? c : null;
   }
-  function fetchText(n) {
+  function apiText(n) {
     return fetch(API + n + '/quran-uthmani', { cache: 'default' })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function (j) {
@@ -179,6 +199,12 @@
         store.set(cacheKey(n), arr);
         return arr;
       });
+  }
+  function fetchText(n) {
+    return loadText().then(function (t) {
+      if (t && t[n] && t[n].length) return t[n];
+      return apiText(n);
+    }, function () { return apiText(n); });
   }
 
   /* ---------- reader ---------- */
@@ -565,4 +591,7 @@
       navigator.serviceWorker.register('sw.js').catch(function () { });
     });
   }
+
+  // Prefetch the embedded mushaf text after the index paints, so every surah opens offline.
+  setTimeout(function () { loadText().catch(function () { }); }, 1500);
 })();

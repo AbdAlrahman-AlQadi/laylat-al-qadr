@@ -1,10 +1,11 @@
-const CACHE = 'laylat-al-qadr-v1.1.0';
+const CACHE = 'laylat-al-qadr-v1.2.0';
 const SHELL = [
   './',
   './index.html',
   './app.css',
   './app.js',
   './surahs-data.js',
+  './quran-text.js',
   './manifest.webmanifest',
   './fonts/amiri-quran.woff2',
   './icons/icon-192.png',
