@@ -1,4 +1,4 @@
-const CACHE = 'laylat-al-qadr-v1.2.0';
+const CACHE = 'laylat-al-qadr-v1.3.0';
 const SHELL = [
   './',
   './index.html',

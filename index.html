@@ -42,6 +42,14 @@
       <button id="continue-btn" class="c-btn" type="button">متابعة</button>
     </div>
 
+    <div id="marks" class="marks" hidden>
+      <div class="marks-head">
+        <span class="mk-l">العلامات</span>
+        <span class="mk-c" id="marks-count"></span>
+      </div>
+      <ul id="marks-list" class="marks-list"></ul>
+    </div>
+
     <div class="searchwrap">
       <div class="searchbox">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
@@ -110,6 +118,31 @@
     <div class="p-err" id="p-err" hidden></div>
   </div>
 </div>
+
+<div id="sheet-ayah" class="sheet" hidden role="dialog" aria-modal="true" aria-label="خيارات الآية">
+  <div class="sh-head"><h3 id="ayah-sheet-title">الآية</h3>
+    <button class="iconbtn" type="button" data-close="1" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="sh-body">
+    <div class="ayah-prev" id="ayah-preview"></div>
+    <div class="ayah-acts">
+      <button class="act" id="act-copy" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+        نسخ
+      </button>
+      <button class="act" id="act-share" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+        مشاركة
+      </button>
+      <button class="act" id="act-mark" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v17l-6-4.2L6 21z"/></svg>
+        <span id="act-mark-label">علامة</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
 
 <div id="backdrop" class="backdrop" hidden></div>
 
