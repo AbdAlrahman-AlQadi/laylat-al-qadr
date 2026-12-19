@@ -1,4 +1,5 @@
-const CACHE = 'laylat-al-qadr-v1.12.1';
+const CACHE = 'laylat-al-qadr-v1.13.0';
+const OFFLINE = 'laq-offline-v1';
 const AUDIO = 'laq-audio-v1';
 const SHELL = [
   './',
@@ -48,6 +49,18 @@ self.addEventListener('fetch', (e) => {
         caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
         return res;
       }).catch(() => new Response(JSON.stringify({ error: 'offline' }), { status: 503, headers: { 'Content-Type': 'application/json' } })))
+    );
+    return;
+  }
+
+  // Downloaded-for-offline files (text + Muyassar tafsir): serve from the offline cache first.
+  if (url.origin === location.origin && /\/text\/\d+\.js$|\/tafsir\/muyassar\/\d+\.js$/.test(url.pathname)) {
+    e.respondWith(
+      caches.open(OFFLINE).then((c) => c.match(req).then((hit) => hit || fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c2) => c2.put(req, copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match(req))))
     );
     return;
   }

@@ -302,3 +302,22 @@ input[type=range].font::-moz-range-thumb{width:18px;height:18px;border:0;border-
 .tf-chip.on{background:var(--gold-soft);border-color:var(--gold);color:var(--gold);font-weight:600}
 
 a.surah-item{text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px;width:100%}
+
+/* ---------- offline (text) ---------- */
+.offline-row{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:0 16px 16px;padding:12px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--line-strong);color:var(--text);font-family:inherit;font-size:.82rem;text-align:start}
+.offline-row .of-l{color:var(--gold);font-size:.76rem;flex:none}
+.offline-row .of-s{margin-inline-start:auto;color:var(--muted);font-size:.74rem;text-align:end;line-height:1.5}
+.set-sep{height:1px;background:var(--line);margin:14px 12px 10px}
+.off-title{margin:0 12px 6px;font-size:.78rem;color:var(--gold)}
+.off-state{margin:0 12px 10px;font-size:.78rem;color:var(--muted);line-height:1.7}
+.off-acts{display:flex;gap:10px;margin:0 12px 10px}
+.off-btn{flex:1 1 0;display:flex;flex-direction:column;gap:4px;padding:12px 8px;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface-2);color:var(--text);font-family:inherit;font-size:.82rem;text-align:center;line-height:1.5}
+.off-btn b{font-weight:700;font-size:.84rem}
+.off-btn span{font-size:.68rem;color:var(--muted)}
+.off-btn:disabled{opacity:.55}
+.off-prog{margin:0 12px 10px}
+.off-bar{height:8px;border-radius:99px;background:var(--line-strong);overflow:hidden}
+.off-bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .18s}
+.off-meta{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:.74rem;color:var(--muted)}
+.off-cancel{border:0;background:none;color:var(--gold);font-family:inherit;font-size:.74rem;padding:2px 4px}
+.off-del{margin:0 12px 12px;width:calc(100% - 24px);padding:10px;border:1px solid var(--line-strong);border-radius:12px;background:none;color:#e08b8b;font-family:inherit;font-size:.82rem}

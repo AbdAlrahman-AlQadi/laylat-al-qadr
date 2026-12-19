@@ -119,6 +119,11 @@
       <ul id="marks-list" class="marks-list"></ul>
     </div>
 
+    <button id="offline-row" class="offline-row" type="button" aria-label="التحميل للاستخدام من غير نت">
+      <span class="of-l">القراءة من غير نت</span>
+      <span class="of-s" id="offline-row-state">جارٍ الفحص…</span>
+    </button>
+
     <div class="searchwrap">
       <div class="searchbox">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
@@ -306,6 +311,24 @@
       <span class="lb">الوضع الليلي</span>
       <button class="switch" id="theme-switch" type="button" role="switch" aria-checked="true" aria-label="الوضع الليلي"></button>
     </div>
+    <div class="set-sep" aria-hidden="true"></div>
+    <div class="off-title">القراءة من غير نت</div>
+    <div class="off-state" id="off-state">جارٍ الفحص…</div>
+    <div class="off-acts">
+      <button class="off-btn" id="off-full" type="button">
+        <b>تحميل المصحف كامل</b>
+        <span>~٨٥٨ ك.ب · مع التفسير الميسر</span>
+      </button>
+      <button class="off-btn" id="off-surah" type="button">
+        <b id="off-surah-label">تحميل السورة دي بس</b>
+        <span id="off-surah-sz">—</span>
+      </button>
+    </div>
+    <div class="off-prog" id="off-prog" hidden>
+      <div class="off-bar"><i id="off-bar"></i></div>
+      <div class="off-meta"><span id="off-pct">٠٪</span><button class="off-cancel" id="off-cancel" type="button">إلغاء</button></div>
+    </div>
+    <button class="off-del" id="off-del" type="button" hidden>حذف التحميل من الجهاز</button>
     <div class="ver" id="app-ver">الإصدار —</div>
   </div>
 </div>

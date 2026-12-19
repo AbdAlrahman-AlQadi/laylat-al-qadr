@@ -262,7 +262,10 @@
     return sc.replace(/app\.js(\?.*)?$/, '');
   })();
   var TX = window.__LAQ_TX || (window.__LAQ_TX = {});
-  var STATIC_SURAH = +(document.documentElement.getAttribute('data-surah') || 0);
+  var STATIC_SURAH = +(document.documentElement.getAttribute('data-surah') || 0) || (function () {
+    var m = (location.pathname || '').match(/\/surah\/(\d+)\/?$/);
+    return m ? +m[1] : 0;
+  })();
   (function seedFromPage() {
     var el = document.getElementById('surah-data');
     if (!el) return;
@@ -381,7 +384,7 @@
       if (state.surah !== n) return;
       if (cached) { renderSurah(n, cached); afterRender(n, opts); return; }
       readerMessage(navigator.onLine === false
-        ? 'لا يوجد اتصال بالإنترنت، وهذه السورة لم تُحمّل بعد على هذا الجهاز.'
+        ? 'مفيش اتصال بالإنترنت، والسورة دي مش محمّلة على الجهاز. من زر الإعدادات فوق تقدر تحمّل السورة دي بس أو المصحف كامل، وتقرأ من غير نت.'
         : 'تعذّر تحميل نص السورة. تحقّق من الاتصال ثم أعد المحاولة.', true);
     });
   }
@@ -966,6 +969,128 @@
     } catch (e) { }
   }
 
+  /* ---------- offline reading (text + Muyassar tafsir) ---------- */
+  var OFF_CACHE = 'laq-offline-v1';
+  var offBusy = false, offCancel = false;
+  var offRow = $('offline-row'), offRowState = $('offline-row-state');
+  var offStateEl = $('off-state'), offFullBtn = $('off-full'), offSurahBtn = $('off-surah'),
+    offProgEl = $('off-prog'), offBarEl = $('off-bar'), offPctEl = $('off-pct'),
+    offCancelBtn = $('off-cancel'), offDelBtn = $('off-del'),
+    offSurahLabel = $('off-surah-label'), offSurahSz = $('off-surah-sz');
+
+  function offOk() { return typeof caches !== 'undefined' && !!caches.open; }
+  function offTextUrl(n) { return BASEURL + 'text/' + n + '.js'; }
+  function offTfUrl(n) { return BASEURL + 'tafsir/muyassar/' + n + '.js'; }
+  function offOpen() { return caches.open(OFF_CACHE); }
+  function offFmt(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' م.ب' : Math.max(1, Math.round(b / 1024)) + ' ك.ب'; }
+  function offScan() {
+    if (!offOk()) return Promise.resolve({ list: [], bytes: 0 });
+    return offOpen().then(function (c) {
+      return c.keys().then(function (keys) {
+        var list = [];
+        keys.forEach(function (r) {
+          var m = r.url.match(/\/text\/(\d+)\.js$/);
+          if (m) list.push(+m[1]);
+        });
+        return Promise.all(keys.map(function (r) {
+          return c.match(r).then(function (res) { return res ? res.clone().blob() : null; })
+            .then(function (b) { return b ? b.size : 0; }).catch(function () { return 0; });
+        })).then(function (arr) {
+          return { list: list.sort(function (a, b) { return a - b; }), bytes: arr.reduce(function (a, b) { return a + b; }, 0) };
+        });
+      });
+    }).catch(function () { return { list: [], bytes: 0 }; });
+  }
+  function offRender() {
+    if (!offStateEl || offBusy) return;
+    var cur = state.surah || STATIC_SURAH || 0;
+    offScan().then(function (s) {
+      var n = s.list.length;
+      if (offRowState) offRowState.textContent = n >= 114 ? 'المصحف كامل محمّل ✓' : (n ? toAr(n) + ' سورة محمّلة' : 'مش محمّل — اضغط للتحميل');
+      offStateEl.textContent = n >= 114
+        ? 'المصحف كامل محمّل على الجهاز (' + offFmt(s.bytes) + ') — بيقرأ من غير نت.'
+        : (n ? 'محمّل: ' + toAr(n) + ' سورة من ١١٤ (' + offFmt(s.bytes) + ').' : 'مفيش حاجة محمّلة. اختار تحميل المصحف كامل أو السورة اللي فاتحة بس.');
+      offDelBtn.hidden = !n;
+      var hasCur = !!cur && s.list.indexOf(cur) !== -1;
+      offSurahBtn.disabled = !cur;
+      offSurahLabel.textContent = !cur ? 'افتح سورة الأول' : (hasCur ? 'حذف السورة دي' : 'تحميل السورة دي بس');
+      offSurahSz.textContent = !cur ? '' : (hasCur ? 'محمّلة ✓' : 'سورة ' + surahMeta(cur).name);
+      offFullBtn.disabled = n >= 114;
+      offFullBtn.querySelector('b').textContent = n >= 114 ? 'المصحف محمّل ✓' : 'تحميل المصحف كامل';
+    });
+  }
+  function offSetProgress(done, total) {
+    var pct = total ? Math.round(done * 100 / total) : 0;
+    if (offBarEl) offBarEl.style.width = pct + '%';
+    if (offPctEl) offPctEl.textContent = toAr(pct) + '٪ · ' + toAr(done) + '/' + toAr(total);
+  }
+  function offRun(urls, doneMsg) {
+    if (offBusy || !offOk()) return;
+    offBusy = true; offCancel = false;
+    offProgEl.hidden = false;
+    offFullBtn.disabled = true; offSurahBtn.disabled = true;
+    var done = 0, failed = 0, total = urls.length, i = 0, cache = null;
+    offSetProgress(0, total);
+    function next() {
+      if (offCancel) return Promise.resolve('cancel');
+      if (i >= total) return Promise.resolve('done');
+      var u = urls[i++];
+      return fetch(u, { cache: 'reload' }).then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.blob().then(function (b) {
+          return cache.put(u, new Response(b, { headers: { 'Content-Type': 'application/javascript; charset=utf-8' } }));
+        });
+      }).catch(function () { failed++; }).then(function () {
+        done++; offSetProgress(done, total);
+        return next();
+      });
+    }
+    offOpen().then(function (c) { cache = c; return next(); }).then(function (res) {
+      offBusy = false;
+      offProgEl.hidden = true;
+      offRender();
+      if (res === 'cancel') toast('اتلغى التحميل — اللي اتنزل فضل محفوظ');
+      else if (failed) toast('خلص، بس ' + toAr(failed) + ' ملف مش اتنزل. جرب تاني وانت متصل.');
+      else toast(doneMsg);
+    }).catch(function () {
+      offBusy = false; offProgEl.hidden = true; offRender();
+      toast('التحميل مش كمل. اتأكد من الاتصال وجرب تاني.');
+    });
+  }
+  function offDownloadAll() {
+    var urls = [];
+    for (var n = 1; n <= 114; n++) { urls.push(offTextUrl(n)); urls.push(offTfUrl(n)); }
+    offRun(urls, 'المصحف كامل اتنزل — بيشتغل من غير نت');
+  }
+  function offDownloadOne(n) {
+    offRun([offTextUrl(n), offTfUrl(n)], 'سورة ' + surahMeta(n).name + ' اتنزلت — بتشتغل من غير نت');
+  }
+  function offDeleteOne(n) {
+    offOpen().then(function (c) {
+      return Promise.all([c.delete(offTextUrl(n)), c.delete(offTfUrl(n))]);
+    }).then(function () {
+      try { LS.removeItem('laq.text.' + n); LS.removeItem('laq.tfm.' + n); } catch (e) { }
+      offRender();
+      toast('سورة ' + surahMeta(n).name + ' اتمسحت من الجهاز');
+    }).catch(function () { toast('مقدرتش أمسح'); });
+  }
+  function offDeleteAll() {
+    offOpen().then(function (c) { return c.keys(); }).then(function (keys) {
+      return offOpen().then(function (c) { return Promise.all(keys.map(function (k) { return c.delete(k); })); });
+    }).then(function () {
+      try {
+        var rm = [];
+        for (var i = 0; i < LS.length; i++) {
+          var k = LS.key(i);
+          if (/^laq\.(text|tfm)\./.test(k)) rm.push(k);
+        }
+        rm.forEach(function (k) { LS.removeItem(k); });
+      } catch (e) { }
+      offRender();
+      toast('التحميل اتمسح من الجهاز');
+    }).catch(function () { toast('مقدرتش أمسح'); });
+  }
+
   /* ---------- offline audio ---------- */
   var AUDIO_CACHE = 'laq-audio-v1';
   function dlKey(n) { return 'dl.' + state.reciter + '.' + n + '.' + (ayahMode() ? 'a' : 's'); }
@@ -1244,7 +1369,16 @@
     if (location.hash && location.hash !== '#/') { location.hash = '#/'; }
     else showIndex();
   });
-  $('btn-font').addEventListener('click', function () { openSheet(sheetSettings); });
+  $('btn-font').addEventListener('click', function () { openSheet(sheetSettings); offRender(); });
+  if (offRow) offRow.addEventListener('click', function () { openSheet(sheetSettings); offRender(); });
+  if (offFullBtn) offFullBtn.addEventListener('click', function () { offDownloadAll(); });
+  if (offSurahBtn) offSurahBtn.addEventListener('click', function () {
+    var cur = state.surah || STATIC_SURAH || 0;
+    if (!cur) return;
+    offScan().then(function (s) { if (s.list.indexOf(cur) !== -1) offDeleteOne(cur); else offDownloadOne(cur); });
+  });
+  if (offCancelBtn) offCancelBtn.addEventListener('click', function () { offCancel = true; });
+  if (offDelBtn) offDelBtn.addEventListener('click', offDeleteAll);
   var btnShare = $('btn-share');
   if (btnShare) btnShare.addEventListener('click', shareSurah);
 
@@ -1456,6 +1590,7 @@
   }).catch(function () { });
   updatePlayerText();
   route();
+  setTimeout(offRender, 60);
 
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     window.addEventListener('load', function () {
