@@ -406,6 +406,9 @@
     syncMarkBtn();
     renderMarks();
   }
+  function markDate(ts) {
+    try { return new Date(ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }); } catch (e) { return ''; }
+  }
   function renderMarks() {
     if (!marksEl) return;
     if (!marks.length) { marksEl.hidden = true; marksList.innerHTML = ''; return; }
@@ -414,7 +417,7 @@
     marksList.innerHTML = marks.map(function (m, idx) {
       return '<li class="mark-row" data-mi="' + idx + '">' +
         '<span class="mt">' + esc('سورة ' + surahMeta(m.n).name + ' — الآية ' + toAr(m.a)) + '</span>' +
-        '<span class="md">' + toAr(m.a) + '</span>' +
+        '<span class="md">' + markDate(m.at) + '</span>' +
         '<button class="mx" type="button" data-mx="' + idx + '" aria-label="حذف العلامة">✕</button>' +
         '</li>';
     }).join('');
