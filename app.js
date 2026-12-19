@@ -45,6 +45,7 @@
     theme: store.get('theme', 'dark'),
     last: store.get('last', null),
     positions: store.get('positions', {}),
+    textPos: store.get('textPos', {}),
     audioSurah: null,
     duration: 0,
     dragging: false,
@@ -117,7 +118,7 @@
     document.documentElement.setAttribute('data-theme', state.theme);
     var m = document.querySelector('meta[name=theme-color]');
     if (m) m.setAttribute('content', state.theme === 'dark' ? '#070b16' : '#f8f4ea');
-    if (themeSwitch) themeSwitch.setAttribute('aria-checked', state.theme === 'light' ? 'true' : 'false');
+    if (themeSwitch) themeSwitch.setAttribute('aria-checked', state.theme === 'dark' ? 'true' : 'false');
   }
   function applyFont() {
     document.documentElement.style.setProperty('--mushaf', state.fontSize + 'px');
@@ -243,10 +244,12 @@
   }
 
   function afterRender(n, opts) {
+    var saved = state.last && state.last.n === n ? state.last.ayah : (state.textPos[n] && state.textPos[n].a) || 0;
     window.scrollTo(0, 0);
-    if (state.last && state.last.n === n && state.last.ayah > 1) {
+    if (saved > 1) {
+      suppressSaveUntil = Date.now() + 1200;
       requestAnimationFrame(function () {
-        var el = document.getElementById('a' + state.last.ayah);
+        var el = document.getElementById('a' + saved);
         if (el) el.scrollIntoView({ block: 'start' });
       });
     }
@@ -254,6 +257,7 @@
 
   /* ---------- position memory ---------- */
   var saveTimer = null;
+  var suppressSaveUntil = 0;
   function currentAyah() {
     var els = readerBody.querySelectorAll('.ayah');
     if (!els.length) return 1;
@@ -265,10 +269,17 @@
     return cur;
   }
   function savePosition() {
-    if (!state.surah) return;
+    if (!state.surah || viewSurah.hidden) return;
+    if (Date.now() < suppressSaveUntil) return;
     var ayah = currentAyah();
     state.last = { n: state.surah, ayah: ayah, at: Date.now() };
     store.set('last', state.last);
+    state.textPos[state.surah] = { a: ayah, at: Date.now() };
+    store.set('textPos', state.textPos);
+  }
+  function flushPosition() {
+    suppressSaveUntil = 0;
+    savePosition();
   }
   var ticking = false;
   window.addEventListener('scroll', function () {
@@ -281,7 +292,8 @@
       saveTimer = setTimeout(savePosition, 350);
     });
   }, { passive: true });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) savePosition(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { flushPosition(); saveAudioPos(); } });
+  window.addEventListener('pagehide', function () { flushPosition(); saveAudioPos(); });
 
   /* ---------- audio ---------- */
   var audio = new Audio();
@@ -367,16 +379,23 @@
       } catch (e) { }
     }
   });
-  audio.addEventListener('timeupdate', function () {
-    updateSeek();
-    if (audio.currentTime % 5 < 0.3) {
-      state.positions[posKey(state.audioSurah)] = Math.floor(audio.currentTime);
+  function saveAudioPos() {
+    if (!state.audioSurah || !audio.src) return;
+    var t = Math.floor(audio.currentTime || 0);
+    if (t > 0) {
+      state.positions[posKey(state.audioSurah)] = t;
       store.set('positions', state.positions);
     }
-  });
+  }
+  audio.addEventListener('timeupdate', function () { updateSeek(); });
   audio.addEventListener('play', setPlayIcon);
-  audio.addEventListener('pause', setPlayIcon);
-  audio.addEventListener('ended', function () { changeSurah(1); });
+  audio.addEventListener('pause', function () { setPlayIcon(); saveAudioPos(); });
+  setInterval(function () { if (!audio.paused && audio.src) saveAudioPos(); }, 5000);
+  audio.addEventListener('ended', function () {
+    delete state.positions[posKey(state.audioSurah)];
+    store.set('positions', state.positions);
+    changeSurah(1);
+  });
   audio.addEventListener('error', function () {
     if (!audio.src) return;
     pErr.hidden = false;
@@ -534,6 +553,10 @@
   applyTheme();
   applyFont();
   renderList('');
+  fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+    var el = $('app-ver');
+    if (el && v && v.version) el.textContent = 'الإصدار ' + v.version + ' · ' + v.build;
+  }).catch(function () { });
   updatePlayerText();
   route();
 
