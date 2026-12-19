@@ -244,3 +244,20 @@ input[type=range].font::-moz-range-thumb{width:18px;height:18px;border:0;border-
 .ar-ref{display:block;font-size:.72rem;color:var(--gold);margin-bottom:4px}
 .ar-tx{display:block;font-size:.9rem;line-height:1.9;color:var(--text)}
 .ar-empty{color:var(--muted);font-size:.85rem;padding:12px 6px;text-align:center}
+
+/* ---- تكرار / مؤقت نوم / ورد ---- */
+.rep{padding:6px 8px 10px;border-top:1px solid var(--line);margin-top:6px}
+.rep[hidden]{display:none}
+.rep-row{display:flex;align-items:center;gap:8px;padding:8px 4px;flex-wrap:wrap}
+.rep-l{font-size:.78rem;color:var(--muted);min-width:64px}
+.chip{border:1px solid var(--line-strong);border-radius:999px;padding:7px 14px;font-size:.78rem;color:var(--text);min-height:34px}
+.chip.on{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+.rep-stop{width:100%;margin-top:6px;padding:10px;border-radius:12px;border:1px solid var(--line-strong);color:var(--gold);font-size:.82rem;min-height:42px}
+.wird{margin:0 16px 16px;padding:12px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--line-strong)}
+.wird[hidden]{display:none}
+.w-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.w-l{font-size:.76rem;color:var(--gold)}
+.w-c{margin-inline-start:auto;font-size:.76rem;color:var(--text)}
+.w-bar{height:6px;border-radius:99px;background:var(--line-strong);overflow:hidden}
+.w-bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .3s}
+.w-goal{margin-top:8px;font-size:.72rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px;min-height:30px}

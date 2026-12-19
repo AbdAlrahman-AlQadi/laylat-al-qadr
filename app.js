@@ -49,6 +49,8 @@
     audioMode: store.get('audioMode', 'surah'),
     audioAyah: 1,
     downloading: false,
+    repeat: { on: false, from: 0, to: 0, times: 0, left: 0 },
+    sleepAt: 0,
     duration: 0,
     dragging: false,
     loading: false
@@ -105,7 +107,9 @@
   var segSurah = $('seg-surah'), segJuz = $('seg-juz'), segHizb = $('seg-hizb');
   var ayahResults = $('ayah-results'), arList = $('ar-list'), arCount = $('ar-count');
   var viewQadr = $('view-qadr'), qadrBody = $('qadr-body'), qadrBtn = $('qadr-btn'), qadrBack = $('qadr-back');
-  var modeBtn = $('mode-btn'), dlBtn = $('dl-btn');
+  var modeBtn = $('mode-btn'), dlBtn = $('dl-btn'), sleepBtn = $('sleep-btn');
+  var actRepeat = $('act-repeat'), actRepeatLabel = $('act-repeat-label'), repPanel = $('rep-panel'), repStop = $('rep-stop');
+  var wirdEl = $('wird'), wirdCount = $('wird-count'), wirdFill = $('wird-fill'), wirdGoal = $('wird-goal');
 
   var ICON = {
     play: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.4-6.8c.6-.4.6-1.4 0-1.8L9.6 4.3C8.9 3.9 8 4.4 8 5.2z"/></svg>',
@@ -395,6 +399,9 @@
     store.set('last', state.last);
     state.textPos[state.surah] = { a: ayah, at: Date.now() };
     store.set('textPos', state.textPos);
+    var dk = 'wpos.' + todayKey() + '.' + state.surah;
+    var prev = store.get(dk, 0) || 0;
+    if (ayah > prev) { addWird(ayah - prev); store.set(dk, ayah); }
   }
   function flushPosition() {
     suppressSaveUntil = 0;
@@ -679,6 +686,25 @@
   audio.addEventListener('pause', function () { setPlayIcon(); saveAudioPos(); });
   setInterval(function () { if (!audio.paused && audio.src) saveAudioPos(); }, 5000);
   audio.addEventListener('ended', function () {
+    if (state.repeat.on && ayahMode()) {
+      var rn = state.audioSurah, cur = state.audioAyah || 1, rr = state.repeat;
+      var nx;
+      if (cur < rr.to) nx = cur + 1;
+      else {
+        nx = rr.from;
+        if (rr.times > 0) {
+          rr.left = (rr.left || 1) - 1;
+          if (rr.left <= 0) { stopRepeat(); return; }
+        }
+      }
+      state.audioAyah = nx;
+      audio.src = ayahUrl(rn, nx);
+      audio.load();
+      updatePlayerText();
+      highlightAyah(nx);
+      playAudio();
+      return;
+    }
     if (ayahMode()) {
       var n = state.audioSurah, a = state.audioAyah || 1, total = surahMeta(n).ayahs;
       if (a < total) {
@@ -813,6 +839,89 @@
       updateDlBtn();
       toast('اتمسح التنزيل');
     });
+  }
+
+  /* ---------- repeat / sleep / wird ---------- */
+  function repeatLabel() {
+    var r = state.repeat;
+    if (!r.on) return 'تكرار';
+    return 'تكرار ' + (r.times ? toAr(r.times) : '∞');
+  }
+  function syncRepeatUI() {
+    if (actRepeatLabel) actRepeatLabel.textContent = repeatLabel();
+    if (actRepeat) actRepeat.classList.toggle('on', state.repeat.on);
+    if (repPanel) repPanel.hidden = !state.repeat.on;
+    var chips = document.querySelectorAll('[data-rep]');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('on', state.repeat.on && (+chips[i].getAttribute('data-rep')) === state.repeat.times);
+    }
+    var rng = document.querySelectorAll('[data-range]');
+    for (var j = 0; j < rng.length; j++) {
+      var isRest = rng[j].getAttribute('data-range') === 'rest';
+      rng[j].classList.toggle('on', state.repeat.on && (isRest ? state.repeat.to > state.repeat.from : state.repeat.to === state.repeat.from));
+    }
+  }
+  function startRepeat(times, range) {
+    if (!selected) return;
+    var n = selected.n, a = selected.a;
+    if (!ayahMode()) { toast('التكرار بيشتغل في وضع «آية بآية»'); return; }
+    var to = range === 'rest' ? surahMeta(n).ayahs : a;
+    state.repeat = { on: true, from: a, to: to, times: times, left: times };
+    if (state.audioSurah !== n) { state.audioSurah = null; bindPlayerTo(n); }
+    state.audioAyah = a;
+    audio.src = ayahUrl(n, a);
+    audio.load();
+    updatePlayerText();
+    highlightAyah(a);
+    playAudio();
+    syncRepeatUI();
+    toast(times ? 'هيتكرر ' + toAr(times) + ' مرات' : 'تكرار مستمر');
+  }
+  function stopRepeat() {
+    state.repeat = { on: false, from: 0, to: 0, times: 0, left: 0 };
+    syncRepeatUI();
+    toast('اتوقف التكرار');
+  }
+  function sleepLabel() {
+    if (!state.sleepAt) return 'مؤقت النوم';
+    var m = Math.max(1, Math.round((state.sleepAt - Date.now()) / 60000));
+    return 'نوم بعد ' + toAr(m) + ' د';
+  }
+  function setSleep(minutes) {
+    if (!minutes) { state.sleepAt = 0; toast('اتلغى مؤقت النوم'); }
+    else { state.sleepAt = Date.now() + minutes * 60000; toast('هيقف بعد ' + toAr(minutes) + ' دقيقة'); }
+    if (sleepBtn) { sleepBtn.textContent = sleepLabel(); sleepBtn.classList.toggle('on', !!state.sleepAt); }
+  }
+  setInterval(function () {
+    if (sleepBtn && state.sleepAt) sleepBtn.textContent = sleepLabel();
+    if (state.sleepAt && Date.now() >= state.sleepAt) {
+      state.sleepAt = 0;
+      audio.pause();
+      if (sleepBtn) { sleepBtn.textContent = sleepLabel(); sleepBtn.classList.remove('on'); }
+      toast('مؤقت النوم: وقفنا التلاوة');
+    }
+  }, 20000);
+  function todayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function getWird() {
+    var w = store.get('wird', null);
+    if (!w || w.date !== todayKey()) w = { date: todayKey(), count: 0, goal: (w && w.goal) || 20 };
+    return w;
+  }
+  function addWird(n) {
+    if (!n || n <= 0) return;
+    var w = getWird();
+    w.count += n;
+    store.set('wird', w);
+    renderWird();
+  }
+  function renderWird() {
+    if (!wirdEl) return;
+    var w = getWird();
+    var pct = Math.min(100, Math.round(w.count * 100 / w.goal));
+    wirdEl.hidden = false;
+    wirdCount.textContent = toAr(w.count) + ' / ' + toAr(w.goal) + ' آية' + (pct >= 100 ? ' ✓' : '');
+    wirdFill.style.width = pct + '%';
+    if (wirdGoal) wirdGoal.textContent = 'الهدف ' + toAr(w.goal) + ' آية';
   }
 
   /* ---------- sheets ---------- */
@@ -968,6 +1077,28 @@
       copyText(t).then(function () { toast('مفيش مشاركة على الجهاز — اتنسخت'); });
     }
   });
+  if (actRepeat) actRepeat.addEventListener('click', function () {
+    if (state.repeat.on) { stopRepeat(); return; }
+    if (repPanel) { repPanel.hidden = false; toast('اختار عدد المرات'); }
+  });
+  if (repPanel) repPanel.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-rep]');
+    if (c) { startRepeat(+c.getAttribute('data-rep'), 'ayah'); return; }
+    var g = e.target.closest('[data-range]');
+    if (g) { startRepeat(state.repeat.times || 3, g.getAttribute('data-range')); return; }
+  });
+  if (repStop) repStop.addEventListener('click', stopRepeat);
+  if (sleepBtn) sleepBtn.addEventListener('click', function () {
+    var cur = state.sleepAt ? Math.round((state.sleepAt - Date.now()) / 60000) : 0;
+    var next = cur === 0 ? 15 : cur === 15 ? 30 : cur === 30 ? 60 : 0;
+    setSleep(next);
+  });
+  if (wirdGoal) wirdGoal.addEventListener('click', function () {
+    var w = getWird();
+    w.goal = w.goal === 20 ? 50 : w.goal === 50 ? 100 : w.goal === 100 ? 10 : 20;
+    store.set('wird', w);
+    renderWird();
+  });
   actMark.addEventListener('click', function () {
     if (!selected) return;
     toggleMark(selected.n, selected.a);
@@ -1054,6 +1185,9 @@
   renderList('');
   renderMarks();
   renderQadr();
+  renderWird();
+  syncRepeatUI();
+  if (sleepBtn) sleepBtn.textContent = sleepLabel();
   updateModeBtn();
   updateDlBtn();
   fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {

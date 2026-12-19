@@ -59,6 +59,12 @@
       <span class="q-go" aria-hidden="true">‹</span>
     </button>
 
+    <div id="wird" class="wird" hidden>
+      <div class="w-top"><span class="w-l">ورد اليوم</span><span class="w-c" id="wird-count"></span></div>
+      <div class="w-bar"><i id="wird-fill"></i></div>
+      <button class="w-goal" id="wird-goal" type="button">الهدف ٢٠ آية</button>
+    </div>
+
     <div class="searchwrap">
       <div class="searchbox">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
@@ -135,6 +141,7 @@
     <div class="p-modes">
       <button class="reciter-btn" id="mode-btn" type="button" aria-pressed="false">سورة كاملة</button>
       <button class="reciter-btn" id="dl-btn" type="button">نزّل السورة</button>
+      <button class="reciter-btn" id="sleep-btn" type="button">مؤقت النوم</button>
     </div>
     <div class="p-seek">
       <span class="t" id="t-cur">0:00</span>
@@ -171,10 +178,29 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
         مشاركة
       </button>
+      <button class="act" id="act-repeat" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a5 5 0 0 1 5-5h9"/><path d="M14 1l4 3-4 3"/><path d="M20 15a5 5 0 0 1-5 5H6"/><path d="M10 23l-4-3 4-3"/></svg>
+        <span id="act-repeat-label">تكرار</span>
+      </button>
       <button class="act" id="act-mark" type="button">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v17l-6-4.2L6 21z"/></svg>
         <span id="act-mark-label">علامة</span>
       </button>
+    </div>
+    <div class="rep" id="rep-panel" hidden>
+      <div class="rep-row">
+        <span class="rep-l">عدد المرات</span>
+        <button class="chip" type="button" data-rep="3">٣</button>
+        <button class="chip" type="button" data-rep="5">٥</button>
+        <button class="chip" type="button" data-rep="10">١٠</button>
+        <button class="chip" type="button" data-rep="0">∞</button>
+      </div>
+      <div class="rep-row">
+        <span class="rep-l">المقطع</span>
+        <button class="chip" type="button" data-range="ayah">الآية دي</button>
+        <button class="chip" type="button" data-range="rest">من هنا لآخر السورة</button>
+      </div>
+      <button class="rep-stop" id="rep-stop" type="button">إيقاف التكرار</button>
     </div>
   </div>
 </div>
