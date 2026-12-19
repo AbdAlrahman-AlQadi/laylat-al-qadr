@@ -427,6 +427,7 @@
 
   /* ---------- ayah actions ---------- */
   var sheetAyah = $('sheet-ayah'), ayahPreview = $('ayah-preview'), ayahSheetTitle = $('ayah-sheet-title');
+  var tfName = $('tf-name'), tfText = $('tf-text'), tfSrc = $('tf-src'), tfMore = $('tf-more');
   var actCopy = $('act-copy'), actShare = $('act-share'), actMark = $('act-mark'), actMarkLabel = $('act-mark-label');
   var toastEl = $('toast'), marksEl = $('marks'), marksList = $('marks-list'), marksCount = $('marks-count');
   var selected = null;
@@ -472,6 +473,56 @@
   function isMarked(n, i) {
     return marks.some(function (m) { return m.n === n && m.a === i; });
   }
+  /* ---------- tafsir ---------- */
+  var TAFSIRS = [
+    { id: 'ar.muyassar', name: 'التفسير الميسر', file: 'tafsir-muyassar.js' }
+  ];
+  var tfIndex = store.get('tafsir', 0);
+  if (typeof tfIndex !== 'number' || tfIndex < 0 || tfIndex >= TAFSIRS.length) tfIndex = 0;
+  var tfLoading = null;
+  function tafsirData(id) {
+    var all = window.__LAQ_TAFSIR__ || {};
+    return all[id] || null;
+  }
+  function loadTafsir(idx) {
+    var t = TAFSIRS[idx];
+    if (!t) return Promise.resolve(null);
+    var d = tafsirData(t.id);
+    if (d) return Promise.resolve(d);
+    if (tfLoading) return tfLoading;
+    tfLoading = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = t.file;
+      s.async = true;
+      s.onload = function () { tfLoading = null; var x = tafsirData(t.id); x ? resolve(x) : reject(new Error('empty')); };
+      s.onerror = function () { tfLoading = null; reject(new Error('load failed')); };
+      document.head.appendChild(s);
+    });
+    return tfLoading;
+  }
+  function showTafsir() {
+    if (!selected) return;
+    var t = TAFSIRS[tfIndex];
+    tfName.textContent = t ? t.name : '';
+    if (tfMore) tfMore.hidden = TAFSIRS.length < 2;
+    var d = tafsirData(t.id);
+    if (d) {
+      var arr = d.s && d.s[String(selected.n)];
+      var txt = arr && arr[selected.a - 1];
+      tfText.textContent = txt || 'لا يوجد تفسير لهذه الآية في هذا التفسير.';
+      tfSrc.textContent = 'المصدر: ' + (d.source || '');
+      return;
+    }
+    tfText.textContent = 'جارٍ تحميل التفسير…';
+    tfSrc.textContent = '';
+    loadTafsir(tfIndex).then(function () {
+      if (selected) showTafsir();
+    }).catch(function () {
+      tfText.textContent = 'التفسير مش محمّل على الجهاز ومفيش اتصال. اتصل بالنت مرة واحدة وهو هيتحفظ للاستخدام أوفلاين.';
+      tfSrc.textContent = '';
+    });
+  }
+
   function openAyahSheet(n, i) {
     selected = { n: n, a: i };
     var prev = document.querySelectorAll('#reader-body .ayah.sel');
@@ -480,6 +531,7 @@
     if (el) el.classList.add('sel');
     ayahSheetTitle.textContent = ayahRef(n, i);
     ayahPreview.textContent = ayahBody(n, i);
+    showTafsir();
     syncMarkBtn();
     openSheet(sheetAyah);
   }
@@ -1188,6 +1240,11 @@
     if (g) { startRepeat(state.repeat.times || 3, g.getAttribute('data-range')); return; }
   });
   if (repStop) repStop.addEventListener('click', stopRepeat);
+  if (tfMore) tfMore.addEventListener('click', function () {
+    tfIndex = (tfIndex + 1) % TAFSIRS.length;
+    store.set('tafsir', tfIndex);
+    showTafsir();
+  });
   if (sleepBtn) sleepBtn.addEventListener('click', function () {
     var cur = state.sleepAt ? Math.round((state.sleepAt - Date.now()) / 60000) : 0;
     var next = cur === 0 ? 15 : cur === 15 ? 30 : cur === 30 ? 60 : 0;
@@ -1307,4 +1364,6 @@
 
   // Prefetch the embedded mushaf text after the index paints, so every surah opens offline.
   setTimeout(function () { loadText().catch(function () { }); }, 1500);
+  // Warm the tafsir cache once the app is idle, so it reads offline too.
+  setTimeout(function () { loadTafsir(tfIndex).catch(function () { }); }, 6000);
 })();
