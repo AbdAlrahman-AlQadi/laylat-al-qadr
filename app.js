@@ -462,6 +462,11 @@
 
   function ayahBody(n, i) {
     var arr = state.cur && state.cur.n === n ? state.cur.arr : null;
+    if (!arr) {
+      var T = window.__LAQ_TEXT__;
+      if (T && T[n] && T[n].length) arr = T[n];
+      else arr = getCached(n);
+    }
     if (!arr || !arr[i - 1]) return '';
     var t = arr[i - 1];
     return (i === 1 && n !== 1 && n !== 9) ? stripBasmala(t) : t;
