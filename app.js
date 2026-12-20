@@ -406,6 +406,7 @@
             setTimeout(function () { el.classList.remove('flash'); }, 1600);
           }
         }
+        if (opts && opts.goto && khAuto) khSet(n, saved); else paintKhatmah();
       });
     }
   }
@@ -769,10 +770,18 @@
     fr.readAsText(file);
   }
   function gotoAyah(n, a) {
+    if (pageMode && PAGES) {
+      var p = pageOfAyah(n, a);
+      if (p !== curPage || state.surah !== n || !document.getElementById('a' + a)) {
+        renderPage(p, { goto: a });
+        return;
+      }
+    }
     if (state.surah === n && !viewSurah.hidden) {
       suppressSaveUntil = Date.now() + 900;
       var el = document.getElementById('a' + a);
       if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); setTimeout(function () { el.classList.remove('flash'); }, 1600); }
+      if (khAuto) khSet(n, a); else paintKhatmah();
       return;
     }
     openSurah(n, { goto: a });
@@ -913,8 +922,9 @@
     }
     return out;
   }
-  function renderPage(p) {
+  function renderPage(p, opts) {
     if (!PAGES) return;
+    opts = opts || {};
     p = Math.min(604, Math.max(1, p));
     curPage = p;
     store.set('page', p);
@@ -966,10 +976,25 @@
         });
         var body = $('page-body');
         if (body) body.innerHTML = html;
-        paintKhatmah();
         state.cur = { n: items[0].n, arr: byn[items[0].n], page: p };
         state.surah = items[0].n;
-        window.scrollTo(0, 0);
+        var target = opts.goto || 0;
+        if (target > 1) {
+          suppressSaveUntil = Date.now() + 1200;
+          requestAnimationFrame(function () {
+            var el = document.getElementById('a' + target);
+            if (el) {
+              el.scrollIntoView({ block: 'start' });
+              el.classList.add('flash');
+              setTimeout(function () { el.classList.remove('flash'); }, 1600);
+            }
+            if (khAuto) khSet(state.surah, target); else paintKhatmah();
+          });
+        } else {
+          window.scrollTo(0, 0);
+          paintKhatmah();
+          if (khAuto) khTrackScroll();
+        }
       });
   }
   function togglePageMode() {
