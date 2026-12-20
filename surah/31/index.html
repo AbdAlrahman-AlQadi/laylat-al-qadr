@@ -131,10 +131,10 @@
         <button id="mk-edit" class="mk-edit" type="button" aria-pressed="false">تحرير</button>
       </div>
       <div class="mk-card" id="mk-card">
-        <button class="mk-row" type="button" data-mkf="red" aria-expanded="false"><svg class="mk-ribbon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/></svg><span class="mk-nm">الأحمر</span><span class="mk-n" data-mkcount="red">٠</span></button>
-        <button class="mk-row" type="button" data-mkf="yellow" aria-expanded="false"><svg class="mk-ribbon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/></svg><span class="mk-nm">الأصفر</span><span class="mk-n" data-mkcount="yellow">٠</span></button>
-        <button class="mk-row" type="button" data-mkf="green" aria-expanded="false"><svg class="mk-ribbon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/></svg><span class="mk-nm">الأخضر</span><span class="mk-n" data-mkcount="green">٠</span></button>
-        <button class="mk-row" type="button" data-mkf="blue" aria-expanded="false"><svg class="mk-ribbon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/></svg><span class="mk-nm">الأزرق</span><span class="mk-n" data-mkcount="blue">٠</span></button>
+        <button class="mk-row" type="button" data-mkf="red"><span class="mk-txt"><span class="mk-nm">الأحمر</span><span class="mk-sub" data-mksub="red"></span></span><svg class="mk-ribbon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/></svg></button>
+        <button class="mk-row" type="button" data-mkf="yellow"><span class="mk-txt"><span class="mk-nm">الأصفر</span><span class="mk-sub" data-mksub="yellow"></span></span><svg class="mk-ribbon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/></svg></button>
+        <button class="mk-row" type="button" data-mkf="green"><span class="mk-txt"><span class="mk-nm">الأخضر</span><span class="mk-sub" data-mksub="green"></span></span><svg class="mk-ribbon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/></svg></button>
+        <button class="mk-row" type="button" data-mkf="blue"><span class="mk-txt"><span class="mk-nm">الأزرق</span><span class="mk-sub" data-mksub="blue"></span></span><svg class="mk-ribbon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/></svg></button>
       </div>
       <ul id="marks-list" class="marks-list"></ul>
     </div>
@@ -145,6 +145,16 @@
         <span class="mk-c" id="favs-count"></span>
       </div>
       <ul id="favs-list" class="marks-list"></ul>
+      <p id="favs-empty" class="empty" hidden>لا توجد آيات مميزة بنجمة</p>
+    </div>
+
+    <div id="notes" class="marks" hidden>
+      <div class="marks-head">
+        <span class="mk-l">الملاحظات</span>
+        <span class="mk-c" id="notes-count"></span>
+      </div>
+      <ul id="notes-list" class="marks-list"></ul>
+      <p id="notes-empty" class="empty" hidden>لا توجد ملاحظات</p>
     </div>
 
     <button id="offline-row" class="offline-row" type="button" aria-label="التحميل للاستخدام من غير نت">
@@ -171,6 +181,29 @@
     <div id="ayah-results" class="ayah-results" hidden>
       <div class="ar-head">نتائج في نص المصحف <span id="ar-count"></span></div>
       <ul id="ar-list" class="ar-list"></ul>
+    </div>
+
+    <div class="tabbar" id="tabbar" role="tablist" aria-label="أقسام التطبيق">
+      <button class="tb on" type="button" data-tab="surah" role="tab" aria-selected="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 6h3"/><path d="M4 12h3"/><path d="M4 18h3"/><path d="M11 6h9"/><path d="M11 12h9"/><path d="M11 18h9"/></svg>
+        <span>السور</span>
+      </button>
+      <button class="tb" type="button" data-tab="khatmah" role="tab" aria-selected="false">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+        <span>الختمة</span>
+      </button>
+      <button class="tb" type="button" data-tab="marks" role="tab" aria-selected="false">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/></svg>
+        <span>الفواصل</span>
+      </button>
+      <button class="tb" type="button" data-tab="favs" role="tab" aria-selected="false">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.7l5.8-.8z"/></svg>
+        <span>مميزة بنجمة</span>
+      </button>
+      <button class="tb" type="button" data-tab="notes" role="tab" aria-selected="false">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11l5 5v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M15 5v5h5"/><path d="M7.5 14h9"/></svg>
+        <span>الملاحظات</span>
+      </button>
     </div>
 
     <div class="index-foot">

@@ -724,7 +724,9 @@
   }
   function renderFavs() {
     if (!favsEl) return;
-    if (!favs.length) { favsEl.hidden = true; favsList.innerHTML = ''; return; }
+    var fe = $('favs-empty');
+    if (fe) fe.hidden = !!favs.length;
+    if (!favs.length) { favsEl.hidden = false; favsList.innerHTML = ''; if (favsCount) favsCount.textContent = ''; return; }
     favsEl.hidden = false;
     favsCount.textContent = toAr(favs.length) + ' آية';
     favsList.innerHTML = favs.map(function (m, idx) {
@@ -741,33 +743,42 @@
   }
   var mkFilter = '';
   function markKey(m) { return MK_COLORS[m.c] ? m.c : 'red'; }
+  function markTime(ts) {
+    try {
+      var d = new Date(ts);
+      var h = d.getHours(), mm = d.getMinutes(), sfx = h < 12 ? 'ص' : 'م';
+      var h12 = h % 12; if (h12 === 0) h12 = 12;
+      return toAr(h12) + ':' + toAr(String(mm).padStart(2, '0')) + ' ' + sfx;
+    } catch (e) { return ''; }
+  }
+  function markLine(m) {
+    var pg = PAGES ? ' - الصفحة ' + num(pageOfAyah(m.n, m.a)) : '';
+    return markTime(m.at) + ' ' + surahMeta(m.n).name + ': ' + num(m.a) + pg;
+  }
   function renderMarks() {
     var mst = $('marks-state');
     if (mst) mst.textContent = marks.length ? toAr(marks.length) + ' فاصل محفوظ على الجهاز — تصدّرها كملف أو تستوردها على جهاز تاني.' : 'مفيش فواصل لسه. اضغط على آية واختار «الفاصل الأحمر» أو «فاصل آخر…».';
-    var counts = { red: 0, yellow: 0, green: 0, blue: 0 };
-    marks.forEach(function (m) { counts[markKey(m)]++; });
-    var cn = document.querySelectorAll('[data-mkcount]');
-    for (var c = 0; c < cn.length; c++) {
-      var k = cn[c].getAttribute('data-mkcount');
-      cn[c].textContent = counts[k] ? toAr(counts[k]) : '';
-    }
+    if (marks.length && !PAGES) loadPages().then(renderMarks, function () { });
+    var latest = {};
+    marks.forEach(function (m) { var k = markKey(m); if (!latest[k] || (m.at || 0) > (latest[k].at || 0)) latest[k] = m; });
     var rows = document.querySelectorAll('.mk-row');
     for (var r = 0; r < rows.length; r++) {
-      rows[r].setAttribute('aria-expanded', rows[r].getAttribute('data-mkf') === mkFilter ? 'true' : 'false');
+      var k2 = rows[r].getAttribute('data-mkf'), m2 = latest[k2];
+      rows[r].classList.toggle('used', !!m2);
+      var sub = rows[r].querySelector('[data-mksub]');
+      if (sub) sub.textContent = m2 ? markLine(m2) : '';
     }
-    if (marksEl) marksEl.hidden = !marks.length;
+    if (marksEl) marksEl.hidden = false;
     if (mkEdit) mkEdit.hidden = !marks.length;
     if (!marksList) return;
-    if (!marks.length) { marksList.innerHTML = ''; return; }
-    var shown = marks.map(function (m, idx) { return { m: m, i: idx }; });
-    if (mkFilter) shown = shown.filter(function (o) { return markKey(o.m) === mkFilter; });
-    marksList.innerHTML = shown.map(function (o) {
-      var m = o.m;
-      return '<li class="mark-row" data-mi="' + o.i + '">' +
+    if (!marks.length || !mkEditOn) { marksList.innerHTML = ''; marksList.hidden = true; return; }
+    marksList.hidden = false;
+    marksList.innerHTML = marks.map(function (m, idx) {
+      return '<li class="mark-row" data-mi="' + idx + '">' +
         '<span class="mk-dot-c ' + markKey(m) + '" aria-hidden="true"></span>' +
         '<span class="mt">' + esc(surahMeta(m.n).name + ': ' + num(m.a)) + '</span>' +
         '<span class="md">' + markDate(m.at) + '</span>' +
-        (mkEditOn ? '<button class="mx" type="button" data-mx="' + o.i + '" aria-label="حذف الفاصل">✕</button>' : '') +
+        '<button class="mx" type="button" data-mx="' + idx + '" aria-label="حذف الفاصل">✕</button>' +
         '</li>';
     }).join('');
   }
@@ -2233,9 +2244,10 @@
   if (mkCard) mkCard.addEventListener('click', function (e) {
     var b = e.target.closest('[data-mkf]');
     if (!b) return;
-    var k = b.getAttribute('data-mkf');
-    mkFilter = (mkFilter === k) ? '' : k;
-    renderMarks();
+    var k = b.getAttribute('data-mkf'), best = null;
+    marks.forEach(function (m) { if (markKey(m) === k && (!best || (m.at || 0) > (best.at || 0))) best = m; });
+    if (!best) { toast('مفيش فاصل ' + ({ red: 'أحمر', yellow: 'أصفر', green: 'أخضر', blue: 'أزرق' }[k]) + ' لسه'); return; }
+    gotoAyah(best.n, best.a);
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheets(); });
 
@@ -2314,6 +2326,67 @@
   applyTheme();
   applyFont();
   renderList('');
+  /* ---------- notes tab ---------- */
+  function renderNotes() {
+    var nl = $('notes-list'), ne = $('notes-empty'), nc = $('notes-count');
+    if (!nl) return;
+    var keys = Object.keys(notes).filter(function (k) { return notes[k]; });
+    if (nc) nc.textContent = keys.length ? toAr(keys.length) + ' ملاحظة' : '';
+    if (ne) ne.hidden = !!keys.length;
+    nl.innerHTML = keys.map(function (k) {
+      var p = k.split(':'), n = +p[0], a = +p[1];
+      return '<li class="mark-row" data-note="' + k + '">' +
+        '<span class="mk-dot-c note" aria-hidden="true">✎</span>' +
+        '<span class="mt">' + esc(surahMeta(n).name + ': ' + num(a) + ' — ' + notes[k].slice(0, 60)) + '</span>' +
+        '</li>';
+    }).join('');
+  }
+  var notesList = $('notes-list');
+  if (notesList) notesList.addEventListener('click', function (e) {
+    var row = e.target.closest('[data-note]');
+    if (!row) return;
+    var p = row.getAttribute('data-note').split(':');
+    gotoAyah(+p[0], +p[1]);
+  });
+
+  /* ---------- bottom tabs ---------- */
+  var TAB_SEL = {
+    surah: '.hero, #rem-banner, .row3, #offline-row, .searchwrap, .segbar, #surah-list, #no-results, #ayah-results, .index-foot',
+    khatmah: '#kh-card, .row3',
+    marks: '#marks',
+    favs: '#favs',
+    notes: '#notes'
+  };
+  var curTab = 'surah';
+  function setTab(name) {
+    if (!TAB_SEL[name]) name = 'surah';
+    curTab = name;
+    var all = document.querySelectorAll('#view-index .wrap > *:not(.tabbar)');
+    for (var i = 0; i < all.length; i++) all[i].classList.add('tab-hide');
+    var show = document.querySelectorAll(TAB_SEL[name]);
+    for (var j = 0; j < show.length; j++) { show[j].classList.remove('tab-hide'); if (name !== 'surah') show[j].hidden = false; }
+    var tbs = document.querySelectorAll('#tabbar .tb');
+    for (var t = 0; t < tbs.length; t++) {
+      var on = tbs[t].getAttribute('data-tab') === name;
+      tbs[t].classList.toggle('on', on);
+      tbs[t].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    if (name === 'marks') renderMarks();
+    if (name === 'favs') renderFavs();
+    if (name === 'notes') renderNotes();
+    if (name !== 'surah') window.scrollTo(0, 0);
+  }
+  var tabbar = $('tabbar');
+  if (tabbar) {
+    tabbar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tab]');
+      if (b) setTab(b.getAttribute('data-tab'));
+    });
+    document.body.classList.add('has-tabbar');
+    setTab('surah');
+  }
+  renderNotes();
+
   renderMarks();
   renderFavs();
   renderQadr();
