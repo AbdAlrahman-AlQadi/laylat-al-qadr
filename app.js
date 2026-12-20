@@ -331,6 +331,7 @@
   function renderSurah(n, ayahs) {
     state.cur = { n: n, arr: ayahs };
     setTimeout(paintKhatmah, 0);
+    setTimeout(paintRails, 0);
     if (!khatmah && khAuto) khSet(n, 1);
     var m = surahMeta(n);
     var html = '<div class="surah-head"><h2>سورة ' + esc(m.name) + '</h2><div class="sm">' +
@@ -511,8 +512,41 @@
       document.body.removeChild(ta);
     } catch (e) { }
   }
-  function isMarked(n, i) {
-    return marks.some(function (m) { return m.n === n && m.a === i; });
+  var MK_COLORS = { red: '#d94a4a', yellow: '#e0be7a', green: '#4caf7d', blue: '#4a7fd9' };
+  var KH_COLOR = '#e0be7a';
+  function markColor(m) { return (m && MK_COLORS[m.c]) || MK_COLORS.red; }
+  function findMark(n, i) {
+    for (var k = 0; k < marks.length; k++) if (marks[k].n === n && marks[k].a === i) return marks[k];
+    return null;
+  }
+  function isMarked(n, i) { return !!findMark(n, i); }
+  /* ---------- the mark itself, drawn on the page margin ---------- */
+  function paintRails() {
+    var box = $('mk-rails');
+    if (!box) return;
+    if (viewSurah.hidden || !readerBody) { box.innerHTML = ''; return; }
+    var els = readerBody.querySelectorAll('.ayah');
+    if (!els.length) { box.innerHTML = ''; return; }
+    var items = [];
+    if (khatmah) items.push({ n: khatmah.n, a: khatmah.a, c: KH_COLOR });
+    for (var k = 0; k < marks.length; k++) items.push({ n: marks[k].n, a: marks[k].a, c: markColor(marks[k]) });
+    var html = '', vh = window.innerHeight;
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j], el = null;
+      for (var i = 0; i < els.length; i++) {
+        if (+els[i].getAttribute('data-n') === it.a && (+els[i].getAttribute('data-s') || state.surah) === it.n) { el = els[i]; break; }
+      }
+      if (!el) continue;
+      var r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) continue;
+      html += '<i class="mk-rail" style="top:' + Math.round(r.top) + 'px;--mk:' + it.c + '"></i>';
+    }
+    box.innerHTML = html;
+  }
+  function scheduleRails() {
+    if (scheduleRails.pending) return;
+    scheduleRails.pending = true;
+    requestAnimationFrame(function () { scheduleRails.pending = false; paintRails(); });
   }
   /* ---------- tafsir ---------- */
   var TAFSIRS = [
@@ -617,25 +651,37 @@
     syncMarkBtn();
     openSheet(sheetAyah);
   }
+  var mkColorsEl = $('mk-colors');
   function syncMarkBtn() {
     if (!selected || !actMark) return;
-    var on = isMarked(selected.n, selected.a);
-    actMark.classList.toggle('on', on);
-    actMarkLabel.textContent = on ? 'إزالة العلامة' : 'علامة';
-    actMark.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var cur = findMark(selected.n, selected.a);
+    actMark.classList.toggle('on', !!cur);
+    actMarkLabel.textContent = cur ? 'شيل الفاصل' : 'الفاصل الأحمر';
+    actMark.setAttribute('aria-pressed', cur ? 'true' : 'false');
+    if (mkColorsEl) {
+      var dots = mkColorsEl.querySelectorAll('[data-mkc]');
+      for (var i = 0; i < dots.length; i++) {
+        dots[i].setAttribute('aria-pressed', cur && cur.c === dots[i].getAttribute('data-mkc') ? 'true' : 'false');
+      }
+    }
   }
-  function toggleMark(n, i) {
-    if (isMarked(n, i)) {
+  function toggleMark(n, i, color) {
+    var cur = findMark(n, i);
+    if (cur && !color) {
       marks = marks.filter(function (m) { return !(m.n === n && m.a === i); });
-      toast('اتشالت العلامة');
+      toast('اتشال الفاصل');
+    } else if (cur) {
+      cur.c = color;
+      toast('اتغير لون الفاصل');
     } else {
-      marks.unshift({ n: n, a: i, at: Date.now() });
+      marks.unshift({ n: n, a: i, c: color || 'red', at: Date.now() });
       marks = marks.slice(0, 50);
-      toast('اتحطت علامة');
+      toast('اتحط الفاصل');
     }
     store.set('marks', marks);
     syncMarkBtn();
     renderMarks();
+    paintRails();
   }
   function markDate(ts) {
     try { return new Date(ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }); } catch (e) { return ''; }
@@ -649,6 +695,7 @@
     marksCount.textContent = toAr(marks.length) + ' علامة';
     marksList.innerHTML = marks.map(function (m, idx) {
       return '<li class="mark-row" data-mi="' + idx + '">' +
+        '<span class="mk-dot-c" style="background:' + markColor(m) + '" aria-hidden="true"></span>' +
         '<span class="mt">' + esc('سورة ' + surahMeta(m.n).name + ' — الآية ' + toAr(m.a)) + '</span>' +
         '<span class="md">' + markDate(m.at) + '</span>' +
         '<button class="mx" type="button" data-mx="' + idx + '" aria-label="حذف العلامة">✕</button>' +
@@ -722,7 +769,7 @@
     var out = {
       app: 'laylat-al-qadr', kind: 'marks', version: 1,
       exportedAt: new Date().toISOString(),
-      marks: marks.map(function (m) { return { surah: m.n, ayah: m.a, at: m.at }; })
+      marks: marks.map(function (m) { return { surah: m.n, ayah: m.a, color: m.c || 'red', at: m.at }; })
     };
     try {
       var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
@@ -757,7 +804,7 @@
           if (seen[n + ':' + a]) return;
           seen[n + ':' + a] = 1;
           var at = +(m.at || 0);
-          marks.unshift({ n: n, a: a, at: (at > 0 && at < 4e12) ? at : Date.now() });
+          marks.unshift({ n: n, a: a, c: MK_COLORS[m.color] ? m.color : 'red', at: (at > 0 && at < 4e12) ? at : Date.now() });
           added++;
         });
         marks = marks.slice(0, 200);
@@ -848,6 +895,7 @@
     store.set('khatmah', khatmah);
     renderKhatmah();
     paintKhatmah();
+    scheduleRails();
   }
   function khText() {
     if (!khatmah) return null;
@@ -993,6 +1041,7 @@
         } else {
           window.scrollTo(0, 0);
           paintKhatmah();
+          paintRails();
           if (khAuto) khTrackScroll();
         }
       });
@@ -1991,6 +2040,20 @@
     if (!selected) return;
     toggleMark(selected.n, selected.a);
   });
+  var actMarkMore = $('act-mark-more');
+  if (actMarkMore) actMarkMore.addEventListener('click', function () {
+    if (!mkColorsEl) return;
+    mkColorsEl.hidden = !mkColorsEl.hidden;
+    if (!mkColorsEl.hidden) syncMarkBtn();
+  });
+  if (mkColorsEl) mkColorsEl.addEventListener('click', function (e) {
+    var d = e.target.closest('[data-mkc]');
+    if (!d || !selected) return;
+    toggleMark(selected.n, selected.a, d.getAttribute('data-mkc'));
+    mkColorsEl.hidden = true;
+  });
+  window.addEventListener('scroll', scheduleRails, { passive: true });
+  window.addEventListener('resize', scheduleRails);
   marksList.addEventListener('click', function (e) {
     var del = e.target.closest('[data-mx]');
     if (del) {

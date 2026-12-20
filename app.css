@@ -356,3 +356,31 @@ a.surah-item{text-decoration:none;color:inherit;display:flex;align-items:center;
 .page-jump{display:flex;gap:8px;margin:0 0 10px}
 .page-jump input{flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:.8rem}
 .page-jump button{padding:8px 14px;border-radius:10px;border:1px solid var(--line-strong);background:none;color:var(--text);font-family:inherit;font-size:.8rem}
+
+/* ============================================================
+   شكل العلامة (الفاصل) — الشكل كله هنا وبس.
+   عدّل هذا البلوك لوحده لتغيير شكل العلامة في كل التطبيق.
+   ============================================================ */
+#mk-rails{position:fixed;inset:0;pointer-events:none;z-index:6}
+.mk-rail{
+  position:absolute;
+  right:0;
+  width:10px;
+  height:90px;
+  background:var(--mk,#d94a4a);
+  border-radius:2px 0 0 2px;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);
+  box-shadow:-1px 0 4px rgba(0,0,0,.28);
+  animation:mk-in .18s ease-out;
+}
+@keyframes mk-in{from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:none}}
+/* ============================ نهاية بلوك شكل العلامة ============ */
+.mk-colors{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.mk-c-l{font-size:.76rem;color:var(--muted);margin-inline-end:auto}
+.mk-dot{width:26px;height:26px;border-radius:50%;border:2px solid transparent;background:#d94a4a;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
+.mk-dot[data-mkc="yellow"]{background:#e0be7a}
+.mk-dot[data-mkc="green"]{background:#4caf7d}
+.mk-dot[data-mkc="blue"]{background:#4a7fd9}
+.mk-dot[aria-pressed="true"]{border-color:var(--text);transform:scale(1.06)}
+.mk-dot:active{transform:scale(.94)}
+.mk-dot-c{display:inline-block;width:9px;height:14px;border-radius:1px 1px 0 0;background:#d94a4a;margin-inline-end:8px;vertical-align:-2px;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
