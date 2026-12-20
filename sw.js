@@ -1,6 +1,8 @@
-const CACHE = 'laylat-al-qadr-v1.14.1';
+const CACHE = 'laylat-al-qadr-v1.14.2';
 const OFFLINE = 'laq-offline-v1';
 const AUDIO = 'laq-audio-v1';
+// caches that belong to the user's downloads: never deleted on update
+const KEEP = [OFFLINE, AUDIO];
 const SHELL = [
   './',
   './index.html',
@@ -21,7 +23,9 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    caches.keys().then((keys) => Promise.all(keys
+      .filter((k) => k !== CACHE && !KEEP.includes(k))
+      .map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -46,7 +50,8 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
 
   // Audio: serve a downloaded surah from the audio cache first, otherwise stream through.
-  if (url.hostname.endsWith('mp3quran.net') || url.hostname.endsWith('islamic.network') || url.hostname.endsWith('quranicaudio.com')) {
+  const hostIn = (h, domain) => h === domain || h.endsWith('.' + domain);
+  if (hostIn(url.hostname, 'mp3quran.net') || hostIn(url.hostname, 'islamic.network') || hostIn(url.hostname, 'quranicaudio.com')) {
     e.respondWith(
       caches.open(AUDIO).then(function (c) {
         return c.match(req).then(function (hit) { return hit || fetch(req); });
@@ -56,7 +61,7 @@ self.addEventListener('fetch', (e) => {
   }
 
   // Quran text API: cache first, then network, so opened surahs stay readable offline.
-  if (url.hostname.endsWith('alquran.cloud')) {
+  if (hostIn(url.hostname, 'alquran.cloud')) {
     e.respondWith(
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
         const copy = res.clone();

@@ -71,7 +71,7 @@
     if (m >= 60) { var h = Math.floor(m / 60); return h + ':' + String(m % 60).padStart(2, '0') + ':' + String(r).padStart(2, '0'); }
     return m + ':' + String(r).padStart(2, '0');
   }
-  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
   function norm(s) {
     return String(s)
       .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
@@ -1154,8 +1154,7 @@
       if (!r.ok) throw new Error('http ' + r.status);
       return r.text();
     }).then(function (code) {
-      (0, eval)(code);
-      var all = window.__LAQ_TEXT__;
+      var all = JSON.parse(code.slice(code.indexOf('=') + 1).replace(/;\s*$/, ''));
       if (!all || !all[1]) throw new Error('bad');
       return offOpen().then(function (c) {
         cache = c;
