@@ -137,8 +137,6 @@ input{font-family:inherit}
 .player .p-sub{font-size:.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .reciter-btn{flex:none;display:flex;align-items:center;gap:5px;border:1px solid var(--line-strong);border-radius:999px;padding:8px 11px;font-size:.74rem;color:var(--gold);min-height:36px;max-width:52%}
 .reciter-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.player .p-seek{display:flex;align-items:center;gap:8px;margin-top:2px;direction:ltr}
-.player .p-seek .t{font-size:.66rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
 input[type=range].seek{-webkit-appearance:none;appearance:none;flex:1;height:28px;background:none;direction:ltr;margin:0}
 input[type=range].seek::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:linear-gradient(90deg,var(--gold) var(--pct,0%),var(--line-strong) var(--pct,0%))}
 input[type=range].seek::-moz-range-track{height:4px;border-radius:99px;background:var(--line-strong)}
@@ -572,3 +570,22 @@ body.pagemode .ayah.kh{box-shadow:none;background:none}
 .drawer .dr-pie.q2::before{border-top-color:var(--gold);border-right-color:var(--gold)}
 .drawer .dr-pie.q3::before{border-top-color:var(--gold);border-right-color:var(--gold);border-bottom-color:var(--gold)}
 .drawer .dr-pie.q4::before{border-color:var(--gold)}
+
+/* ---------- الهيدر الرفيع: ٤ أيقونات ---------- */
+.reader-bar{padding:4px 12px;gap:4px;min-height:46px;justify-content:space-between}
+.reader-bar .iconbtn{width:36px;height:36px;color:var(--text)}
+.reader-bar .titles{display:none}
+body.focus-mode .reader-bar{display:none}
+
+/* صفوف الإعدادات اللي استقبلت أيقونات الهيدر */
+#sheet-settings .set-row .iconbtn{flex:none;width:40px;height:40px;border:1px solid var(--line-strong);border-radius:12px;color:var(--gold)}
+#sheet-settings .set-row .iconbtn.gold{color:var(--gold)}
+#sheet-settings .set-row .iconbtn[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold)}
+
+/* بحث سريع */
+.q-results{list-style:none;margin:6px 0 0;padding:0}
+.q-row{display:flex;align-items:center;gap:10px;width:100%;padding:12px 10px;border-radius:12px;text-align:right;background:none;border:0;color:var(--text);font-family:inherit}
+.q-row:active{background:var(--surface-2)}
+.q-row .q-n{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;font-size:.72rem;color:var(--muted)}
+.q-row .q-t{flex:1;font-size:.94rem;font-weight:600}
+.soon{padding:22px 18px;color:var(--muted);font-size:.82rem;line-height:1.9;margin:0}

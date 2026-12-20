@@ -117,7 +117,8 @@
   var viewQadr = $('view-qadr'), qadrBody = $('qadr-body'), qadrBtn = $('qadr-btn'), qadrBack = $('qadr-back');
   var modeBtn = $('mode-btn'), dlBtn = $('dl-btn'), sleepBtn = $('sleep-btn');
   var pCloseBtn = $('p-close'), pMoreBtn = $('p-more'), pLoad = $('p-load'), pBar = $('p-bar'), pLoadTx = $('p-load-tx');
-  var sheetMore = $('sheet-more');
+  var sheetMore = $('sheet-more'), sheetSearch = $('sheet-search'), sheetCal = $('sheet-cal');
+  var qSearch = $('q-search'), qResults = $('q-results');
   var recScreen = $('rec-screen'), rsBody = $('rs-body'), rsName = $('rs-name'), rsIntro = $('rs-intro'), rsBack = $('rs-back');
   var actRepeat = $('act-repeat'), actRepeatLabel = $('act-repeat-label'), repPanel = $('rep-panel'), repStop = $('rep-stop');
   var wirdEl = $('wird'), wirdCount = $('wird-count'), wirdFill = $('wird-fill'), wirdGoal = $('wird-goal');
@@ -930,10 +931,49 @@
   /* ---------- daily reminder (in-app, no server) ---------- */
   var rem = store.get('reminder', { on: false, hour: 6, day: '' });
   function remToday() { return new Date().toISOString().slice(0, 10); }
+
+  var MAGHRIB_CACHE = { key: '', at: null };
+  var prayerPromise = null;
+  function loadPrayer() {
+    if (window.__LAQ_PRAYER__) return Promise.resolve(window.__LAQ_PRAYER__);
+    if (!prayerPromise) prayerPromise = loadScript(BASEURL + 'prayer.js').then(function () {
+      return window.__LAQ_PRAYER__;
+    }).catch(function () { prayerPromise = null; return null; });
+    return prayerPromise;
+  }
+  function remMaghrib() {
+    var key = remToday();
+    if (MAGHRIB_CACHE.key === key) return MAGHRIB_CACHE.at;
+    if (!window.__LAQ_PRAYER__) {
+      loadPrayer().then(function (P) { if (P) { MAGHRIB_CACHE.key = ''; renderReminder(); } });
+      return null;
+    }
+    var tz = 'Africa/Cairo';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) { }
+    var c = store.get('coords', null) || window.__LAQ_PRAYER__.coordsFor(tz);
+    var t = null;
+    try { t = window.__LAQ_PRAYER__.maghrib(new Date(), c.lat, c.lon); } catch (e) { t = null; }
+    MAGHRIB_CACHE.key = key;
+    MAGHRIB_CACHE.at = t;
+    return t;
+  }
+  function remMinutes() {
+    if (rem.hour === 18) {
+      var t = remMaghrib();
+      if (t) return t.getHours() * 60 + t.getMinutes();
+    }
+    return rem.hour * 60;
+  }
+  function fmtClock(t) {
+    var h = t.getHours(), m = t.getMinutes();
+    var ap = h < 12 ? 'ص' : 'م';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return toAr(h12) + ':' + toAr(String(m).padStart(2, '0')) + ' ' + ap;
+  }
   function remDue() {
     if (!rem.on) return false;
     var now = new Date();
-    if (now.getHours() < rem.hour) return false;
+    if (now.getHours() * 60 + now.getMinutes() < remMinutes()) return false;
     return rem.day !== remToday();
   }
   function renderReminder() {
@@ -944,7 +984,14 @@
     for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('on', +chips[i].getAttribute('data-h') === rem.hour);
     if (banner) banner.hidden = !remDue();
     var tx = $('rem-text');
-    if (tx) tx.textContent = 'تذكير: وقت الورد اليومي' + (rem.on ? ' (بعد ' + toAr(rem.hour) + ':٠٠)' : '');
+    if (tx) {
+      var lbl = '';
+      if (rem.on) {
+        var mt = rem.hour === 18 ? remMaghrib() : null;
+        lbl = mt ? ' (بعد المغرب ' + fmtClock(mt) + ')' : ' (بعد ' + toAr(rem.hour) + ':٠٠)';
+      }
+      tx.textContent = 'تذكير: وقت الورد اليومي' + lbl;
+    }
   }
   function remDone() {
     rem.day = remToday();
@@ -1933,9 +1980,9 @@
   }
   function closeSheets() {
     backdrop.classList.remove('show');
-    [sheetReciter, sheetSettings, sheetAyah, sheetMore].forEach(function (s) { if (s) s.classList.remove('show'); });
+    [sheetReciter, sheetSettings, sheetAyah, sheetMore, sheetSearch, sheetCal].forEach(function (s) { if (s) s.classList.remove('show'); });
     setTimeout(function () {
-      var any = [sheetReciter, sheetSettings, sheetAyah, sheetMore].some(function (s) { return s && s.classList.contains('show'); });
+      var any = [sheetReciter, sheetSettings, sheetAyah, sheetMore, sheetSearch, sheetCal].some(function (s) { return s && s.classList.contains('show'); });
       if (!any) {
         document.body.classList.remove('sheet-open');
         backdrop.hidden = true;
@@ -1943,6 +1990,8 @@
         sheetSettings.hidden = true;
         if (sheetAyah) sheetAyah.hidden = true;
         if (sheetMore) sheetMore.hidden = true;
+        if (sheetSearch) sheetSearch.hidden = true;
+        if (sheetCal) sheetCal.hidden = true;
         var sel = document.querySelectorAll('#reader-body .ayah.sel');
         for (var i = 0; i < sel.length; i++) sel[i].classList.remove('sel');
       }
@@ -2155,7 +2204,36 @@
       if (bd) bd.click();
     });
   }
-  $('btn-font').addEventListener('click', function () { openSheet(sheetSettings); offRender(); });
+  $('btn-font').addEventListener('click', function () { loadPrayer(); openSheet(sheetSettings); offRender(); });
+  var btnCal = $('btn-cal');
+  if (btnCal) btnCal.addEventListener('click', function () { openSheet(sheetCal); });
+  var btnSearch = $('btn-search');
+  if (btnSearch) btnSearch.addEventListener('click', function () {
+    qSearch.value = '';
+    renderQuickSearch('');
+    openSheet(sheetSearch);
+    setTimeout(function () { try { qSearch.focus(); } catch (e) { } }, 220);
+  });
+  function renderQuickSearch(q) {
+    if (!qResults) return;
+    var v = norm(q);
+    var hits = SURAHS.filter(function (m) {
+      if (!v) return m.n <= 20;
+      return norm(m.name).indexOf(v) >= 0 || String(m.n) === fromAr(v) || String(m.n) === v;
+    }).slice(0, 30);
+    qResults.innerHTML = hits.map(function (m) {
+      return '<li><button class="q-row" type="button" data-qgo="' + m.n + '">' +
+        '<span class="q-n">' + num(m.n) + '</span><span class="q-t">' + esc(m.name) + '</span></button></li>';
+    }).join('') || '<li class="empty">لا نتيجة</li>';
+  }
+  if (qSearch) qSearch.addEventListener('input', function () { renderQuickSearch(qSearch.value); });
+  if (qResults) qResults.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-qgo]');
+    if (!b) return;
+    var n = +b.getAttribute('data-qgo');
+    closeSheets();
+    setTimeout(function () { openSurah(n, {}); }, 280);
+  });
   if (offRow) offRow.addEventListener('click', function () { openSheet(sheetSettings); offRender(); });
   if (offFullBtn) offFullBtn.addEventListener('click', function () { offDownloadAll(); });
   if (offSurahBtn) offSurahBtn.addEventListener('click', function () {
@@ -2178,6 +2256,7 @@
   var remSw = $('rem-switch'), remGo = $('rem-go');
   if (remSw) remSw.addEventListener('click', function () {
     rem.on = !rem.on;
+    if (rem.on) loadPrayer();
     if (rem.on && !rem.hour) rem.hour = 6;
     store.set('reminder', rem);
     renderReminder();

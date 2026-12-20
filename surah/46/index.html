@@ -217,26 +217,19 @@
 <section id="view-surah" class="view">
   <div class="wrap">
     <header class="reader-bar">
+      <button id="btn-font" class="iconbtn" type="button" aria-label="الإعدادات">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.6l1.4 2.2h2.6l.8 2.5 2.5.8v2.6l2.2 1.4-2.2 1.4v2.6l-2.5.8-.8 2.5h-2.6L12 21.4l-1.4-2.2H8l-.8-2.5-2.5-.8v-2.6L2.5 12l2.2-1.4V8l2.5-.8.8-2.5h2.6z"/></svg>
+      </button>
+      <button id="btn-cal" class="iconbtn" type="button" aria-label="التقويم">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17"/><path d="M8 3.5v3"/><path d="M16 3.5v3"/></svg>
+      </button>
+      <button id="btn-search" class="iconbtn" type="button" aria-label="بحث">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      </button>
       <button id="btn-menu" class="iconbtn" type="button" aria-label="فهرس السور">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 6h3"/><path d="M4 12h3"/><path d="M4 18h3"/><path d="M11 6h9"/><path d="M11 12h9"/><path d="M11 18h9"/></svg>
       </button>
-      <button id="btn-back" class="iconbtn" type="button" aria-label="رجوع إلى الفهرس">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
-      <div class="titles">
-        <b id="reader-name">سورة الأحقاف</b>
-        <small id="reader-meta">مكية · ٣٥ آية</small>
-      </div>
-      <button id="btn-page" class="iconbtn" type="button" aria-label="عرض صفحات المصحف" aria-pressed="false"><span class="pg-ic" aria-hidden="true">ص</span></button>
-      <button id="btn-focus" class="iconbtn" type="button" aria-label="وضع بلا تشتيت">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5h4"/><path d="M20 9V5h-4"/><path d="M4 15v4h4"/><path d="M20 15v4h-4"/></svg>
-      </button>
-      <button id="btn-share" class="iconbtn" type="button" aria-label="مشاركة السورة">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
-      </button>
-      <button id="btn-font" class="iconbtn gold" type="button" aria-label="حجم الخط والإعدادات">
-        <span class="font-icon" aria-hidden="true"><i>أ</i><b>أ</b></span>
-      </button>
+      <div class="titles" hidden><b id="reader-name">سورة الأحقاف</b><small id="reader-meta">مكية · ٣٥ آية</small></div>
     </header>
     <main id="reader" class="reader">
       <div id="reader-body"><div class="surah-head"><h2>سورة الأحقاف</h2><div class="sm">مكية · ٣٥ آية</div></div><div class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ الرَّحِيمِ</div><p class="mushaf"><span class="ayah" id="a1" data-n="1">حمٓ <span class="ayah-mark">﴿١﴾</span></span> <span class="ayah" id="a2" data-n="2">تَنزِيلُ ٱلْكِتَٰبِ مِنَ ٱللَّهِ ٱلْعَزِيزِ ٱلْحَكِيمِ <span class="ayah-mark">﴿٢﴾</span></span> <span class="ayah" id="a3" data-n="3">مَا خَلَقْنَا ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ وَمَا بَيْنَهُمَآ إِلَّا بِٱلْحَقِّ وَأَجَلٍ مُّسَمًّى وَٱلَّذِينَ كَفَرُوا۟ عَمَّآ أُنذِرُوا۟ مُعْرِضُونَ <span class="ayah-mark">﴿٣﴾</span></span> <span class="ayah" id="a4" data-n="4">قُلْ أَرَءَيْتُم مَّا تَدْعُونَ مِن دُونِ ٱللَّهِ أَرُونِى مَاذَا خَلَقُوا۟ مِنَ ٱلْأَرْضِ أَمْ لَهُمْ شِرْكٌ فِى ٱلسَّمَٰوَٰتِ ٱئْتُونِى بِكِتَٰبٍ مِّن قَبْلِ هَٰذَآ أَوْ أَثَٰرَةٍ مِّنْ عِلْمٍ إِن كُنتُمْ صَٰدِقِينَ <span class="ayah-mark">﴿٤﴾</span></span> <span class="ayah" id="a5" data-n="5">وَمَنْ أَضَلُّ مِمَّن يَدْعُوا۟ مِن دُونِ ٱللَّهِ مَن لَّا يَسْتَجِيبُ لَهُۥٓ إِلَىٰ يَوْمِ ٱلْقِيَٰمَةِ وَهُمْ عَن دُعَآئِهِمْ غَٰفِلُونَ <span class="ayah-mark">﴿٥﴾</span></span> <span class="ayah" id="a6" data-n="6">وَإِذَا حُشِرَ ٱلنَّاسُ كَانُوا۟ لَهُمْ أَعْدَآءً وَكَانُوا۟ بِعِبَادَتِهِمْ كَٰفِرِينَ <span class="ayah-mark">﴿٦﴾</span></span> <span class="ayah" id="a7" data-n="7">وَإِذَا تُتْلَىٰ عَلَيْهِمْ ءَايَٰتُنَا بَيِّنَٰتٍ قَالَ ٱلَّذِينَ كَفَرُوا۟ لِلْحَقِّ لَمَّا جَآءَهُمْ هَٰذَا سِحْرٌ مُّبِينٌ <span class="ayah-mark">﴿٧﴾</span></span> <span class="ayah" id="a8" data-n="8">أَمْ يَقُولُونَ ٱفْتَرَىٰهُ قُلْ إِنِ ٱفْتَرَيْتُهُۥ فَلَا تَمْلِكُونَ لِى مِنَ ٱللَّهِ شَيْـًٔا هُوَ أَعْلَمُ بِمَا تُفِيضُونَ فِيهِ كَفَىٰ بِهِۦ شَهِيدًۢا بَيْنِى وَبَيْنَكُمْ وَهُوَ ٱلْغَفُورُ ٱلرَّحِيمُ <span class="ayah-mark">﴿٨﴾</span></span> <span class="ayah" id="a9" data-n="9">قُلْ مَا كُنتُ بِدْعًا مِّنَ ٱلرُّسُلِ وَمَآ أَدْرِى مَا يُفْعَلُ بِى وَلَا بِكُمْ إِنْ أَتَّبِعُ إِلَّا مَا يُوحَىٰٓ إِلَىَّ وَمَآ أَنَا۠ إِلَّا نَذِيرٌ مُّبِينٌ <span class="ayah-mark">﴿٩﴾</span></span> <span class="ayah" id="a10" data-n="10">قُلْ أَرَءَيْتُمْ إِن كَانَ مِنْ عِندِ ٱللَّهِ وَكَفَرْتُم بِهِۦ وَشَهِدَ شَاهِدٌ مِّنۢ بَنِىٓ إِسْرَٰٓءِيلَ عَلَىٰ مِثْلِهِۦ فَـَٔامَنَ وَٱسْتَكْبَرْتُمْ إِنَّ ٱللَّهَ لَا يَهْدِى ٱلْقَوْمَ ٱلظَّٰلِمِينَ <span class="ayah-mark">﴿١٠﴾</span></span> <span class="ayah" id="a11" data-n="11">وَقَالَ ٱلَّذِينَ كَفَرُوا۟ لِلَّذِينَ ءَامَنُوا۟ لَوْ كَانَ خَيْرًا مَّا سَبَقُونَآ إِلَيْهِ وَإِذْ لَمْ يَهْتَدُوا۟ بِهِۦ فَسَيَقُولُونَ هَٰذَآ إِفْكٌ قَدِيمٌ <span class="ayah-mark">﴿١١﴾</span></span> <span class="ayah" id="a12" data-n="12">وَمِن قَبْلِهِۦ كِتَٰبُ مُوسَىٰٓ إِمَامًا وَرَحْمَةً وَهَٰذَا كِتَٰبٌ مُّصَدِّقٌ لِّسَانًا عَرَبِيًّا لِّيُنذِرَ ٱلَّذِينَ ظَلَمُوا۟ وَبُشْرَىٰ لِلْمُحْسِنِينَ <span class="ayah-mark">﴿١٢﴾</span></span> <span class="ayah" id="a13" data-n="13">إِنَّ ٱلَّذِينَ قَالُوا۟ رَبُّنَا ٱللَّهُ ثُمَّ ٱسْتَقَٰمُوا۟ فَلَا خَوْفٌ عَلَيْهِمْ وَلَا هُمْ يَحْزَنُونَ <span class="ayah-mark">﴿١٣﴾</span></span> <span class="ayah" id="a14" data-n="14">أُو۟لَٰٓئِكَ أَصْحَٰبُ ٱلْجَنَّةِ خَٰلِدِينَ فِيهَا جَزَآءًۢ بِمَا كَانُوا۟ يَعْمَلُونَ <span class="ayah-mark">﴿١٤﴾</span></span> <span class="ayah" id="a15" data-n="15">وَوَصَّيْنَا ٱلْإِنسَٰنَ بِوَٰلِدَيْهِ إِحْسَٰنًا حَمَلَتْهُ أُمُّهُۥ كُرْهًا وَوَضَعَتْهُ كُرْهًا وَحَمْلُهُۥ وَفِصَٰلُهُۥ ثَلَٰثُونَ شَهْرًا حَتَّىٰٓ إِذَا بَلَغَ أَشُدَّهُۥ وَبَلَغَ أَرْبَعِينَ سَنَةً قَالَ رَبِّ أَوْزِعْنِىٓ أَنْ أَشْكُرَ نِعْمَتَكَ ٱلَّتِىٓ أَنْعَمْتَ عَلَىَّ وَعَلَىٰ وَٰلِدَىَّ وَأَنْ أَعْمَلَ صَٰلِحًا تَرْضَىٰهُ وَأَصْلِحْ لِى فِى ذُرِّيَّتِىٓ إِنِّى تُبْتُ إِلَيْكَ وَإِنِّى مِنَ ٱلْمُسْلِمِينَ <span class="ayah-mark">﴿١٥﴾</span></span> <span class="ayah" id="a16" data-n="16">أُو۟لَٰٓئِكَ ٱلَّذِينَ نَتَقَبَّلُ عَنْهُمْ أَحْسَنَ مَا عَمِلُوا۟ وَنَتَجَاوَزُ عَن سَيِّـَٔاتِهِمْ فِىٓ أَصْحَٰبِ ٱلْجَنَّةِ وَعْدَ ٱلصِّدْقِ ٱلَّذِى كَانُوا۟ يُوعَدُونَ <span class="ayah-mark">﴿١٦﴾</span></span> <span class="ayah" id="a17" data-n="17">وَٱلَّذِى قَالَ لِوَٰلِدَيْهِ أُفٍّ لَّكُمَآ أَتَعِدَانِنِىٓ أَنْ أُخْرَجَ وَقَدْ خَلَتِ ٱلْقُرُونُ مِن قَبْلِى وَهُمَا يَسْتَغِيثَانِ ٱللَّهَ وَيْلَكَ ءَامِنْ إِنَّ وَعْدَ ٱللَّهِ حَقٌّ فَيَقُولُ مَا هَٰذَآ إِلَّآ أَسَٰطِيرُ ٱلْأَوَّلِينَ <span class="ayah-mark">﴿١٧﴾</span></span> <span class="ayah" id="a18" data-n="18">أُو۟لَٰٓئِكَ ٱلَّذِينَ حَقَّ عَلَيْهِمُ ٱلْقَوْلُ فِىٓ أُمَمٍ قَدْ خَلَتْ مِن قَبْلِهِم مِّنَ ٱلْجِنِّ وَٱلْإِنسِ إِنَّهُمْ كَانُوا۟ خَٰسِرِينَ <span class="ayah-mark">﴿١٨﴾</span></span> <span class="ayah" id="a19" data-n="19">وَلِكُلٍّ دَرَجَٰتٌ مِّمَّا عَمِلُوا۟ وَلِيُوَفِّيَهُمْ أَعْمَٰلَهُمْ وَهُمْ لَا يُظْلَمُونَ <span class="ayah-mark">﴿١٩﴾</span></span> <span class="ayah" id="a20" data-n="20">وَيَوْمَ يُعْرَضُ ٱلَّذِينَ كَفَرُوا۟ عَلَى ٱلنَّارِ أَذْهَبْتُمْ طَيِّبَٰتِكُمْ فِى حَيَاتِكُمُ ٱلدُّنْيَا وَٱسْتَمْتَعْتُم بِهَا فَٱلْيَوْمَ تُجْزَوْنَ عَذَابَ ٱلْهُونِ بِمَا كُنتُمْ تَسْتَكْبِرُونَ فِى ٱلْأَرْضِ بِغَيْرِ ٱلْحَقِّ وَبِمَا كُنتُمْ تَفْسُقُونَ <span class="ayah-mark">﴿٢٠﴾</span></span> <span class="ayah" id="a21" data-n="21">وَٱذْكُرْ أَخَا عَادٍ إِذْ أَنذَرَ قَوْمَهُۥ بِٱلْأَحْقَافِ وَقَدْ خَلَتِ ٱلنُّذُرُ مِنۢ بَيْنِ يَدَيْهِ وَمِنْ خَلْفِهِۦٓ أَلَّا تَعْبُدُوٓا۟ إِلَّا ٱللَّهَ إِنِّىٓ أَخَافُ عَلَيْكُمْ عَذَابَ يَوْمٍ عَظِيمٍ <span class="ayah-mark">﴿٢١﴾</span></span> <span class="ayah" id="a22" data-n="22">قَالُوٓا۟ أَجِئْتَنَا لِتَأْفِكَنَا عَنْ ءَالِهَتِنَا فَأْتِنَا بِمَا تَعِدُنَآ إِن كُنتَ مِنَ ٱلصَّٰدِقِينَ <span class="ayah-mark">﴿٢٢﴾</span></span> <span class="ayah" id="a23" data-n="23">قَالَ إِنَّمَا ٱلْعِلْمُ عِندَ ٱللَّهِ وَأُبَلِّغُكُم مَّآ أُرْسِلْتُ بِهِۦ وَلَٰكِنِّىٓ أَرَىٰكُمْ قَوْمًا تَجْهَلُونَ <span class="ayah-mark">﴿٢٣﴾</span></span> <span class="ayah" id="a24" data-n="24">فَلَمَّا رَأَوْهُ عَارِضًا مُّسْتَقْبِلَ أَوْدِيَتِهِمْ قَالُوا۟ هَٰذَا عَارِضٌ مُّمْطِرُنَا بَلْ هُوَ مَا ٱسْتَعْجَلْتُم بِهِۦ رِيحٌ فِيهَا عَذَابٌ أَلِيمٌ <span class="ayah-mark">﴿٢٤﴾</span></span> <span class="ayah" id="a25" data-n="25">تُدَمِّرُ كُلَّ شَىْءٍۭ بِأَمْرِ رَبِّهَا فَأَصْبَحُوا۟ لَا يُرَىٰٓ إِلَّا مَسَٰكِنُهُمْ كَذَٰلِكَ نَجْزِى ٱلْقَوْمَ ٱلْمُجْرِمِينَ <span class="ayah-mark">﴿٢٥﴾</span></span> <span class="ayah" id="a26" data-n="26">وَلَقَدْ مَكَّنَّٰهُمْ فِيمَآ إِن مَّكَّنَّٰكُمْ فِيهِ وَجَعَلْنَا لَهُمْ سَمْعًا وَأَبْصَٰرًا وَأَفْـِٔدَةً فَمَآ أَغْنَىٰ عَنْهُمْ سَمْعُهُمْ وَلَآ أَبْصَٰرُهُمْ وَلَآ أَفْـِٔدَتُهُم مِّن شَىْءٍ إِذْ كَانُوا۟ يَجْحَدُونَ بِـَٔايَٰتِ ٱللَّهِ وَحَاقَ بِهِم مَّا كَانُوا۟ بِهِۦ يَسْتَهْزِءُونَ <span class="ayah-mark">﴿٢٦﴾</span></span> <span class="ayah" id="a27" data-n="27">وَلَقَدْ أَهْلَكْنَا مَا حَوْلَكُم مِّنَ ٱلْقُرَىٰ وَصَرَّفْنَا ٱلْـَٔايَٰتِ لَعَلَّهُمْ يَرْجِعُونَ <span class="ayah-mark">﴿٢٧﴾</span></span> <span class="ayah" id="a28" data-n="28">فَلَوْلَا نَصَرَهُمُ ٱلَّذِينَ ٱتَّخَذُوا۟ مِن دُونِ ٱللَّهِ قُرْبَانًا ءَالِهَةًۢ بَلْ ضَلُّوا۟ عَنْهُمْ وَذَٰلِكَ إِفْكُهُمْ وَمَا كَانُوا۟ يَفْتَرُونَ <span class="ayah-mark">﴿٢٨﴾</span></span> <span class="ayah" id="a29" data-n="29">وَإِذْ صَرَفْنَآ إِلَيْكَ نَفَرًا مِّنَ ٱلْجِنِّ يَسْتَمِعُونَ ٱلْقُرْءَانَ فَلَمَّا حَضَرُوهُ قَالُوٓا۟ أَنصِتُوا۟ فَلَمَّا قُضِىَ وَلَّوْا۟ إِلَىٰ قَوْمِهِم مُّنذِرِينَ <span class="ayah-mark">﴿٢٩﴾</span></span> <span class="ayah" id="a30" data-n="30">قَالُوا۟ يَٰقَوْمَنَآ إِنَّا سَمِعْنَا كِتَٰبًا أُنزِلَ مِنۢ بَعْدِ مُوسَىٰ مُصَدِّقًا لِّمَا بَيْنَ يَدَيْهِ يَهْدِىٓ إِلَى ٱلْحَقِّ وَإِلَىٰ طَرِيقٍ مُّسْتَقِيمٍ <span class="ayah-mark">﴿٣٠﴾</span></span> <span class="ayah" id="a31" data-n="31">يَٰقَوْمَنَآ أَجِيبُوا۟ دَاعِىَ ٱللَّهِ وَءَامِنُوا۟ بِهِۦ يَغْفِرْ لَكُم مِّن ذُنُوبِكُمْ وَيُجِرْكُم مِّنْ عَذَابٍ أَلِيمٍ <span class="ayah-mark">﴿٣١﴾</span></span> <span class="ayah" id="a32" data-n="32">وَمَن لَّا يُجِبْ دَاعِىَ ٱللَّهِ فَلَيْسَ بِمُعْجِزٍ فِى ٱلْأَرْضِ وَلَيْسَ لَهُۥ مِن دُونِهِۦٓ أَوْلِيَآءُ أُو۟لَٰٓئِكَ فِى ضَلَٰلٍ مُّبِينٍ <span class="ayah-mark">﴿٣٢﴾</span></span> <span class="ayah" id="a33" data-n="33">أَوَلَمْ يَرَوْا۟ أَنَّ ٱللَّهَ ٱلَّذِى خَلَقَ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ وَلَمْ يَعْىَ بِخَلْقِهِنَّ بِقَٰدِرٍ عَلَىٰٓ أَن يُحْـِۧىَ ٱلْمَوْتَىٰ بَلَىٰٓ إِنَّهُۥ عَلَىٰ كُلِّ شَىْءٍ قَدِيرٌ <span class="ayah-mark">﴿٣٣﴾</span></span> <span class="ayah" id="a34" data-n="34">وَيَوْمَ يُعْرَضُ ٱلَّذِينَ كَفَرُوا۟ عَلَى ٱلنَّارِ أَلَيْسَ هَٰذَا بِٱلْحَقِّ قَالُوا۟ بَلَىٰ وَرَبِّنَا قَالَ فَذُوقُوا۟ ٱلْعَذَابَ بِمَا كُنتُمْ تَكْفُرُونَ <span class="ayah-mark">﴿٣٤﴾</span></span> <span class="ayah" id="a35" data-n="35">فَٱصْبِرْ كَمَا صَبَرَ أُو۟لُوا۟ ٱلْعَزْمِ مِنَ ٱلرُّسُلِ وَلَا تَسْتَعْجِل لَّهُمْ كَأَنَّهُمْ يَوْمَ يَرَوْنَ مَا يُوعَدُونَ لَمْ يَلْبَثُوٓا۟ إِلَّا سَاعَةً مِّن نَّهَارٍۭ بَلَٰغٌ فَهَلْ يُهْلَكُ إِلَّا ٱلْقَوْمُ ٱلْفَٰسِقُونَ <span class="ayah-mark">﴿٣٥﴾</span></span> </p><div class="reader-end" aria-hidden="true">۞</div></div>
@@ -453,6 +446,27 @@
   <div class="rs-body" id="rs-body"></div>
 </section>
 
+<div id="sheet-search" class="sheet" hidden role="dialog" aria-modal="true" aria-label="بحث">
+  <div class="sh-head"><h3>بحث</h3>
+    <button class="iconbtn" type="button" data-close="1" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="sh-body">
+    <div class="searchbox">
+      <input id="q-search" type="search" placeholder="ابحث باسم السورة أو رقمها…" aria-label="ابحث عن سورة" autocomplete="off" spellcheck="false">
+    </div>
+    <ul id="q-results" class="q-results"></ul>
+  </div>
+</div>
+
+<div id="sheet-cal" class="sheet" hidden role="dialog" aria-modal="true" aria-label="التقويم">
+  <div class="sh-head"><h3>التقويم</h3>
+    <button class="iconbtn" type="button" data-close="1" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="sh-body">
+    <p class="soon" id="cal-soon">تقويم الختمة والورد هيظهر هنا — الشاشة لسه فاضية.</p>
+  </div>
+</div>
+
 <div id="sheet-settings" class="sheet" hidden role="dialog" aria-modal="true" aria-label="الإعدادات">
   <div class="sh-head"><h3>الإعدادات</h3>
     <button class="iconbtn" type="button" data-close="1" aria-label="إغلاق">✕</button>
@@ -471,7 +485,7 @@
     <div class="off-acts" id="rem-times" hidden>
       <button class="off-btn rem-t" type="button" data-h="6"><b>٦ ص</b><span>بعد الفجر</span></button>
       <button class="off-btn rem-t" type="button" data-h="12"><b>١٢ م</b><span>الظهر</span></button>
-      <button class="off-btn rem-t" type="button" data-h="18"><b>٦ م</b><span>المغرب</span></button>
+      <button class="off-btn rem-t" type="button" data-h="18"><b>بعد المغرب</b></button>
       <button class="off-btn rem-t" type="button" data-h="21"><b>٩ م</b><span>بالليل</span></button>
     </div>
     <div class="set-row">
@@ -481,6 +495,29 @@
     <div class="set-row">
       <span class="lb">الوضع الليلي</span>
       <button class="switch" id="theme-switch" type="button" role="switch" aria-checked="true" aria-label="الوضع الليلي"></button>
+    </div>
+    <div class="set-sep" aria-hidden="true"></div>
+    <div class="set-row">
+      <span class="lb">وضع صفحات المصحف</span>
+      <button id="btn-page" class="iconbtn" type="button" aria-label="عرض صفحات المصحف" aria-pressed="false"><span class="pg-ic" aria-hidden="true">ص</span></button>
+    </div>
+    <div class="set-row">
+      <span class="lb">وضع بلا تشتيت</span>
+      <button id="btn-focus" class="iconbtn" type="button" aria-label="وضع بلا تشتيت">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5h4"/><path d="M20 9V5h-4"/><path d="M4 15v4h4"/><path d="M20 15v4h-4"/></svg>
+      </button>
+    </div>
+    <div class="set-row">
+      <span class="lb">مشاركة السورة</span>
+      <button id="btn-share" class="iconbtn" type="button" aria-label="مشاركة السورة">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+      </button>
+    </div>
+    <div class="set-row">
+      <span class="lb">رجوع إلى الفهرس</span>
+      <button id="btn-back" class="iconbtn" type="button" aria-label="رجوع إلى الفهرس">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
     </div>
     <div class="set-sep" aria-hidden="true"></div>
     <div class="off-title">القراءة من غير نت</div>
