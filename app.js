@@ -481,6 +481,18 @@
   var toastEl = $('toast'), marksEl = $('marks'), marksList = $('marks-list'), marksCount = $('marks-count');
   var mkEdit = $('mk-edit'), mkCard = $('mk-card');
   var mkEditOn = false;
+  var mkSel = {}, mkConfirmOn = false;
+  var mkSelBar = $('mk-sel'), mkAllBtn = $('mk-all'), mkDelBtn = $('mk-del');
+  var mkEcolors = $('mk-ecolors'), mkHintEl = $('mk-hint'), mkConfirmEl = $('mk-confirm');
+  function mkSelCount() { var n = 0; Object.keys(mkSel).forEach(function (k) { if (mkSel[k]) n++; }); return n; }
+  function mkSyncBar() {
+    var n = mkSelCount();
+    if (mkSelBar) mkSelBar.hidden = !mkEditOn;
+    if (mkDelBtn) { mkDelBtn.textContent = 'حذف (' + toAr(n) + ')'; mkDelBtn.disabled = !n; }
+    if (mkEcolors) { mkEcolors.hidden = !mkEditOn; mkEcolors.classList.toggle('off', !n); }
+    if (mkHintEl) mkHintEl.hidden = !mkEditOn;
+    if (mkConfirmEl && !mkConfirmOn) mkConfirmEl.hidden = true;
+  }
   var selected = null;
   var marks = store.get('marks', []);
   if (!Array.isArray(marks)) marks = [];
@@ -786,17 +798,20 @@
     }
     if (marksEl) marksEl.hidden = false;
     if (mkEdit) mkEdit.hidden = !marks.length;
+    if (mkCard) mkCard.hidden = mkEditOn;
     if (!marksList) return;
-    if (!marks.length || !mkEditOn) { marksList.innerHTML = ''; marksList.hidden = true; return; }
+    if (!marks.length || !mkEditOn) { marksList.innerHTML = ''; marksList.hidden = true; mkSel = {}; mkConfirmOn = false; mkSyncBar(); return; }
     marksList.hidden = false;
     marksList.innerHTML = marks.map(function (m, idx) {
-      return '<li class="mark-row" data-mi="' + idx + '">' +
+      var on = !!mkSel[idx];
+      return '<li class="mark-row' + (on ? ' sel' : '') + '" data-mi="' + idx + '">' +
+        '<button class="mcb' + (on ? ' on' : '') + '" type="button" data-misel="' + idx + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="تحديد الفاصل"></button>' +
         '<span class="mk-dot-c ' + markKey(m) + '" aria-hidden="true"></span>' +
-        '<span class="mt">' + esc(surahMeta(m.n).name + ': ' + num(m.a)) + '</span>' +
+        '<span class="mt" data-miname="' + idx + '">' + esc(m.nm || (surahMeta(m.n).name + ': ' + num(m.a))) + '</span>' +
         '<span class="md">' + markDate(m.at) + '</span>' +
-        '<button class="mx" type="button" data-mx="' + idx + '" aria-label="حذف الفاصل">✕</button>' +
         '</li>';
     }).join('');
+    mkSyncBar();
   }
   function ayahImageBlob(n, a, cb) {
     var text = ayahBody(n, a);
@@ -1171,6 +1186,7 @@
     var startRub = p ? rubIdx(p.n, p.a) : 0;
     plan = { start: remToday(), days: days, per: per, startRub: startRub, at: Date.now() };
     store.set('plan', plan);
+    renderWird();
     PL = { per: 0, days: 0 };
     closeSheets();
     renderKhatmah();
@@ -1414,10 +1430,40 @@
   }
 
   /* ---------- audio ---------- */
+  var pseekEl = $('pseek'), pCurEl = $('p-cur'), pDurEl = $('p-dur');
+  if (pseekEl) {
+    pseekEl.addEventListener('input', function () {
+      var d = audio.duration || state.duration || 0;
+      if (!d) return;
+      audio.currentTime = (+pseekEl.value / 1000) * d;
+      var pct = (+pseekEl.value) / 10;
+      pseekEl.style.setProperty('--pct', pct.toFixed(2) + '%');
+    });
+  }
   var audio = new Audio();
   audio.preload = 'metadata';
   audio.setAttribute('playsinline', '');
 
+  /* ---------- سرعة التلاوة ---------- */
+  var rateChips = document.querySelectorAll('[data-rate]');
+  function applyRate() {
+    try { audio.playbackRate = state.rate; } catch (e) { }
+    for (var i = 0; i < rateChips.length; i++) {
+      rateChips[i].classList.toggle('on', Math.abs(+rateChips[i].getAttribute('data-rate') - state.rate) < 0.01);
+    }
+  }
+  for (var rci = 0; rci < rateChips.length; rci++) {
+    rateChips[rci].addEventListener('click', function (e) {
+      var v = +e.currentTarget.getAttribute('data-rate');
+      if (!(v >= 0.5 && v <= 2)) return;
+      state.rate = v;
+      store.set('rate', v);
+      applyRate();
+      toast('سرعة التلاوة ' + toAr(String(v).replace('.', '٫')) + '×');
+    });
+  }
+  audio.addEventListener('loadstart', applyRate);
+  audio.addEventListener('play', applyRate);
 
   var AYAH_OFFSET = (function () {
     var off = [], t = 0;
@@ -1658,6 +1704,9 @@
     seekEl.style.setProperty('--pct', pct.toFixed(2) + '%');
     tCur.textContent = fmt(c);
     tDur.textContent = fmt(d);
+    if (pseekEl) { pseekEl.value = String(Math.round(pct * 10)); pseekEl.style.setProperty('--pct', pct.toFixed(2) + '%'); }
+    if (pCurEl) pCurEl.textContent = fmt(c);
+    if (pDurEl) pDurEl.textContent = fmt(d);
   }
 
   audio.addEventListener('loadedmetadata', function () {
@@ -2142,7 +2191,7 @@
     if (!wirdEl) return;
     var w = getWird();
     var pct = Math.min(100, Math.round(w.count * 100 / w.goal));
-    wirdEl.hidden = false;
+    wirdEl.hidden = !!plan;
     wirdCount.textContent = toAr(w.count) + '/' + toAr(w.goal) + (pct >= 100 ? ' ✓' : '');
     wirdFill.style.width = pct + '%';
     if (wirdGoal) wirdGoal.textContent = 'الهدف ' + toAr(w.goal) + ' آية';
@@ -2541,6 +2590,7 @@
   if (khReset) khReset.addEventListener('click', function () {
     plan = null;
     store.set('plan', null);
+    renderWird();
     renderKhatmah();
     var wid = $('wird');
     if (wid) wid.hidden = false;
@@ -2999,15 +3049,34 @@
   window.addEventListener('resize', scheduleRails);
   window.addEventListener('resize', function () { if (pageMode) setTimeout(fitPage, 60); });
   marksList.addEventListener('click', function (e) {
-    var del = e.target.closest('[data-mx]');
-    if (del) {
-      marks.splice(+del.getAttribute('data-mx'), 1);
-      store.set('marks', marks);
-      renderMarks();
-      paintRails();
+    if (mkEditOn) {
+      var cb = e.target.closest('[data-misel]');
+      if (cb) {
+        var ii = +cb.getAttribute('data-misel');
+        mkSel[ii] = !mkSel[ii];
+        renderMarks();
+        return;
+      }
+      var nmEl = e.target.closest('[data-miname]');
+      if (nmEl) {
+        var ni = +nmEl.getAttribute('data-miname');
+        var mm = marks[ni];
+        if (!mm) return;
+        nmEl.setAttribute('contenteditable', 'true');
+        nmEl.focus();
+        var done = function () {
+          nmEl.removeAttribute('contenteditable');
+          var t = (nmEl.textContent || '').trim().slice(0, 40);
+          mm.nm = t || '';
+          store.set('marks', marks);
+          renderMarks();
+        };
+        nmEl.addEventListener('blur', done, { once: true });
+        nmEl.addEventListener('keydown', function (ke) { if (ke.key === 'Enter') { ke.preventDefault(); nmEl.blur(); } }, { once: true });
+        return;
+      }
       return;
     }
-    if (mkEditOn) return;
     var row = e.target.closest('[data-mi]');
     if (row) {
       var m = marks[+row.getAttribute('data-mi')];
@@ -3016,9 +3085,53 @@
   });
   if (mkEdit) mkEdit.addEventListener('click', function () {
     mkEditOn = !mkEditOn;
+    mkSel = {}; mkConfirmOn = false;
     mkEdit.setAttribute('aria-pressed', mkEditOn ? 'true' : 'false');
     mkEdit.textContent = mkEditOn ? 'تم' : 'تحرير';
     renderMarks();
+  });
+  if (mkAllBtn) mkAllBtn.addEventListener('click', function () {
+    var all = mkSelCount() === marks.length;
+    mkSel = {};
+    if (!all) marks.forEach(function (m, i) { mkSel[i] = true; });
+    renderMarks();
+  });
+  if (mkDelBtn) mkDelBtn.addEventListener('click', function () {
+    var n = mkSelCount();
+    if (!n || !mkConfirmEl) return;
+    mkConfirmOn = true;
+    $('mk-confirm-tx').textContent = n === 1 ? 'هتحذف فاصل واحد؟ مش هيرجع.' : 'هتحذف ' + toAr(n) + ' فواصل؟ مش هيرجعوا.';
+    mkConfirmEl.hidden = false;
+  });
+  var mkConfirmYes = $('mk-confirm-yes'), mkConfirmNo = $('mk-confirm-no');
+  if (mkConfirmYes) mkConfirmYes.addEventListener('click', function () {
+    var n = mkSelCount();
+    var keep = marks.filter(function (m, i) { return !mkSel[i]; });
+    marks.length = 0;
+    keep.forEach(function (m) { marks.push(m); });
+    store.set('marks', marks);
+    mkConfirmOn = false; mkSel = {};
+    if (mkConfirmEl) mkConfirmEl.hidden = true;
+    toast(n === 1 ? 'اتحذف فاصل واحد' : 'اتحذف ' + toAr(n) + ' فواصل');
+    mkEditOn = false;
+    if (mkEdit) { mkEdit.setAttribute('aria-pressed', 'false'); mkEdit.textContent = 'تحرير'; }
+    renderMarks();
+    paintRails();
+  });
+  if (mkConfirmNo) mkConfirmNo.addEventListener('click', function () {
+    mkConfirmOn = false;
+    if (mkConfirmEl) mkConfirmEl.hidden = true;
+  });
+  if (mkEcolors) mkEcolors.addEventListener('click', function (e) {
+    var d = e.target.closest('[data-mec]');
+    if (!d) return;
+    var k = d.getAttribute('data-mec');
+    if (!MK_COLORS[k] || !mkSelCount()) return;
+    marks.forEach(function (m, i) { if (mkSel[i]) m.c = k; });
+    store.set('marks', marks);
+    renderMarks();
+    paintRails();
+    toast('لون الفواصل المحددة اتغيّر');
   });
   if (mkCard) mkCard.addEventListener('click', function (e) {
     var b = e.target.closest('[data-mkf]');
@@ -3200,6 +3313,7 @@
     var el = $('app-ver');
     if (el && v && v.version) el.textContent = 'الإصدار ' + toAr(v.version);
   }).catch(function () { });
+  applyRate();
   updatePlayerText();
   route();
   setTimeout(offRender, 60);

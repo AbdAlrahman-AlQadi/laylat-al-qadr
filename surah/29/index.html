@@ -144,7 +144,24 @@
         <button class="mk-row" type="button" data-mkf="green"><span class="mk-txt"><span class="mk-nm">الأخضر</span><span class="mk-sub" data-mksub="green"></span></span><svg class="mk-ribbon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/></svg></button>
         <button class="mk-row" type="button" data-mkf="blue"><span class="mk-txt"><span class="mk-nm">الأزرق</span><span class="mk-sub" data-mksub="blue"></span></span><svg class="mk-ribbon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/></svg></button>
       </div>
+      <div class="mk-sel" id="mk-sel" hidden>
+        <button class="mk-sel-all" id="mk-all" type="button">تحديد الكل</button>
+        <button class="mk-sel-del" id="mk-del" type="button" disabled>حذف (٠)</button>
+      </div>
+      <div class="mk-colors mk-ecolors" id="mk-ecolors" hidden>
+        <span class="mk-c-l">لون الفواصل المحددة</span>
+        <button class="mk-dot" type="button" data-mec="red" aria-label="أحمر"></button>
+        <button class="mk-dot" type="button" data-mec="yellow" aria-label="أصفر"></button>
+        <button class="mk-dot" type="button" data-mec="green" aria-label="أخضر"></button>
+        <button class="mk-dot" type="button" data-mec="blue" aria-label="أزرق"></button>
+      </div>
+      <div class="mk-hint" id="mk-hint" hidden>دوسة على الاسم تعدّله · اللون بيلوّن المحدد بس</div>
       <ul id="marks-list" class="marks-list"></ul>
+      <div class="mk-confirm" id="mk-confirm" hidden>
+        <span id="mk-confirm-tx">هتحذف فاصلين؟ مش هيرجعوا</span>
+        <div><button id="mk-confirm-yes" type="button">أيوه احذف</button>
+        <button id="mk-confirm-no" type="button">إلغاء</button></div>
+      </div>
     </div>
 
     <div id="favs" class="marks" hidden>
@@ -297,7 +314,6 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>
       </button>
     </div>
-    <div class="p-sub" id="p-sub" hidden>—</div>
     <div class="p-controls">
       <button class="pbtn" id="btn-prev" type="button" aria-label="السورة السابقة">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2.2v14H6z"/><path d="M20 5.8v12.4L8.8 12z"/></svg>
@@ -308,6 +324,10 @@
       <button class="pbtn" id="btn-next" type="button" aria-label="السورة التالية">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.8 5H18v14h-2.2z"/><path d="M4 5.8v12.4L15.2 12z"/></svg>
       </button>
+    </div>
+    <div class="p-prog">
+      <input class="pseek" id="pseek" type="range" min="0" max="1000" step="1" value="0" aria-label="موضع التلاوة">
+      <div class="p-times"><span id="p-cur">٠:٠٠</span><span id="p-dur">٠:٠٠</span></div>
     </div>
     <div class="p-load" id="p-load" hidden>
       <span class="p-load-tx" id="p-load-tx">جاري التحميل</span>
@@ -434,6 +454,17 @@
       </div>
       <button class="rep-stop" id="rep-stop" type="button">إيقاف التكرار</button>
     </div>
+    </div>
+    <div class="mo-block" id="mo-rate">
+      <span class="mo-lb">سرعة التلاوة</span>
+      <div class="rate-row">
+        <button class="chip rate-c" type="button" data-rate="0.5">٠٫٥×</button>
+        <button class="chip rate-c" type="button" data-rate="0.75">٠٫٧٥×</button>
+        <button class="chip rate-c" type="button" data-rate="1">١×</button>
+        <button class="chip rate-c" type="button" data-rate="1.25">١٫٢٥×</button>
+        <button class="chip rate-c" type="button" data-rate="1.5">١٫٥×</button>
+        <button class="chip rate-c" type="button" data-rate="2">٢×</button>
+      </div>
     </div>
     <div class="mo-block mo-seek" id="mo-seek">
       <span class="t" id="t-cur">0:00</span>
