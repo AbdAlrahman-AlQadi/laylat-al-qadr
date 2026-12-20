@@ -192,7 +192,7 @@ input[type=range].font::-moz-range-thumb{width:18px;height:18px;border:0;border-
 .mark-row .mt{flex:1;min-width:0;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mark-row .md{color:var(--muted);font-size:.68rem;flex:none}
 .mark-row .mx{width:34px;height:34px;flex:none;display:grid;place-items:center;color:var(--muted);border-radius:10px;font-size:.8rem}
-.ayah-prev{font-family:'Amiri Quran',serif;font-size:1.02rem;line-height:2;color:var(--text);padding:8px 12px 4px;max-height:24dvh;overflow:auto;text-align:right}
+.ayah-prev{font-family:'Amiri Quran',serif;font-size:var(--mushaf);line-height:2.05;color:var(--text);padding:14px 14px 12px;margin:2px 0 8px;max-height:34dvh;overflow:auto;text-align:center;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--surface-2) 55%,transparent)}
 .ayah-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 10px 4px}
 .ayah-acts .act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:11px 4px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);color:var(--text);font-size:.72rem;line-height:1.2;min-height:62px;text-align:center;white-space:nowrap}
 .ayah-acts .act:active{background:var(--gold-soft)}
@@ -288,7 +288,7 @@ body.sheet-open .pfab,body.sheet-open #player{display:none!important}
 .tf-more{margin-inline-start:auto;font-size:.68rem;color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:4px 10px;min-height:26px}
 .tf-tx{margin:0;font-size:.9rem;line-height:2;color:var(--text);max-height:30dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .tf-src{margin-top:8px;font-size:.66rem;color:var(--muted);line-height:1.7}
-.tf-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tf-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 6px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .tf-chips::-webkit-scrollbar{display:none}
 .tf-chip{flex:none;border:1px solid var(--line-strong);border-radius:999px;padding:6px 12px;font-size:.72rem;color:var(--muted);min-height:30px;white-space:nowrap}
 .tf-chip.on{background:var(--gold-soft);border-color:var(--gold);color:var(--gold);font-weight:600}
@@ -702,3 +702,6 @@ input,select,textarea{caret-color:var(--gold)}
 .sheet .sh-body{padding-bottom:calc(34px + env(safe-area-inset-bottom))}
 #sheet-more .sh-body{padding-top:2px}
 #sheet-more .mo-block:first-child{margin-top:0}
+#sheet-ayah .sh-head{padding-bottom:4px}
+#sheet-ayah .sh-body{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+#sheet-ayah .act-rows{padding-top:2px}
