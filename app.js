@@ -1407,6 +1407,7 @@
 
   /* ---------- sheets ---------- */
   function openSheet(el) {
+    document.body.classList.add('sheet-open');
     backdrop.hidden = false;
     el.hidden = false;
     requestAnimationFrame(function () { backdrop.classList.add('show'); el.classList.add('show'); });
@@ -1417,6 +1418,7 @@
     setTimeout(function () {
       var any = [sheetReciter, sheetSettings, sheetAyah].some(function (s) { return s && s.classList.contains('show'); });
       if (!any) {
+        document.body.classList.remove('sheet-open');
         backdrop.hidden = true;
         sheetReciter.hidden = true;
         sheetSettings.hidden = true;

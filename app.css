@@ -162,7 +162,7 @@ input[type=range].seek::-moz-range-thumb{width:14px;height:14px;border:0;border-
 .sheet[hidden]{display:none}
 .sheet .sh-head{display:flex;align-items:center;padding:16px 18px 8px}
 .sheet .sh-head h3{margin:0;font-size:1rem;font-weight:600;flex:1}
-.sheet .sh-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 10px 18px}
+.sheet .sh-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 10px 26px}
 .rec-row{display:flex;align-items:center;gap:10px;width:100%;padding:13px 12px;border-radius:12px;text-align:right;min-height:52px}
 .rec-row:active{background:var(--surface-2)}
 .rec-row .rn{flex:1;min-width:0;font-size:.95rem}
@@ -284,6 +284,8 @@ input[type=range].font::-moz-range-thumb{width:18px;height:18px;border:0;border-
   display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:var(--surface);
   border:1px solid var(--gold);color:var(--text);box-shadow:0 8px 26px rgba(0,0,0,.45);max-width:88vw}
 .pfab[hidden]{display:none}
+/* a sheet is a full-width panel: nothing floats on top of its buttons */
+body.sheet-open .pfab,body.sheet-open #player{display:none!important}
 .pfab-ic{display:grid;place-items:center;width:20px;height:20px;color:var(--gold)}
 .pfab-ic svg{width:16px;height:16px}
 .pfab-tx{font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
