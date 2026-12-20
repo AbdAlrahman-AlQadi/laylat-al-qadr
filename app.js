@@ -62,15 +62,18 @@
 
   /* ---------- helpers ---------- */
   var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
-  function num(x) { return String(x); }
+  function fromAr(v) {
+    return String(v == null ? '' : v).replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).replace(/[^0-9]/g, '');
+  }
+  function num(x) { return toAr(x); }
   function toAr(n) { return String(n).replace(/\d/g, function (d) { return AR_DIGITS[+d]; }); }
   function pad3(n) { return String(n).padStart(3, '0'); }
   function fmt(s) {
     if (!isFinite(s) || s < 0) s = 0;
     s = Math.floor(s);
     var m = Math.floor(s / 60), r = s % 60;
-    if (m >= 60) { var h = Math.floor(m / 60); return h + ':' + String(m % 60).padStart(2, '0') + ':' + String(r).padStart(2, '0'); }
-    return m + ':' + String(r).padStart(2, '0');
+    if (m >= 60) { var h = Math.floor(m / 60); return toAr(h) + ':' + toAr(String(m % 60).padStart(2, '0')) + ':' + toAr(String(r).padStart(2, '0')); }
+    return toAr(m) + ':' + toAr(String(r).padStart(2, '0'));
   }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
   function norm(s) {
@@ -1033,7 +1036,7 @@
     readerBody.innerHTML = '<div class="page-head"><button type="button" id="pg-prev"' + (p === 1 ? ' disabled' : '') + '>السابقة</button>' +
       '<span><b>صفحة ' + toAr(p) + '</b> / ' + toAr(604) + '</span>' +
       '<button type="button" id="pg-next"' + (p === 604 ? ' disabled' : '') + '>التالية</button></div>' +
-      '<div class="page-jump"><input id="pg-jump" type="number" min="1" max="604" inputmode="numeric" placeholder="رقم الصفحة" aria-label="اذهب إلى صفحة"><button type="button" id="pg-go">اذهب</button></div>' +
+      '<div class="page-jump"><input id="pg-jump" type="text" inputmode="numeric" placeholder="رقم الصفحة" aria-label="اذهب إلى صفحة"><button type="button" id="pg-go">اذهب</button></div>' +
       '<div class="page-surah">سورة ' + esc(surahMeta(surahs[0]).name) + (surahs.length > 1 ? ' · ' + esc(surahMeta(surahs[1]).name) : '') + '</div>' +
       '<div id="page-body"></div>';
     var pb = $('pg-prev'), nb = $('pg-next');
@@ -1042,7 +1045,7 @@
     var jg = $('pg-go'), ji = $('pg-jump');
     if (jg && ji) {
       jg.addEventListener('click', function () {
-        var v = parseInt(ji.value, 10);
+        var v = parseInt(fromAr(ji.value), 10);
         if (v >= 1 && v <= 604) renderPage(v); else toast('اكتب رقم صفحة من ١ إلى ٦٠٤');
       });
       ji.addEventListener('keydown', function (e) { if (e.key === 'Enter') jg.click(); });
@@ -2269,7 +2272,7 @@
   updateDlBtn();
   fetch(BASEURL + 'version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
     var el = $('app-ver');
-    if (el && v && v.version) el.textContent = 'الإصدار ' + v.version + ' · ' + v.build;
+    if (el && v && v.version) el.textContent = 'الإصدار ' + toAr(v.version) + ' · ' + toAr(v.build);
   }).catch(function () { });
   updatePlayerText();
   route();
