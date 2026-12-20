@@ -712,6 +712,108 @@
     openSurah(n, { goto: a });
   }
 
+  /* ---------- mushaf page mode ---------- */
+  var PAGES = null, pageMode = store.get('pageMode', false) === true, curPage = store.get('page', 1) || 1;
+  function loadPages() {
+    if (PAGES) return Promise.resolve(PAGES);
+    return loadScript(BASEURL + 'pages-data.js').then(function () {
+      PAGES = window.__LAQ_PAGES__;
+      if (!PAGES || PAGES.length !== 604) throw new Error('bad pages');
+      return PAGES;
+    });
+  }
+  function pageStart(p) { return PAGES[p - 1]; }
+  function pageOfAyah(n, a) {
+    if (!PAGES) return 1;
+    var lo = 0, hi = PAGES.length - 1, res = 1;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1, r = PAGES[mid];
+      if (r[0] < n || (r[0] === n && r[1] <= a)) { res = mid + 1; lo = mid + 1; }
+      else hi = mid - 1;
+    }
+    return res;
+  }
+  function pageAyahs(p) {
+    // list of {n, a} covered by page p, using the page start markers only
+    var start = PAGES[p - 1];
+    var end = p < 604 ? PAGES[p] : [114, surahMeta(114).ayahs + 1];
+    var out = [], n = start[0], a = start[1];
+    while (n < end[0] || (n === end[0] && a < end[1])) {
+      out.push({ n: n, a: a });
+      a++;
+      if (a > surahMeta(n).ayahs) { n++; a = 1; }
+      if (n > 114) break;
+    }
+    return out;
+  }
+  function renderPage(p) {
+    if (!PAGES) return;
+    p = Math.min(604, Math.max(1, p));
+    curPage = p;
+    store.set('page', p);
+    var items = pageAyahs(p);
+    var surahs = [];
+    items.forEach(function (it) { if (surahs.indexOf(it.n) === -1) surahs.push(it.n); });
+    viewIndex.hidden = true; viewSurah.hidden = false;
+    readerName.textContent = 'صفحة ' + toAr(p);
+    readerMeta.textContent = 'من ٦٠٤ · مصحف';
+    readerBody.innerHTML = '<div class="page-head"><button type="button" id="pg-prev"' + (p === 1 ? ' disabled' : '') + '>السابقة</button>' +
+      '<span><b>صفحة ' + toAr(p) + '</b> / ' + toAr(604) + '</span>' +
+      '<button type="button" id="pg-next"' + (p === 604 ? ' disabled' : '') + '>التالية</button></div>' +
+      '<div class="page-surah">سورة ' + esc(surahMeta(surahs[0]).name) + (surahs.length > 1 ? ' · ' + esc(surahMeta(surahs[1]).name) : '') + '</div>' +
+      '<div id="page-body"></div>';
+    var pb = $('pg-prev'), nb = $('pg-next');
+    if (pb) pb.addEventListener('click', function () { renderPage(curPage - 1); });
+    if (nb) nb.addEventListener('click', function () { renderPage(curPage + 1); });
+    Promise.all(surahs.map(function (n) { return fetchText(n).then(function (arr) { return arr; }).catch(function () { return null; }); }))
+      .then(function (lists) {
+        var byn = {};
+        surahs.forEach(function (n, i) { byn[n] = lists[i]; });
+        if (surahs.some(function (n) { return !byn[n]; })) {
+          readerMessage(navigator.onLine === false
+            ? 'مفيش اتصال بالإنترنت، وصفحة المصحف دي فيها سور مش محمّلة على الجهاز. من زر الإعدادات حمّل المصحف كامل.'
+            : 'تعذّر تحميل نص الصفحة. تحقّق من الاتصال ثم أعد المحاولة.', true);
+          return;
+        }
+        var html = '', lastN = 0;
+        items.forEach(function (it) {
+          var arr = byn[it.n];
+          var t = arr && arr[it.a - 1];
+          if (!t) return;
+          if (it.n !== lastN) {
+            if (lastN) html += '<div class="page-surah">سورة ' + esc(surahMeta(it.n).name) + '</div>';
+            lastN = it.n;
+          }
+          html += '<span class="ayah" id="a' + it.a + '" data-n="' + it.a + '" data-s="' + it.n + '" role="button" tabindex="0">' +
+            esc(it.a === 1 && it.n !== 1 && it.n !== 9 ? stripBasmala(t) : t) +
+            ' <span class="num">' + toAr(it.a) + '</span></span> ';
+        });
+        var body = $('page-body');
+        if (body) body.innerHTML = html;
+        state.cur = { n: items[0].n, arr: byn[items[0].n], page: p };
+        state.surah = items[0].n;
+        window.scrollTo(0, 0);
+      });
+  }
+  function togglePageMode() {
+    var btn = $('btn-page');
+    if (!pageMode) {
+      pageMode = true;
+      store.set('pageMode', true);
+      if (btn) btn.setAttribute('aria-pressed', 'true');
+      loadPages().then(function () {
+        var p = state.surah ? pageOfAyah(state.surah, 1) : curPage;
+        renderPage(p);
+      }).catch(function () { toast('مش قادر أحمّل بيانات الصفحات. جرّب تاني.'); pageMode = false; store.set('pageMode', false); });
+    } else {
+      pageMode = false;
+      store.set('pageMode', false);
+      if (btn) btn.setAttribute('aria-pressed', 'false');
+      if (state.surah) openSurah(state.surah, {});
+      else showIndex();
+    }
+  }
+
   /* ---------- audio ---------- */
   var audio = new Audio();
   audio.preload = 'metadata';
@@ -1535,6 +1637,8 @@
   if (offDelBtn) offDelBtn.addEventListener('click', offDeleteAll);
   var btnShare = $('btn-share');
   if (btnShare) btnShare.addEventListener('click', shareSurah);
+  var btnPage = $('btn-page');
+  if (btnPage) btnPage.addEventListener('click', togglePageMode);
 
   btnPlay.addEventListener('click', togglePlay);
   if (playerMin) playerMin.addEventListener('click', function () {
@@ -1586,8 +1690,10 @@
 
   readerBody.addEventListener('click', function (e) {
     var a = e.target.closest('.ayah');
-    if (!a || !state.surah) return;
-    openAyahSheet(state.surah, +a.getAttribute('data-n'));
+    if (!a) return;
+    var sn = +a.getAttribute('data-s') || state.surah;
+    if (!sn) return;
+    openAyahSheet(sn, +a.getAttribute('data-n'));
   });
   sheetAyah.addEventListener('click', function (e) {
     if (e.target.closest('[data-close]')) closeSheets();

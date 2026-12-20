@@ -326,3 +326,12 @@ a.surah-item{text-decoration:none;color:inherit;display:flex;align-items:center;
 .off-tf{display:flex;flex-direction:column;gap:3px;margin:0 12px 10px;width:calc(100% - 24px);padding:10px;border:1px dashed var(--line-strong);border-radius:12px;background:none;color:var(--text);font-family:inherit;font-size:.8rem;text-align:center}
 .off-tf b{font-weight:700}
 .off-tf span{font-size:.68rem;color:var(--muted)}
+
+/* mushaf page mode */
+.pg-ic{font-size:.9rem;font-weight:700;color:inherit;line-height:1}
+#btn-page[aria-pressed="true"]{color:var(--gold);border-color:var(--gold)}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 10px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);font-size:.78rem;color:var(--muted)}
+.page-head b{color:var(--gold);font-weight:700}
+.page-head button{border:1px solid var(--line-strong);background:none;color:var(--text);border-radius:10px;padding:6px 10px;font-family:inherit;font-size:.78rem}
+.page-head button:disabled{opacity:.4}
+.page-surah{font-size:.7rem;color:var(--gold);opacity:.9;margin:10px 0 2px;text-align:center}
