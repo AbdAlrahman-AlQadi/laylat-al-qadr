@@ -2397,7 +2397,7 @@
       var m = surahMeta(L.n);
       if (!m || !(L.ayah >= 1 && L.ayah <= m.ayahs)) return;
       sessionStorage.setItem('laq.resumed', '1');
-      location.replace(surahUrl(L.n) + '?a=' + L.ayah);
+      location.replace(surahUrl(L.n));
     } catch (e) { }
   })();
 
