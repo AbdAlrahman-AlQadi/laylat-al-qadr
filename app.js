@@ -685,8 +685,9 @@
       ctx.fillStyle = '#ece7dc';
       ctx.font = font;
       ctx.direction = 'rtl';
+      var blockTop = (H - 90 - lines.length * lh) / 2 + lh * 0.75;
       for (var j = 0; j < lines.length; j++) {
-        ctx.fillText(lines[j], W / 2, pad + 110 + j * lh);
+        ctx.fillText(lines[j], W / 2, blockTop + j * lh);
       }
       ctx.fillStyle = '#98a5bb';
       ctx.font = '26px "Amiri Quran", serif';
