@@ -384,3 +384,6 @@ a.surah-item{text-decoration:none;color:inherit;display:flex;align-items:center;
 .mk-dot[aria-pressed="true"]{border-color:var(--text);transform:scale(1.06)}
 .mk-dot:active{transform:scale(.94)}
 .mk-dot-c{display:inline-block;width:9px;height:14px;border-radius:1px 1px 0 0;background:#d94a4a;margin-inline-end:8px;vertical-align:-2px;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.mk-dot-c.yellow{background:#e0be7a}
+.mk-dot-c.green{background:#4caf7d}
+.mk-dot-c.blue{background:#4a7fd9}

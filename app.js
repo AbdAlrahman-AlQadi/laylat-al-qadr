@@ -530,7 +530,7 @@
     var items = [];
     if (khatmah) items.push({ n: khatmah.n, a: khatmah.a, c: KH_COLOR });
     for (var k = 0; k < marks.length; k++) items.push({ n: marks[k].n, a: marks[k].a, c: markColor(marks[k]) });
-    var html = '', vh = window.innerHeight;
+    var frag = document.createDocumentFragment(), vh = window.innerHeight;
     for (var j = 0; j < items.length; j++) {
       var it = items[j], el = null;
       for (var i = 0; i < els.length; i++) {
@@ -539,9 +539,14 @@
       if (!el) continue;
       var r = el.getBoundingClientRect();
       if (r.bottom < 0 || r.top > vh) continue;
-      html += '<i class="mk-rail" style="top:' + Math.round(r.top) + 'px;--mk:' + it.c + '"></i>';
+      var rail = document.createElement('i');
+      rail.className = 'mk-rail';
+      rail.style.top = Math.round(r.top) + 'px';
+      rail.style.setProperty('--mk', it.c);
+      frag.appendChild(rail);
     }
-    box.innerHTML = html;
+    box.innerHTML = '';
+    box.appendChild(frag);
   }
   function scheduleRails() {
     if (scheduleRails.pending) return;
@@ -695,7 +700,7 @@
     marksCount.textContent = toAr(marks.length) + ' علامة';
     marksList.innerHTML = marks.map(function (m, idx) {
       return '<li class="mark-row" data-mi="' + idx + '">' +
-        '<span class="mk-dot-c" style="background:' + markColor(m) + '" aria-hidden="true"></span>' +
+        '<span class="mk-dot-c ' + (MK_COLORS[m.c] ? m.c : 'red') + '" aria-hidden="true"></span>' +
         '<span class="mt">' + esc('سورة ' + surahMeta(m.n).name + ' — الآية ' + toAr(m.a)) + '</span>' +
         '<span class="md">' + markDate(m.at) + '</span>' +
         '<button class="mx" type="button" data-mx="' + idx + '" aria-label="حذف العلامة">✕</button>' +
