@@ -1253,21 +1253,28 @@
     var body = $('page-body');
     if (!body) return;
     var bar = document.querySelector('.reader-bar');
-
-    var psu = document.querySelector('.page-surah');
+    var sheet = document.querySelector('.pg-sheet');
+    var hd = document.querySelector('.pg-hd'), ft = document.querySelector('.pg-ft');
     var rb = $('rdbar');
     var pl = $('player');
-    var used = (bar ? bar.offsetHeight : 60) + (psu ? psu.offsetHeight : 0) +
-      (rb && !rb.hidden ? rb.offsetHeight : 0) + (pl && !pl.hidden ? pl.offsetHeight : 0) + (pcap && !pcap.hidden ? pcap.offsetHeight : 0) + 14;
-    if (used < 90) { setTimeout(fitPage, 150); return; }
-    var avail = Math.max(240, window.innerHeight - used);
-    var lo = 15, hi = 46, best = lo;
-    while (lo <= hi) {
-      var mid = (lo + hi) >> 1;
-      body.style.setProperty('font-size', mid + 'px');
-      if (body.scrollHeight <= avail) { best = mid; lo = mid + 1; } else { hi = mid - 1; }
+    var rdTop = window.innerHeight;
+    if (rb && !rb.hidden) rdTop = Math.min(rdTop, rb.getBoundingClientRect().top);
+    if (pcap && !pcap.hidden) rdTop = Math.min(rdTop, pcap.getBoundingClientRect().top);
+    if (pl && !pl.hidden) rdTop = Math.min(rdTop, pl.getBoundingClientRect().top);
+    var bottom = window.innerHeight - rdTop + 10;
+    if (!bar || bar.offsetHeight < 20) { setTimeout(fitPage, 150); return; }
+    var top0 = sheet ? sheet.getBoundingClientRect().top : (bar.offsetHeight + 6);
+    var avail = Math.max(240, window.innerHeight - top0 - bottom);
+    if (sheet) {
+      sheet.style.setProperty('height', avail + 'px');
+      var chrome = (hd ? hd.offsetHeight : 0) + (ft ? ft.offsetHeight : 0) + 34;
+      avail = Math.max(200, sheet.clientHeight - chrome);
     }
-    body.style.setProperty('font-size', best + 'px');
+    // خط ثابت لكل الصفحات: اختير بالقياس على ٦٠٤ صفحة (أكبر مقاس يدخل في ≥٩٠٪ منها بلا سكرول)
+    var w = body.clientWidth || window.innerWidth;
+    var fs = w < 320 ? 15 : 17;
+    body.style.setProperty('font-size', fs + 'px');
+    body.style.setProperty('line-height', '2.05');
     body.classList.add('fit');
   }
   function renderPage(p, opts) {
@@ -1286,12 +1293,17 @@
     setTimeout(syncPcap, 0);
     readerName.textContent = 'صفحة ' + toAr(p);
     readerMeta.textContent = 'من ٦٠٤ · مصحف';
+    var jz = juzOfAyah(items[0].n, items[0].a);
+    var snTxt = 'سورة ' + esc(surahMeta(surahs[0]).name) + (surahs.length > 1 ? ' · ' + esc(surahMeta(surahs[1]).name) : '');
     readerBody.innerHTML = '<div class="page-head"><button type="button" id="pg-prev"' + (p === 1 ? ' disabled' : '') + '>السابقة</button>' +
       '<span><b>صفحة ' + toAr(p) + '</b> / ' + toAr(604) + '</span>' +
       '<button type="button" id="pg-next"' + (p === 604 ? ' disabled' : '') + '>التالية</button></div>' +
       '<div class="page-jump"><input id="pg-jump" type="text" inputmode="numeric" placeholder="رقم الصفحة" aria-label="اذهب إلى صفحة"><button type="button" id="pg-go">اذهب</button></div>' +
-      '<div class="page-surah">سورة ' + esc(surahMeta(surahs[0]).name) + (surahs.length > 1 ? ' · ' + esc(surahMeta(surahs[1]).name) : '') + '</div>' +
-      '<div id="page-body"></div>';
+      '<div class="pg-sheet">' +
+        '<div class="pg-hd"><span class="pg-juz">الجزء ' + JUZ_WORDS[jz - 1] + '</span><span class="pg-sn">' + snTxt + '</span></div>' +
+        '<div id="page-body"></div>' +
+        '<div class="pg-ft"><span class="pg-num">' + toAr(p) + '</span></div>' +
+      '</div>';
     var pb = $('pg-prev'), nb = $('pg-next');
     if (pb) pb.addEventListener('click', function () { renderPage(curPage - 1); });
     if (nb) nb.addEventListener('click', function () { renderPage(curPage + 1); });
@@ -1324,10 +1336,10 @@
           }
           html += '<span class="ayah" id="a' + it.a + '" data-n="' + it.a + '" data-s="' + it.n + '" role="button" tabindex="0">' +
             esc(it.a === 1 && it.n !== 1 && it.n !== 9 ? stripBasmala(t) : t) +
-            ' <span class="num">' + toAr(it.a) + '</span></span> ';
+            ' <span class="anum">' + '\u06DD' + toAr(it.a) + '</span></span> ';
         });
         var body = $('page-body');
-        if (body) { body.innerHTML = html; setTimeout(fitPage, 280); setTimeout(fitPage, 700); }
+        if (body) { body.innerHTML = html; setTimeout(fitPage, 280); setTimeout(fitPage, 700); setTimeout(fitPage, 1400); }
         state.cur = { n: items[0].n, arr: byn[items[0].n], page: p };
         state.surah = items[0].n;
         var target = opts.goto || 0;
