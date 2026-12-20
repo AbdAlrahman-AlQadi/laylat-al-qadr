@@ -463,6 +463,9 @@
   var selected = null;
   var marks = store.get('marks', []);
   if (!Array.isArray(marks)) marks = [];
+  var favs = store.get('favs', []);
+  if (!Array.isArray(favs)) favs = [];
+  var favsEl = $('favs'), favsList = $('favs-list'), favsCount = $('favs-count'), actStar = $('act-star');
 
   function ayahBody(n, i) {
     var arr = state.cur && state.cur.n === n ? state.cur.arr : null;
@@ -654,6 +657,7 @@
     ayahPreview.textContent = ayahBody(n, i);
     showTafsir();
     syncMarkBtn();
+    syncStarBtn();
     openSheet(sheetAyah);
   }
   var mkColorsEl = $('mk-colors');
@@ -687,6 +691,44 @@
     syncMarkBtn();
     renderMarks();
     paintRails();
+  }
+  function isFav(n, i) {
+    for (var k = 0; k < favs.length; k++) if (favs[k].n === n && favs[k].a === i) return true;
+    return false;
+  }
+  function syncStarBtn() {
+    if (!selected || !actStar) return;
+    var on = isFav(selected.n, selected.a);
+    actStar.classList.toggle('on', on);
+    actStar.setAttribute('aria-pressed', on ? 'true' : 'false');
+    actStar.setAttribute('aria-label', on ? 'شيل من المفضلة' : 'أضف للمفضلة');
+  }
+  function toggleFav(n, i) {
+    if (isFav(n, i)) {
+      favs = favs.filter(function (m) { return !(m.n === n && m.a === i); });
+      toast('اتشالت من المفضلة');
+    } else {
+      favs.unshift({ n: n, a: i, at: Date.now() });
+      favs = favs.slice(0, 200);
+      toast('اتضافت للمفضلة');
+    }
+    store.set('favs', favs);
+    syncStarBtn();
+    renderFavs();
+  }
+  function renderFavs() {
+    if (!favsEl) return;
+    if (!favs.length) { favsEl.hidden = true; favsList.innerHTML = ''; return; }
+    favsEl.hidden = false;
+    favsCount.textContent = toAr(favs.length) + ' آية';
+    favsList.innerHTML = favs.map(function (m, idx) {
+      return '<li class="mark-row" data-fav="' + idx + '">' +
+        '<span class="mk-dot-c star" aria-hidden="true">★</span>' +
+        '<span class="mt">' + esc('سورة ' + surahMeta(m.n).name + ' — الآية ' + toAr(m.a)) + '</span>' +
+        '<span class="md">' + markDate(m.at) + '</span>' +
+        '<button class="mx" type="button" data-favx="' + idx + '" aria-label="حذف من المفضلة">✕</button>' +
+        '</li>';
+    }).join('');
   }
   function markDate(ts) {
     try { return new Date(ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }); } catch (e) { return ''; }
@@ -1715,6 +1757,29 @@
     syncRepeatUI();
     toast(times ? 'هيتكرر ' + toAr(times) + ' مرات' : 'تكرار مستمر');
   }
+  function playUntil() {
+    if (!selected) return;
+    var n = selected.n, from = selected.a, total = surahMeta(n).ayahs;
+    var v = window.prompt('شغّل من ' + ayahRef(n, from) + ' لحد آية رقم: (١ – ' + total + ')', String(Math.min(total, from + 5)));
+    if (v === null) return;
+    var to = parseInt(v, 10);
+    if (!(to >= from && to <= total)) { toast('اختار رقم آية من ' + toAr(from) + ' إلى ' + toAr(total)); return; }
+    if (!ayahMode()) {
+      if (!hasAyahAudio()) { toast('القارئ ده مالوش تلاوة آية بآية — اختار قارئ تاني'); return; }
+      setAudioMode('ayah');
+    }
+    state.repeat = { on: true, from: from, to: to, times: 1, left: 1 };
+    if (state.audioSurah !== n) { state.audioSurah = null; bindPlayerTo(n); }
+    state.audioAyah = from;
+    audio.src = ayahUrl(n, from);
+    audio.load();
+    updatePlayerText();
+    highlightAyah(from);
+    playAudio();
+    syncRepeatUI();
+    closeSheets();
+    toast('هيتلا ' + ayahRef(n, from) + ' لحد ' + ayahRef(n, to));
+  }
   function stopRepeat() {
     state.repeat = { on: false, from: 0, to: 0, times: 0, left: 0 };
     syncRepeatUI();
@@ -2041,6 +2106,26 @@
     renderWird();
     toast('الهدف ' + toAr(w.goal) + ' آية');
   });
+  if (actStar) actStar.addEventListener('click', function () {
+    if (!selected) return;
+    toggleFav(selected.n, selected.a);
+  });
+  var actUntil = $('act-until');
+  if (actUntil) actUntil.addEventListener('click', playUntil);
+  if (favsList) favsList.addEventListener('click', function (e) {
+    var del = e.target.closest('[data-favx]');
+    if (del) {
+      favs.splice(+del.getAttribute('data-favx'), 1);
+      store.set('favs', favs);
+      renderFavs();
+      return;
+    }
+    var row = e.target.closest('[data-fav]');
+    if (row) {
+      var f = favs[+row.getAttribute('data-fav')];
+      if (f) gotoAyah(f.n, f.a);
+    }
+  });
   actMark.addEventListener('click', function () {
     if (!selected) return;
     toggleMark(selected.n, selected.a);
@@ -2151,6 +2236,7 @@
   applyFont();
   renderList('');
   renderMarks();
+  renderFavs();
   renderQadr();
   renderWird();
   syncRepeatUI();

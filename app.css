@@ -201,12 +201,16 @@ input[type=range].font::-moz-range-thumb{width:18px;height:18px;border:0;border-
 .mark-row .md{color:var(--muted);font-size:.68rem;flex:none}
 .mark-row .mx{width:34px;height:34px;flex:none;display:grid;place-items:center;color:var(--muted);border-radius:10px;font-size:.8rem}
 .ayah-prev{font-family:'Amiri Quran',serif;font-size:1.02rem;line-height:2;color:var(--text);padding:8px 12px 4px;max-height:24dvh;overflow:auto;text-align:right}
-.ayah-acts{display:flex;gap:10px;padding:12px 8px 4px}
-.ayah-acts .act{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 8px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);color:var(--text);font-size:.8rem;min-height:64px}
+.ayah-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 10px 4px}
+.ayah-acts .act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:11px 4px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);color:var(--text);font-size:.72rem;line-height:1.2;min-height:62px;text-align:center;white-space:nowrap}
 .ayah-acts .act:active{background:var(--gold-soft)}
 .ayah-acts .act.on{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
 .toast{position:fixed;inset-inline:0;bottom:calc(88px + env(safe-area-inset-bottom));z-index:90;margin:0 auto;width:max-content;max-width:80vw;background:var(--gold);color:#10131c;padding:10px 18px;border-radius:999px;font-size:.85rem;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.35);text-align:center}
 .toast[hidden]{display:none}
+body.sheet-open .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top));z-index:95}
+.star-btn.on{color:var(--gold);border-color:var(--gold);background:var(--gold-soft)}
+.sh-head{display:flex;align-items:center;gap:6px}
+.sh-head h3{margin-inline-end:auto}
 
 .p-modes{display:flex;gap:8px;padding:8px 0 0;flex-wrap:wrap}
 .p-modes .reciter-btn.on{color:var(--gold);border-color:var(--gold);background:var(--gold-soft)}
@@ -384,6 +388,7 @@ a.surah-item{text-decoration:none;color:inherit;display:flex;align-items:center;
 .mk-dot[aria-pressed="true"]{border-color:var(--text);transform:scale(1.06)}
 .mk-dot:active{transform:scale(.94)}
 .mk-dot-c{display:inline-block;width:9px;height:14px;border-radius:1px 1px 0 0;background:#d94a4a;margin-inline-end:8px;vertical-align:-2px;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.mk-dot-c.star{background:none;color:var(--gold);width:auto;height:auto;font-size:.95rem;clip-path:none;line-height:1}
 .mk-dot-c.yellow{background:#e0be7a}
 .mk-dot-c.green{background:#4caf7d}
 .mk-dot-c.blue{background:#4a7fd9}
