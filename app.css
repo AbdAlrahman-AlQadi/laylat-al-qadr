@@ -463,3 +463,18 @@ body.focus-mode .rdbar{display:none}
 .rdbar .rd-note{flex:none;width:36px;height:36px;display:grid;place-items:center;border:0;background:none;color:var(--gold)}
 #view-surah .wrap{padding-bottom:58px}
 body.player-open #view-surah .wrap{padding-bottom:130px}
+
+#toast b{display:block;font-size:.9rem;line-height:1.3}
+#toast span{display:block;font-size:.74rem;line-height:1.3;font-weight:600;opacity:.85;margin-top:1px}
+#page-body.fit{text-align:justify;text-align-last:center;line-height:2.05}
+
+body.pagemode .page-head,body.pagemode .page-jump{display:none}
+body.pagemode .reader-bar .titles small{display:none}
+
+/* كبسولة المشغل في وضع الصفحات */
+body.pagemode .ayah.kh{box-shadow:none;background:none}
+.pcap{position:fixed;inset-inline:0;bottom:0;z-index:38;display:flex;align-items:center;gap:8px;padding:6px 12px calc(6px + env(safe-area-inset-bottom));background:var(--surface-2);border-top:1px solid var(--line)}
+.pcap[hidden]{display:none}
+.pcap .pc-nm{flex:1;text-align:end;font-size:.78rem;color:var(--text);padding:6px 4px}
+.pcap .pc-play{flex:none;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#0b1020;border:0;display:grid;place-items:center}
+.pcap .pc-exp{flex:none;width:30px;height:30px;border:0;background:none;color:var(--gold);display:grid;place-items:center}
