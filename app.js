@@ -464,6 +464,8 @@
   var tfName = $('tf-name'), tfText = $('tf-text'), tfSrc = $('tf-src'), tfMore = $('tf-more'), tfChips = $('tf-chips');
   var actCopy = $('act-copy'), actShare = $('act-share'), actMark = $('act-mark'), actMarkLabel = $('act-mark-label');
   var toastEl = $('toast'), marksEl = $('marks'), marksList = $('marks-list'), marksCount = $('marks-count');
+  var mkEdit = $('mk-edit'), mkCard = $('mk-card');
+  var mkEditOn = false;
   var selected = null;
   var marks = store.get('marks', []);
   if (!Array.isArray(marks)) marks = [];
@@ -657,7 +659,7 @@
     for (var k = 0; k < prev.length; k++) prev[k].classList.remove('sel');
     var el = document.getElementById('a' + i);
     if (el) el.classList.add('sel');
-    ayahSheetTitle.textContent = ayahRef(n, i);
+    ayahSheetTitle.innerHTML = esc(surahMeta(n).name) + ': <span class="ay-num">' + num(i) + '</span>';
     ayahPreview.textContent = ayahBody(n, i);
     showTafsir();
     syncMarkBtn();
@@ -737,19 +739,35 @@
   function markDate(ts) {
     try { return new Date(ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }); } catch (e) { return ''; }
   }
+  var mkFilter = '';
+  function markKey(m) { return MK_COLORS[m.c] ? m.c : 'red'; }
   function renderMarks() {
     var mst = $('marks-state');
-    if (mst) mst.textContent = marks.length ? toAr(marks.length) + ' علامة محفوظة على الجهاز — تصدّرها كملف أو تستوردها على جهاز تاني.' : 'مفيش علامات لسه. اضغط على آية واختار «علامة».';
-    if (!marksEl) return;
-    if (!marks.length) { marksEl.hidden = true; marksList.innerHTML = ''; return; }
-    marksEl.hidden = false;
-    marksCount.textContent = toAr(marks.length) + ' علامة';
-    marksList.innerHTML = marks.map(function (m, idx) {
-      return '<li class="mark-row" data-mi="' + idx + '">' +
-        '<span class="mk-dot-c ' + (MK_COLORS[m.c] ? m.c : 'red') + '" aria-hidden="true"></span>' +
-        '<span class="mt">' + esc('سورة ' + surahMeta(m.n).name + ' — الآية ' + num(m.a)) + '</span>' +
+    if (mst) mst.textContent = marks.length ? toAr(marks.length) + ' فاصل محفوظ على الجهاز — تصدّرها كملف أو تستوردها على جهاز تاني.' : 'مفيش فواصل لسه. اضغط على آية واختار «الفاصل الأحمر» أو «فاصل آخر…».';
+    var counts = { red: 0, yellow: 0, green: 0, blue: 0 };
+    marks.forEach(function (m) { counts[markKey(m)]++; });
+    var cn = document.querySelectorAll('[data-mkcount]');
+    for (var c = 0; c < cn.length; c++) {
+      var k = cn[c].getAttribute('data-mkcount');
+      cn[c].textContent = counts[k] ? toAr(counts[k]) : '';
+    }
+    var rows = document.querySelectorAll('.mk-row');
+    for (var r = 0; r < rows.length; r++) {
+      rows[r].setAttribute('aria-expanded', rows[r].getAttribute('data-mkf') === mkFilter ? 'true' : 'false');
+    }
+    if (marksEl) marksEl.hidden = !marks.length;
+    if (mkEdit) mkEdit.hidden = !marks.length;
+    if (!marksList) return;
+    if (!marks.length) { marksList.innerHTML = ''; return; }
+    var shown = marks.map(function (m, idx) { return { m: m, i: idx }; });
+    if (mkFilter) shown = shown.filter(function (o) { return markKey(o.m) === mkFilter; });
+    marksList.innerHTML = shown.map(function (o) {
+      var m = o.m;
+      return '<li class="mark-row" data-mi="' + o.i + '">' +
+        '<span class="mk-dot-c ' + markKey(m) + '" aria-hidden="true"></span>' +
+        '<span class="mt">' + esc(surahMeta(m.n).name + ': ' + num(m.a)) + '</span>' +
         '<span class="md">' + markDate(m.at) + '</span>' +
-        '<button class="mx" type="button" data-mx="' + idx + '" aria-label="حذف العلامة">✕</button>' +
+        (mkEditOn ? '<button class="mx" type="button" data-mx="' + o.i + '" aria-label="حذف الفاصل">✕</button>' : '') +
         '</li>';
     }).join('');
   }
@@ -920,7 +938,8 @@
     var t = notes[noteKey(selected.n, selected.a)] || '';
     box.textContent = t;
     box.hidden = !t;
-    if (add) add.textContent = t ? 'تعديل الملاحظة' : 'أضف ملاحظة';
+    var addL = $('ayah-note-add-l');
+    if (addL) addL.textContent = t ? 'تعديل الملاحظات' : 'الملاحظات';
   }
   function editNote() {
     if (!selected) return;
@@ -2195,13 +2214,28 @@
       marks.splice(+del.getAttribute('data-mx'), 1);
       store.set('marks', marks);
       renderMarks();
+      paintRails();
       return;
     }
+    if (mkEditOn) return;
     var row = e.target.closest('[data-mi]');
     if (row) {
       var m = marks[+row.getAttribute('data-mi')];
       if (m) gotoAyah(m.n, m.a);
     }
+  });
+  if (mkEdit) mkEdit.addEventListener('click', function () {
+    mkEditOn = !mkEditOn;
+    mkEdit.setAttribute('aria-pressed', mkEditOn ? 'true' : 'false');
+    mkEdit.textContent = mkEditOn ? 'تم' : 'تحرير';
+    renderMarks();
+  });
+  if (mkCard) mkCard.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mkf]');
+    if (!b) return;
+    var k = b.getAttribute('data-mkf');
+    mkFilter = (mkFilter === k) ? '' : k;
+    renderMarks();
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheets(); });
 
