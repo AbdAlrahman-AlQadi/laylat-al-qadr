@@ -448,3 +448,18 @@ body.has-tabbar #view-index{padding-bottom:76px}
 .mk-dot-c.note{color:var(--gold)}
 
 #marks .marks-head{flex-direction:column;align-items:flex-start;gap:0}
+
+/* ---- بار القراءة الرفيع (سفلي، بدل التبويبات في وضع القراءة) ---- */
+.rdbar{position:fixed;inset-inline:0;bottom:0;z-index:35;display:flex;align-items:center;gap:10px;padding:8px 12px calc(13px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 96%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.rdbar[hidden]{display:none}
+body.sheet-open .rdbar{display:none}
+body.focus-mode .rdbar{display:none}
+.rdbar .rd-go-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;flex:none;line-height:1}
+.rdbar .rd-go{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#0b1020;border:0}
+.rdbar .rd-pg{font-size:.62rem;color:var(--muted);line-height:1.5}
+.rdbar .rd-slider{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:3px;border-radius:3px;background:var(--line);outline:none}
+.rdbar .rd-slider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--gold);border:0}
+.rdbar .rd-slider::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--gold)}
+.rdbar .rd-note{flex:none;width:36px;height:36px;display:grid;place-items:center;border:0;background:none;color:var(--gold)}
+#view-surah .wrap{padding-bottom:58px}
+body.player-open #view-surah .wrap{padding-bottom:130px}
