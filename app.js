@@ -632,6 +632,8 @@
     try { return new Date(ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }); } catch (e) { return ''; }
   }
   function renderMarks() {
+    var mst = $('marks-state');
+    if (mst) mst.textContent = marks.length ? toAr(marks.length) + ' علامة محفوظة على الجهاز — تصدّرها كملف أو تستوردها على جهاز تاني.' : 'مفيش علامات لسه. اضغط على آية واختار «علامة».';
     if (!marksEl) return;
     if (!marks.length) { marksEl.hidden = true; marksList.innerHTML = ''; return; }
     marksEl.hidden = false;
@@ -643,6 +645,57 @@
         '<button class="mx" type="button" data-mx="' + idx + '" aria-label="حذف العلامة">✕</button>' +
         '</li>';
     }).join('');
+  }
+  function marksExport() {
+    var out = {
+      app: 'laylat-al-qadr', kind: 'marks', version: 1,
+      exportedAt: new Date().toISOString(),
+      marks: marks.map(function (m) { return { surah: m.n, ayah: m.a, at: m.at }; })
+    };
+    try {
+      var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'laylat-al-qadr-marks-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      toast('العلامات اتصدّرت في ملف JSON');
+    } catch (e) { toast('مش قادر أصدّر العلامات'); }
+  }
+  function marksImport(file) {
+    if (!file) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var added = 0;
+      try {
+        var j = JSON.parse(String(fr.result));
+        var arr = Array.isArray(j) ? j : (j && Array.isArray(j.marks) ? j.marks : null);
+        if (!arr) throw new Error('bad');
+        var seen = {};
+        marks.forEach(function (m) { seen[m.n + ':' + m.a] = 1; });
+        arr.forEach(function (m) {
+          if (!m || typeof m !== 'object') return;
+          var n = Math.trunc(+(m.surah != null ? m.surah : m.n));
+          var a = Math.trunc(+(m.ayah != null ? m.ayah : m.a));
+          if (!(n >= 1 && n <= 114)) return;
+          if (!(a >= 1 && a <= surahMeta(n).ayahs)) return;
+          if (seen[n + ':' + a]) return;
+          seen[n + ':' + a] = 1;
+          var at = +(m.at || 0);
+          marks.unshift({ n: n, a: a, at: (at > 0 && at < 4e12) ? at : Date.now() });
+          added++;
+        });
+        marks = marks.slice(0, 200);
+        store.set('marks', marks);
+        renderMarks();
+        toast(added ? 'اتضاف ' + toAr(added) + ' علامة' : 'مفيش علامات جديدة في الملف');
+      } catch (e) { toast('الملف مش صالح'); }
+    };
+    fr.onerror = function () { toast('مش قادر أقرأ الملف'); };
+    fr.readAsText(file);
   }
   function gotoAyah(n, a) {
     if (state.surah === n && !viewSurah.hidden) {
@@ -1456,6 +1509,13 @@
   });
   if (offTfBtn) offTfBtn.addEventListener('click', offDownloadTafsirAll);
   if (offCancelBtn) offCancelBtn.addEventListener('click', function () { offCancel = true; });
+  var marksExportBtn = $('marks-export'), marksImportBtn = $('marks-import-btn'), marksFileEl = $('marks-file');
+  if (marksExportBtn) marksExportBtn.addEventListener('click', marksExport);
+  if (marksImportBtn) marksImportBtn.addEventListener('click', function () { if (marksFileEl) marksFileEl.click(); });
+  if (marksFileEl) marksFileEl.addEventListener('change', function () {
+    if (marksFileEl.files && marksFileEl.files[0]) marksImport(marksFileEl.files[0]);
+    marksFileEl.value = '';
+  });
   if (offDelBtn) offDelBtn.addEventListener('click', offDeleteAll);
   var btnShare = $('btn-share');
   if (btnShare) btnShare.addEventListener('click', shareSurah);
