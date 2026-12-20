@@ -330,6 +330,7 @@
   /* ---------- reader ---------- */
   function renderSurah(n, ayahs) {
     state.cur = { n: n, arr: ayahs };
+    setTimeout(paintKhatmah, 0);
     var m = surahMeta(n);
     var html = '<div class="surah-head"><h2>سورة ' + esc(m.name) + '</h2><div class="sm">' +
       esc(m.type) + ' · ' + toAr(ayahs.length) + ' آية</div></div>';
@@ -712,6 +713,57 @@
     openSurah(n, { goto: a });
   }
 
+  /* ---------- khatmah: one moving bookmark ---------- */
+  var khatmah = store.get('khatmah', null);
+  var khAuto = store.get('khAuto', true) !== false;
+  function khSet(n, a) {
+    if (!(n >= 1 && n <= 114)) return;
+    a = Math.max(1, Math.min(a, surahMeta(n).ayahs));
+    if (khatmah && khatmah.n === n && khatmah.a === a) return;
+    khatmah = { n: n, a: a, at: Date.now() };
+    store.set('khatmah', khatmah);
+    renderKhatmah();
+    paintKhatmah();
+  }
+  function khText() {
+    if (!khatmah) return null;
+    var m = surahMeta(khatmah.n);
+    var pct = Math.round(((khatmah.n - 1) / 114) * 100);
+    return { title: 'سورة ' + m.name + ' — الآية ' + toAr(khatmah.a), sub: 'الآية ' + toAr(khatmah.a) + ' من ' + toAr(m.ayahs) + ' · ' + toAr(pct) + '٪ من المصحف' };
+  }
+  function renderKhatmah() {
+    var card = $('kh-card'), t = $('kh-t'), st = $('kh-state'), go = $('kh-go');
+    if (!card) return;
+    card.hidden = !khatmah;
+    if (!khatmah) return;
+    var x = khText();
+    if (t) t.textContent = x.title;
+    if (st) st.textContent = x.sub;
+    if (go) go.textContent = khAuto ? 'كمّل من هنا' : 'علّم هنا (يدوي)';
+  }
+  function paintKhatmah() {
+    var els = document.querySelectorAll('.ayah');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var sn = +el.getAttribute('data-s') || state.surah;
+      var an = +el.getAttribute('data-n');
+      el.classList.toggle('kh', !!khatmah && sn === khatmah.n && an === khatmah.a);
+    }
+  }
+  function khTrackScroll() {
+    if (!khAuto || !khatmah) return;
+    var els = readerBody.querySelectorAll('.ayah');
+    for (var i = 0; i < els.length; i++) {
+      var r = els[i].getBoundingClientRect();
+      if (r.bottom > 110) {
+        var sn = +els[i].getAttribute('data-s') || state.surah;
+        var an = +els[i].getAttribute('data-n');
+        if (sn && an) khSet(sn, an);
+        return;
+      }
+    }
+  }
+
   /* ---------- mushaf page mode ---------- */
   var PAGES = null, pageMode = store.get('pageMode', false) === true, curPage = store.get('page', 1) || 1;
   function loadPages() {
@@ -790,6 +842,7 @@
         });
         var body = $('page-body');
         if (body) body.innerHTML = html;
+        paintKhatmah();
         state.cur = { n: items[0].n, arr: byn[items[0].n], page: p };
         state.surah = items[0].n;
         window.scrollTo(0, 0);
@@ -1637,6 +1690,24 @@
   if (offDelBtn) offDelBtn.addEventListener('click', offDeleteAll);
   var btnShare = $('btn-share');
   if (btnShare) btnShare.addEventListener('click', shareSurah);
+  var khGo = $('kh-go'), khSw = $('kh-switch');
+  if (khGo) khGo.addEventListener('click', function () {
+    if (khatmah) { gotoAyah(khatmah.n, khatmah.a); return; }
+    khTrackScroll();
+  });
+  if (khSw) khSw.addEventListener('click', function () {
+    khAuto = !khAuto;
+    store.set('khAuto', khAuto);
+    khSw.setAttribute('aria-checked', khAuto ? 'true' : 'false');
+    renderKhatmah();
+    toast(khAuto ? 'الختمة بتتحرك لوحدها مع القراءة' : 'الختمة يدوية — علّمها من كارت الختمة');
+  });
+  var khTimer = null;
+  window.addEventListener('scroll', function () {
+    if (!khAuto || !khatmah) return;
+    if (khTimer) return;
+    khTimer = setTimeout(function () { khTimer = null; khTrackScroll(); }, 1200);
+  }, { passive: true });
   var btnPage = $('btn-page');
   if (btnPage) btnPage.addEventListener('click', togglePageMode);
 
@@ -1851,6 +1922,8 @@
   updatePlayerText();
   route();
   setTimeout(offRender, 60);
+  renderKhatmah();
+  if (khSw) khSw.setAttribute('aria-checked', khAuto ? 'true' : 'false');
   if (pageMode) {
     var pb0 = $('btn-page');
     if (pb0) pb0.setAttribute('aria-pressed', 'true');

@@ -114,6 +114,12 @@
       </button>
     </div>
 
+    <div id="kh-card" class="kh-card" hidden>
+      <div class="kh-top"><span class="kh-l">الختمة</span><span class="kh-s" id="kh-state">—</span></div>
+      <div class="kh-t" id="kh-t">—</div>
+      <button id="kh-go" class="kh-go" type="button">كمّل من هنا</button>
+    </div>
+
     <div id="marks" class="marks" hidden>
       <div class="marks-head">
         <span class="mk-l">العلامات</span>
@@ -310,6 +316,10 @@
       <span class="lb">حجم الخط</span>
       <input class="font" id="font-range" type="range" min="20" max="44" step="2" value="26" aria-label="حجم خط المصحف">
       <span class="val" id="font-val">٢٦</span>
+    </div>
+    <div class="set-row">
+      <span class="lb">الختمة تتحرك لوحدها</span>
+      <button class="switch" id="kh-switch" type="button" role="switch" aria-checked="true" aria-label="الختمة تتحرك لوحدها"></button>
     </div>
     <div class="set-row">
       <span class="lb">الوضع الليلي</span>
