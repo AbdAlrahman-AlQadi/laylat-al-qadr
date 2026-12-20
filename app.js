@@ -2137,6 +2137,26 @@
   });
   var actUntil = $('act-until');
   if (actUntil) actUntil.addEventListener('click', playUntil);
+  var actPlay = $('act-play');
+  if (actPlay) actPlay.addEventListener('click', function () {
+    if (!selected) return;
+    var n = selected.n, a = selected.a;
+    if (!ayahMode()) {
+      if (!hasAyahAudio()) { toast('القارئ ده مالوش تلاوة آية بآية — اختار قارئ تاني'); return; }
+      setAudioMode('ayah');
+    }
+    state.repeat = { on: true, from: a, to: a, times: 1, left: 1 };
+    if (state.audioSurah !== n) { state.audioSurah = null; bindPlayerTo(n); }
+    state.audioAyah = a;
+    audio.src = ayahUrl(n, a);
+    audio.load();
+    updatePlayerText();
+    highlightAyah(a);
+    playAudio();
+    syncRepeatUI();
+    closeSheets();
+    toast('بتتلا ' + ayahRef(n, a));
+  });
   if (favsList) favsList.addEventListener('click', function (e) {
     var del = e.target.closest('[data-favx]');
     if (del) {

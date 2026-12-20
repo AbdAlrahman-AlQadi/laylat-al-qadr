@@ -273,33 +273,51 @@
       <p class="tf-tx" id="tf-text">…</p>
       <div class="tf-src" id="tf-src"></div>
     </div>
-    <button class="note-add" id="act-image" type="button">مشاركة الآية كصورة</button>
     <div class="note-row" id="ayah-note" hidden></div>
-    <button class="note-add" id="ayah-note-add" type="button">أضف ملاحظة</button>
-    <div class="ayah-acts">
-      <button class="act" id="act-copy" type="button">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
-        نسخ
-      </button>
-      <button class="act" id="act-share" type="button">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
-        مشاركة
-      </button>
-      <button class="act" id="act-repeat" type="button">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a5 5 0 0 1 5-5h9"/><path d="M14 1l4 3-4 3"/><path d="M20 15a5 5 0 0 1-5 5H6"/><path d="M10 23l-4-3 4-3"/></svg>
-        <span id="act-repeat-label">تكرار</span>
-      </button>
-      <button class="act" id="act-mark" type="button">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/></svg>
-        <span id="act-mark-label">الفاصل الأحمر</span>
-      </button>
-      <button class="act" id="act-until" type="button">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l7 6-7 6z"/><path d="M13 6l7 6-7 6z"/></svg>
-        <span>تشغيل إلى…</span>
-      </button>
-      <button class="act" id="act-mark-more" type="button">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/><path d="M9.5 7.5h5"/></svg>
-        <span>فاصل آخر…</span>
+    <div class="act-rows">
+      <div class="act-card">
+        <button class="act" id="act-mark" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/></svg>
+          <span id="act-mark-label">الفاصل الأحمر</span>
+        </button>
+        <button class="act" id="act-mark-more" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/><path d="M9.5 7.5h5"/></svg>
+          <span>فاصل آخر…</span>
+        </button>
+      </div>
+      <div class="act-card">
+        <button class="act" id="act-play" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5l13 7.5-13 7.5z"/></svg>
+          <span>تلاوة</span>
+        </button>
+        <button class="act" id="act-until" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l7 6-7 6z"/><path d="M13 6l7 6-7 6z"/></svg>
+          <span>تشغيل إلى…</span>
+        </button>
+      </div>
+      <div class="act-card">
+        <button class="act" id="act-repeat" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a5 5 0 0 1 5-5h9"/><path d="M14 1l4 3-4 3"/><path d="M20 15a5 5 0 0 1-5 5H6"/><path d="M10 23l-4-3 4-3"/></svg>
+          <span id="act-repeat-label">تكرار</span>
+        </button>
+        <button class="act" id="act-image" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg>
+          <span>مشاركة صورة</span>
+        </button>
+      </div>
+      <div class="act-card">
+        <button class="act" id="act-copy" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+          <span>نسخ</span>
+        </button>
+        <button class="act" id="act-share" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+          <span>مشاركة</span>
+        </button>
+      </div>
+      <button class="act act-wide" id="ayah-note-add" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3.5l4.5 4.5-11 11H5v-4.5z"/></svg>
+        <span>الملاحظات</span>
       </button>
     </div>
     <div class="mk-colors" id="mk-colors" hidden>
