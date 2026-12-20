@@ -2314,12 +2314,16 @@
   window.addEventListener('hashchange', route);
 
   (function deepLink() {
-    var a = 0;
-    try { a = +(new URLSearchParams(location.search).get('a') || 0); } catch (e) { }
+    var a = 0, quiet = false;
+    try {
+      var q = new URLSearchParams(location.search);
+      a = +(q.get('a') || 0);
+      quiet = q.get('r') === '1';
+    } catch (e) { }
     if (!a || !STATIC_SURAH) return;
     setTimeout(function () {
       gotoAyah(STATIC_SURAH, a);
-      openAyahSheet(STATIC_SURAH, a);
+      if (!quiet) openAyahSheet(STATIC_SURAH, a);
     }, 500);
   })();
 
@@ -2397,7 +2401,7 @@
       var m = surahMeta(L.n);
       if (!m || !(L.ayah >= 1 && L.ayah <= m.ayahs)) return;
       sessionStorage.setItem('laq.resumed', '1');
-      location.replace(surahUrl(L.n));
+      location.replace(surahUrl(L.n) + '?a=' + L.ayah + '&r=1');
     } catch (e) { }
   })();
 
