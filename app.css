@@ -418,7 +418,7 @@ body.focus-mode #mk-rails{z-index:6}
 .act-card .act svg,.act-wide svg{flex:none}
 
 /* رقم الآية في عنوان الورقة: شارة دائرية تفرّقه عن الصفر */
-.ay-num{display:inline-grid;place-items:center;min-width:1.6em;padding:0 .34em;border:1px solid var(--gold);border-radius:999px;color:var(--gold);font-family:"Amiri Quran","Traditional Arabic",serif;font-size:.92em;line-height:1.55;vertical-align:middle;margin-inline-start:.25em}
+.ay-num{color:var(--gold);font-family:"Amiri Quran","Traditional Arabic",serif;font-size:1.08em;line-height:1.4;vertical-align:middle;margin-inline-start:.12em}
 /* ---- تبويب الفواصل (نمط آية: كارت ألوان + تحرير) ---- */
 .mk-edit{border:0;background:none;color:var(--gold);font-family:inherit;font-size:.8rem;padding:4px 2px}
 .mk-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--surface-2);overflow:hidden;margin-top:8px}
