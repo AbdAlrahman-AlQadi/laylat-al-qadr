@@ -42,6 +42,8 @@
     surah: null,
     reciter: store.get('reciter', 'minshawi'),
     fontSize: store.get('fontSize', 26),
+    pageFont: store.get('pageFont', 0),
+    rate: store.get('rate', 1),
     theme: store.get('theme', 'dark'),
     last: store.get('last', null),
     positions: store.get('positions', {}),
@@ -1249,6 +1251,29 @@
     }
     return out;
   }
+  function autoPageFont(w) { return w < 320 ? 16 : (w < 420 ? 18 : 22); }
+  function pageFontNow() {
+    if (state.pageFont) return state.pageFont;
+    var b = $('page-body');
+    return autoPageFont(b && b.clientWidth ? b.clientWidth : window.innerWidth);
+  }
+  function syncFontControls() {
+    if (!fontRange) return;
+    var pm = document.body.classList.contains('pagemode');
+    var hint = $('font-hint');
+    if (pm) {
+      var f = pageFontNow();
+      fontRange.min = 14; fontRange.max = 24; fontRange.step = 1; fontRange.value = f;
+      if (fontVal) fontVal.textContent = toAr(f);
+      if (preview) preview.style.fontSize = f + 'px';
+      if (hint) hint.textContent = 'بتحكّم في حجم خط صفحات المصحف، من ١٤ لـ٢٤';
+    } else {
+      fontRange.min = 20; fontRange.max = 44; fontRange.step = 2; fontRange.value = state.fontSize;
+      if (fontVal) fontVal.textContent = toAr(state.fontSize);
+      if (preview) preview.style.fontSize = state.fontSize + 'px';
+      if (hint) hint.textContent = 'بتحكّم في حجم خط وضع القراءة العادي';
+    }
+  }
   function fitPage() {
     var body = $('page-body');
     if (!body) return;
@@ -1267,15 +1292,16 @@
     var avail = Math.max(240, window.innerHeight - top0 - bottom);
     if (sheet) {
       sheet.style.setProperty('height', avail + 'px');
-      var chrome = (hd ? hd.offsetHeight : 0) + (ft ? ft.offsetHeight : 0) + 34;
+      var chrome = (hd ? hd.offsetHeight : 0) + (ft ? ft.offsetHeight : 0) + 26;
       avail = Math.max(200, sheet.clientHeight - chrome);
     }
     // خط ثابت لكل الصفحات: اختير بالقياس على ٦٠٤ صفحة (أكبر مقاس يدخل في ≥٩٠٪ منها بلا سكرول)
     var w = body.clientWidth || window.innerWidth;
-    var fs = w < 320 ? 15 : 17;
+    var fs = state.pageFont || autoPageFont(w);
     body.style.setProperty('font-size', fs + 'px');
     body.style.setProperty('line-height', '2.05');
     body.classList.add('fit');
+    body.classList.toggle('pg-ov', body.scrollHeight > body.clientHeight + 1);
   }
   function renderPage(p, opts) {
     setTimeout(syncRdBar, 0);
@@ -1384,12 +1410,14 @@
       else showIndex();
     }
     setTimeout(syncRdBar, 50);
+    setTimeout(function () { fitPage(); syncFontControls(); }, 60);
   }
 
   /* ---------- audio ---------- */
   var audio = new Audio();
   audio.preload = 'metadata';
   audio.setAttribute('playsinline', '');
+
 
   var AYAH_OFFSET = (function () {
     var off = [], t = 0;
@@ -2355,7 +2383,7 @@
       if (bd) bd.click();
     });
   }
-  $('btn-font').addEventListener('click', function () { loadPrayer(); openSheet(sheetSettings); offRender(); });
+  $('btn-font').addEventListener('click', function () { loadPrayer(); openSheet(sheetSettings); syncFontControls(); offRender(); });
   var btnCal = $('btn-cal');
   if (btnCal) btnCal.addEventListener('click', function () { openSheet(sheetCal); });
   var btnSearch = $('btn-search');
@@ -2401,6 +2429,57 @@
     if (marksFileEl.files && marksFileEl.files[0]) marksImport(marksFileEl.files[0]);
     marksFileEl.value = '';
   });
+  /* ---------- نسخة احتياطية ---------- */
+  function backupExport() {
+    try {
+      var data = {};
+      for (var i = 0; i < LS.length; i++) {
+        var k = LS.key ? LS.key(i) : null;
+        if (k && k.indexOf('laq.') === 0) data[k] = LS.getItem(k);
+      }
+      var out = { app: 'laylat-al-qadr', kind: 'backup', version: 1, exportedAt: new Date().toISOString(), data: data };
+      var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'laylat-al-qadr-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      toast('النسخة الاحتياطية اتصدّرت');
+    } catch (e) { toast('مش قادر أعمل النسخة'); }
+  }
+  function backupImport(file) {
+    if (!file) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var j = JSON.parse(String(fr.result));
+        var d = j && j.data;
+        if (!d || typeof d !== 'object' || j.app !== 'laylat-al-qadr') throw new Error('bad');
+        var n = 0;
+        Object.keys(d).forEach(function (k) {
+          if (k.indexOf('laq.') !== 0) return;
+          if (typeof d[k] !== 'string') return;
+          LS.setItem(k, d[k]);
+          n++;
+        });
+        if (!n) throw new Error('empty');
+        toast('النسخة رجعت — بفتح التطبيق من جديد');
+        setTimeout(function () { location.reload(); }, 1000);
+      } catch (e) { toast('الملف مش نسخة احتياطية صالحة'); }
+    };
+    fr.readAsText(file);
+  }
+  var bkExportBtn = $('bk-export'), bkImportBtn = $('bk-import-btn'), bkFileEl = $('bk-file');
+  if (bkExportBtn) bkExportBtn.addEventListener('click', backupExport);
+  if (bkImportBtn) bkImportBtn.addEventListener('click', function () { if (bkFileEl) bkFileEl.click(); });
+  if (bkFileEl) bkFileEl.addEventListener('change', function () {
+    if (bkFileEl.files && bkFileEl.files[0]) backupImport(bkFileEl.files[0]);
+    bkFileEl.value = '';
+  });
+
   if (offDelBtn) offDelBtn.addEventListener('click', offDeleteAll);
   var btnShare = $('btn-share');
   if (btnShare) btnShare.addEventListener('click', shareSurah);
@@ -2787,6 +2866,14 @@
   });
 
   fontRange.addEventListener('input', function () {
+    if (document.body.classList.contains('pagemode')) {
+      state.pageFont = Math.max(14, Math.min(24, +fontRange.value));
+      store.set('pageFont', state.pageFont);
+      if (fontVal) fontVal.textContent = toAr(state.pageFont);
+      if (preview) preview.style.fontSize = state.pageFont + 'px';
+      fitPage();
+      return;
+    }
     state.fontSize = +fontRange.value;
     store.set('fontSize', state.fontSize);
     applyFont();
@@ -3111,7 +3198,7 @@
   updateDlBtn();
   fetch(BASEURL + 'version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
     var el = $('app-ver');
-    if (el && v && v.version) el.textContent = 'الإصدار ' + toAr(v.version) + ' · ' + toAr(v.build);
+    if (el && v && v.version) el.textContent = 'الإصدار ' + toAr(v.version);
   }).catch(function () { });
   updatePlayerText();
   route();

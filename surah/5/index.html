@@ -504,84 +504,127 @@
     <button class="iconbtn" type="button" data-close="1" aria-label="إغلاق">✕</button>
   </div>
   <div class="sh-body">
-    <div class="preview" id="font-preview">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
-    <div class="set-row">
-      <span class="lb">حجم الخط</span>
-      <input class="font" id="font-range" type="range" min="20" max="44" step="2" value="26" aria-label="حجم خط المصحف">
-      <span class="val" id="font-val">٢٦</span>
+
+    <div class="sec">
+      <div class="sec-t">الواجهة</div>
+      <div class="set-row">
+        <span class="lb">الوضع الليلي</span>
+        <button class="switch" id="theme-switch" type="button" role="switch" aria-checked="true" aria-label="الوضع الليلي"></button>
+      </div>
     </div>
-    <div class="set-row">
-      <span class="lb">تذكير يومي بالقراءة</span>
-      <button class="switch" id="rem-switch" type="button" role="switch" aria-checked="false" aria-label="تذكير يومي بالقراءة"></button>
+
+    <div class="sec">
+      <div class="sec-t">مظهر الخط</div>
+      <div class="preview" id="font-preview">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+      <div class="set-row">
+        <span class="lb">حجم الخط</span>
+        <input class="font" id="font-range" type="range" min="20" max="44" step="2" value="26" aria-label="حجم خط المصحف">
+        <span class="val" id="font-val">٢٦</span>
+      </div>
+      <div class="set-hint" id="font-hint">بتحكّم في حجم خط وضع القراءة العادي</div>
     </div>
-    <div class="off-acts" id="rem-times" hidden>
-      <button class="off-btn rem-t" type="button" data-h="6"><b>٦ ص</b><span>بعد الفجر</span></button>
-      <button class="off-btn rem-t" type="button" data-h="12"><b>١٢ م</b><span>الظهر</span></button>
-      <button class="off-btn rem-t" type="button" data-h="18"><b>بعد المغرب</b></button>
-      <button class="off-btn rem-t" type="button" data-h="21"><b>٩ م</b><span>بالليل</span></button>
+
+    <div class="sec">
+      <div class="sec-t">القراءة</div>
+      <div class="set-row">
+        <span class="lb">وضع صفحات المصحف</span>
+        <button id="btn-page" class="iconbtn" type="button" aria-label="عرض صفحات المصحف" aria-pressed="false"><span class="pg-ic" aria-hidden="true">ص</span></button>
+      </div>
+      <div class="set-row">
+        <span class="lb">وضع بلا تشتيت</span>
+        <button id="btn-focus" class="iconbtn" type="button" aria-label="وضع بلا تشتيت">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5h4"/><path d="M20 9V5h-4"/><path d="M4 15v4h4"/><path d="M20 15v4h-4"/></svg>
+        </button>
+      </div>
     </div>
-    <div class="set-row">
-      <span class="lb">الختمة تتحرك لوحدها</span>
-      <button class="switch" id="kh-switch" type="button" role="switch" aria-checked="true" aria-label="الختمة تتحرك لوحدها"></button>
+
+    <div class="sec">
+      <div class="sec-t">الختمة والتذكير</div>
+      <div class="set-row">
+        <span class="lb">الختمة تتحرك لوحدها</span>
+        <button class="switch" id="kh-switch" type="button" role="switch" aria-checked="true" aria-label="الختمة تتحرك لوحدها"></button>
+      </div>
+      <div class="set-row">
+        <span class="lb">تذكير يومي بالقراءة</span>
+        <button class="switch" id="rem-switch" type="button" role="switch" aria-checked="false" aria-label="تذكير يومي بالقراءة"></button>
+      </div>
+      <div class="off-acts" id="rem-times" hidden>
+        <button class="off-btn rem-t" type="button" data-h="6"><b>٦ ص</b><span>بعد الفجر</span></button>
+        <button class="off-btn rem-t" type="button" data-h="12"><b>١٢ م</b><span>الظهر</span></button>
+        <button class="off-btn rem-t" type="button" data-h="18"><b>بعد المغرب</b></button>
+        <button class="off-btn rem-t" type="button" data-h="21"><b>٩ م</b><span>بالليل</span></button>
+      </div>
     </div>
-    <div class="set-row">
-      <span class="lb">الوضع الليلي</span>
-      <button class="switch" id="theme-switch" type="button" role="switch" aria-checked="true" aria-label="الوضع الليلي"></button>
-    </div>
-    <div class="set-sep" aria-hidden="true"></div>
-    <div class="set-row">
-      <span class="lb">وضع صفحات المصحف</span>
-      <button id="btn-page" class="iconbtn" type="button" aria-label="عرض صفحات المصحف" aria-pressed="false"><span class="pg-ic" aria-hidden="true">ص</span></button>
-    </div>
-    <div class="set-row">
-      <span class="lb">وضع بلا تشتيت</span>
-      <button id="btn-focus" class="iconbtn" type="button" aria-label="وضع بلا تشتيت">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5h4"/><path d="M20 9V5h-4"/><path d="M4 15v4h4"/><path d="M20 15v4h-4"/></svg>
+
+    <div class="sec">
+      <div class="sec-t">البيانات</div>
+      <div class="off-title">القراءة من غير نت</div>
+      <div class="off-state" id="off-state">جارٍ الفحص…</div>
+      <div class="off-acts">
+        <button class="off-btn" id="off-full" type="button">
+          <b>تحميل المصحف كامل</b>
+          <span>~٣١٢ ك.ب · ١١٤ سورة</span>
+        </button>
+        <button class="off-btn" id="off-surah" type="button">
+          <b id="off-surah-label">تحميل السورة دي بس</b>
+          <span id="off-surah-sz">—</span>
+        </button>
+      </div>
+      <div class="off-prog" id="off-prog" hidden>
+        <div class="off-bar"><i id="off-bar"></i></div>
+        <div class="off-meta"><span id="off-pct">٠٪</span><button class="off-cancel" id="off-cancel" type="button">إلغاء</button></div>
+      </div>
+      <button class="off-tf" id="off-tf" type="button" hidden>
+        <b>تحميل التفسير الميسر كمان</b>
+        <span>~٦٢٦ ك.ب · يفتح مع كل آية من غير نت</span>
       </button>
+      <button class="off-del" id="off-del" type="button" hidden>حذف التحميل من الجهاز</button>
+
+      <div class="set-sep" aria-hidden="true"></div>
+      <div class="off-title">العلامات</div>
+      <div class="off-state" id="marks-state">—</div>
+      <div class="off-acts">
+        <button class="off-btn" id="marks-export" type="button"><b>تصدير العلامات</b><span>ملف JSON</span></button>
+        <button class="off-btn" id="marks-import-btn" type="button"><b>استيراد علامات</b><span>من ملف JSON</span></button>
+      </div>
+      <input id="marks-file" type="file" accept="application/json,.json" hidden>
+
+      <div class="set-sep" aria-hidden="true"></div>
+      <div class="off-title">نسخة احتياطية</div>
+      <div class="off-state" id="bk-state">النسخة بتشمل: العلامات · الختمة · آخر موضع وقفت عنده · كل الإعدادات.</div>
+      <div class="off-acts">
+        <button class="off-btn" id="bk-export" type="button"><b>إنشاء نسخة</b><span>ملف JSON على جهازك</span></button>
+        <button class="off-btn" id="bk-import-btn" type="button"><b>استعادة نسخة</b><span>من ملف JSON</span></button>
+      </div>
+      <input id="bk-file" type="file" accept="application/json,.json" hidden>
     </div>
-    <div class="set-row">
-      <span class="lb">مشاركة السورة</span>
-      <button id="btn-share" class="iconbtn" type="button" aria-label="مشاركة السورة">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
-      </button>
+
+    <div class="sec">
+      <div class="sec-t">أخرى</div>
+      <div class="set-row">
+        <span class="lb">مشاركة السورة</span>
+        <button id="btn-share" class="iconbtn" type="button" aria-label="مشاركة السورة">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+        </button>
+      </div>
+      <div class="set-row">
+        <span class="lb">رجوع إلى الفهرس</span>
+        <button id="btn-back" class="iconbtn" type="button" aria-label="رجوع إلى الفهرس">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
     </div>
-    <div class="set-row">
-      <span class="lb">رجوع إلى الفهرس</span>
-      <button id="btn-back" class="iconbtn" type="button" aria-label="رجوع إلى الفهرس">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
+
+    <div class="sec about-sec">
+      <div class="sec-t">عن التطبيق</div>
+      <div class="about">
+        <div class="ab-name">ليلة القدر</div>
+        <p class="ab-p">مصحف للقراءة والتلاوة والورد اليومي — شغّال من غير نت بعد التحميل، ومن غير حساب ولا إعلانات.</p>
+        <p class="ab-p">نص المصحف: مصحف المدينة، رواية حفص عن عاصم. التلاوات: mp3quran. التفسير الميسر: Quran.com.</p>
+      </div>
+      <div class="ver" id="app-ver">الإصدار —</div>
     </div>
-    <div class="set-sep" aria-hidden="true"></div>
-    <div class="off-title">القراءة من غير نت</div>
-    <div class="off-state" id="off-state">جارٍ الفحص…</div>
-    <div class="off-acts">
-      <button class="off-btn" id="off-full" type="button">
-        <b>تحميل المصحف كامل</b>
-        <span>~٣١٢ ك.ب · ١١٤ سورة</span>
-      </button>
-      <button class="off-btn" id="off-surah" type="button">
-        <b id="off-surah-label">تحميل السورة دي بس</b>
-        <span id="off-surah-sz">—</span>
-      </button>
-    </div>
-    <div class="off-prog" id="off-prog" hidden>
-      <div class="off-bar"><i id="off-bar"></i></div>
-      <div class="off-meta"><span id="off-pct">٠٪</span><button class="off-cancel" id="off-cancel" type="button">إلغاء</button></div>
-    </div>
-    <button class="off-tf" id="off-tf" type="button" hidden>
-      <b>تحميل التفسير الميسر كمان</b>
-      <span>~٦٢٦ ك.ب · يفتح مع كل آية من غير نت</span>
-    </button>
-    <button class="off-del" id="off-del" type="button" hidden>حذف التحميل من الجهاز</button>
-    <div class="set-sep" aria-hidden="true"></div>
-    <div class="off-title">العلامات</div>
-    <div class="off-state" id="marks-state">—</div>
-    <div class="off-acts">
-      <button class="off-btn" id="marks-export" type="button"><b>تصدير العلامات</b><span>ملف JSON</span></button>
-      <button class="off-btn" id="marks-import-btn" type="button"><b>استيراد علامات</b><span>من ملف JSON</span></button>
-    </div>
-    <input id="marks-file" type="file" accept="application/json,.json" hidden>
-    <div class="ver" id="app-ver">الإصدار —</div>
+
   </div>
 </div>
 
