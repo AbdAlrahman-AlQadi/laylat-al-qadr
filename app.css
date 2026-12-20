@@ -392,3 +392,16 @@ a.surah-item{text-decoration:none;color:inherit;display:flex;align-items:center;
 .mk-dot-c.yellow{background:#e0be7a}
 .mk-dot-c.green{background:#4caf7d}
 .mk-dot-c.blue{background:#4a7fd9}
+
+/* ---- وضع بلا تشتيت ---- */
+body.focus-mode .reader-bar,
+body.focus-mode #player,
+body.focus-mode .pfab,
+body.focus-mode .page-jump,
+body.focus-mode .page-head button{display:none}
+body.focus-mode .reader-bar .titles{display:none}
+body.focus-mode .wrap{padding-top:2px}
+body.focus-mode .page-head{justify-content:center;padding-top:6px}
+body.focus-mode .page-head span b{font-size:.8rem;color:var(--muted);font-weight:500}
+body.focus-mode #mk-rails{z-index:6}
+.focus-hint{position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;text-align:center;font-size:.72rem;color:var(--muted);pointer-events:none;opacity:.85}

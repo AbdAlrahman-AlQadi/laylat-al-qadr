@@ -2003,6 +2003,27 @@
     if (khTimer) return;
     khTimer = setTimeout(function () { khTimer = null; khTrackScroll(); }, 1200);
   }, { passive: true });
+  var focusMode = false;
+  var focusHint = null;
+  function setFocus(on) {
+    focusMode = !!on;
+    document.body.classList.toggle('focus-mode', focusMode);
+    if (focusMode) {
+      if (!focusHint) {
+        focusHint = document.createElement('div');
+        focusHint.className = 'focus-hint';
+        focusHint.textContent = 'اضغط في أي مكان للخروج';
+        document.body.appendChild(focusHint);
+      }
+      focusHint.hidden = false;
+      toast('وضع بلا تشتيت — اضغط في أي مكان للخروج');
+    } else if (focusHint) {
+      focusHint.hidden = true;
+    }
+  }
+  var btnFocus = $('btn-focus');
+  if (btnFocus) btnFocus.addEventListener('click', function () { setFocus(!focusMode); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && focusMode) setFocus(false); });
   var btnPage = $('btn-page');
   if (btnPage) btnPage.addEventListener('click', togglePageMode);
 
@@ -2055,6 +2076,7 @@
   backdrop.addEventListener('click', closeSheets);
 
   readerBody.addEventListener('click', function (e) {
+    if (focusMode) { setFocus(false); return; }
     var a = e.target.closest('.ayah');
     if (!a) return;
     var sn = +a.getAttribute('data-s') || state.surah;
