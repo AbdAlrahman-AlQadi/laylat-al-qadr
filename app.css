@@ -446,3 +446,5 @@ body.has-tabbar #view-index{padding-bottom:76px}
 
 .tab-hide{display:none !important}
 .mk-dot-c.note{color:var(--gold)}
+
+#marks .marks-head{flex-direction:column;align-items:flex-start;gap:0}
