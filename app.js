@@ -1851,6 +1851,11 @@
   updatePlayerText();
   route();
   setTimeout(offRender, 60);
+  if (pageMode) {
+    var pb0 = $('btn-page');
+    if (pb0) pb0.setAttribute('aria-pressed', 'true');
+    loadPages().then(function () { renderPage(curPage); }).catch(function () { });
+  }
 
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     window.addEventListener('load', function () {
