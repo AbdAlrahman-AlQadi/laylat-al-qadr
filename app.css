@@ -484,7 +484,7 @@ body.pagemode .ayah.kh{box-shadow:none;background:none}
 .dr-scrim[hidden]{display:none}
 .drawer{position:fixed;top:0;bottom:0;inset-inline-start:0;width:90%;max-width:430px;z-index:60;display:flex;flex-direction:column;background:var(--bg);border-inline-end:1px solid var(--line);transform:translateX(105%);transition:transform .26s ease;box-shadow:-18px 0 40px rgba(0,0,0,.45);pointer-events:none}
 .drawer.open{transform:translateX(0);pointer-events:auto}
-.drawer .dr-caps{display:flex;gap:6px;margin:14px 14px 6px;padding:4px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
+.drawer .dr-caps{display:flex;gap:5px;flex-wrap:nowrap;margin:14px 14px 6px;padding:4px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
 .drawer .dr-seg{flex:1;padding:8px 6px;border:0;border-radius:999px;background:none;color:var(--muted);font-family:inherit;font-size:.8rem}
 .drawer .dr-seg.on{background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold)}
 .drawer .dr-title{margin:8px 18px 10px;font-size:1.45rem;font-weight:600}
@@ -496,3 +496,79 @@ body.pagemode .ayah.kh{box-shadow:none;background:none}
 .drawer .dr-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .drawer .dr-nm{font-size:.95rem}
 .drawer .dr-mt{color:var(--muted);font-size:.72rem}
+
+/* ---------- مشغل بشكل آية ---------- */
+.player .p-top{display:flex;align-items:center;gap:10px;min-height:44px}
+.p-circ{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;color:var(--text);background:transparent}
+.p-circ:active{background:var(--surface-2)}
+.p-namebtn{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;background:none;border:0;color:var(--text);padding:6px 4px;min-height:40px}
+.p-namebtn .p-name{font-size:.94rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-namebtn svg{flex:none;color:var(--muted)}
+.player .p-sub{text-align:center;font-size:.68rem;color:var(--muted);margin-top:-2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .p-controls{margin-top:8px;gap:34px}
+.pbtn.main.busy{opacity:.45}
+.p-load{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.68rem;color:var(--muted)}
+.p-load[hidden]{display:none}
+.p-load .p-bar{flex:1;height:3px;border-radius:3px;background:var(--surface-2);overflow:hidden;display:block}
+.p-load .p-bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .18s linear}
+
+/* ---------- شاشة اختيار القارئ ---------- */
+.rec-sec{font-size:.72rem;color:var(--gold);padding:12px 12px 6px;letter-spacing:.02em}
+.rec-row{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:12px;text-align:right;min-height:52px;cursor:pointer}
+.rec-row:active{background:var(--surface-2)}
+.rec-row .rr-nm{flex:1;min-width:0;font-size:.95rem}
+.rec-row .rt{color:var(--muted);font-size:.7rem}
+.rec-row .rr-ph{flex:none;color:var(--muted);display:grid;place-items:center;width:22px}
+.rec-row .rr-radio{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line-strong);display:grid;place-items:center;color:var(--gold)}
+.rec-row[aria-checked="true"] .rr-radio{border-color:var(--gold);background:var(--gold-soft)}
+.rec-row .rr-info{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--muted);background:transparent;border:0}
+.rec-row .rr-info:active{background:var(--surface-2);color:var(--gold)}
+
+/* ---------- سور القارئ ---------- */
+.rec-screen{position:fixed;inset:0;z-index:72;background:var(--bg);display:flex;flex-direction:column}
+.rec-screen[hidden]{display:none}
+.rs-head{display:flex;align-items:center;gap:8px;padding:14px 14px 4px}
+.rs-head h3{margin:0;font-size:1rem;font-weight:600}
+.rs-intro{margin:0;padding:2px 18px 10px;color:var(--muted);font-size:.72rem;line-height:1.7}
+.rs-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 10px calc(24px + env(safe-area-inset-bottom))}
+.rs-juz{font-size:.72rem;color:var(--gold);padding:14px 8px 6px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.rs-row{display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:12px}
+.rs-row:active{background:var(--surface-2)}
+.rs-row .rs-n{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;font-size:.7rem;color:var(--muted)}
+.rs-row .rs-t{flex:1;min-width:0;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-row .rs-meta{font-size:.66rem;color:var(--muted)}
+.rs-dl{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--gold);border:1px solid var(--line-strong);background:transparent;padding:0}
+.rs-dl.done{background:var(--gold-soft);border-color:var(--gold)}
+.rs-dl.busy{border-color:var(--gold)}
+.rs-dl .rs-pc{font-size:.56rem;font-weight:600;color:var(--gold)}
+.mo-block{margin:2px 0 14px;padding:0 8px}
+.mo-block .p-modes{padding:0}
+.mo-seek{padding-top:6px}
+.mo-seek .t{font-size:.68rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.mo-seek{display:flex;align-items:center;gap:8px;direction:ltr}
+
+/* ---------- درج الفهرس: شكل آية ---------- */
+.player .p-top{direction:ltr}
+.player .p-top .p-namebtn{direction:rtl}
+.mo-block .p-modes{display:grid;gap:8px}
+.mo-block .p-modes .reciter-btn{max-width:none;justify-content:center;min-height:44px;font-size:.86rem}
+
+.drawer .dr-caps{display:flex;gap:6px;margin:12px 14px 4px;padding:0;border:0;background:none;border-radius:0;flex-wrap:wrap}
+.drawer .dr-seg{flex:1 1 0;min-width:0;padding:9px 2px;border:1px solid transparent;border-radius:12px;background:var(--surface-2);color:var(--muted);font-family:inherit;font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drawer .dr-seg.on{background:var(--gold-soft);color:var(--gold);border-color:var(--gold)}
+.drawer .dr-title{margin:14px 18px 6px;font-size:1.7rem;font-weight:700;text-align:right}
+.drawer .dr-juz{color:var(--muted);font-size:.82rem;font-weight:500;padding:16px 14px 6px;text-align:right}
+.drawer .dr-item{gap:12px;padding:10px 10px}
+.drawer .dr-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:right;order:2}
+.drawer .dr-num{order:1;width:38px;height:38px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);font-size:.82rem}
+.drawer .dr-item.cur .dr-num{background:var(--gold);color:#10131c;border-color:var(--gold);font-weight:700}
+.drawer .dr-nm{font-size:1rem;font-weight:700}
+.drawer .dr-mt{color:var(--muted);font-size:.74rem}
+.drawer .dr-item.rub{align-items:center}
+.drawer .dr-q{font-family:'Amiri Quran','Amiri',serif;font-size:1.12rem;line-height:2.1;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.drawer .dr-pie{order:1;flex:none;position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;color:var(--text);background:var(--surface-2)}
+.drawer .dr-pie::before{content:'';position:absolute;inset:-2px;border-radius:50%;border:3px solid var(--surface-2)}
+.drawer .dr-pie.q1::before{border-top-color:var(--gold)}
+.drawer .dr-pie.q2::before{border-top-color:var(--gold);border-right-color:var(--gold)}
+.drawer .dr-pie.q3::before{border-top-color:var(--gold);border-right-color:var(--gold);border-bottom-color:var(--gold)}
+.drawer .dr-pie.q4::before{border-color:var(--gold)}
