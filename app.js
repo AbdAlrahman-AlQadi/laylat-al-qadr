@@ -2019,7 +2019,6 @@
         document.body.appendChild(focusHint);
       }
       focusHint.hidden = false;
-      toast('وضع بلا تشتيت — اضغط في أي مكان للخروج');
     } else if (focusHint) {
       focusHint.hidden = true;
     }
