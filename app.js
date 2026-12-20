@@ -119,7 +119,7 @@
   var viewQadr = $('view-qadr'), qadrBody = $('qadr-body'), qadrBtn = $('qadr-btn'), qadrBack = $('qadr-back');
   var modeBtn = $('mode-btn'), dlBtn = $('dl-btn'), sleepBtn = $('sleep-btn');
   var pCloseBtn = $('p-close'), pMoreBtn = $('p-more'), pLoad = $('p-load'), pBar = $('p-bar'), pLoadTx = $('p-load-tx');
-  var sheetMore = $('sheet-more'), sheetSearch = $('sheet-search'), sheetCal = $('sheet-cal'), sheetPlan = $('sheet-plan');
+  var sheetMore = $('sheet-more'), sheetSearch = $('sheet-search'), sheetCal = $('sheet-cal'), sheetPlan = $('sheet-plan'), sheetPage = $('sheet-page');
   var qSearch = $('q-search'), qResults = $('q-results');
   var recScreen = $('rec-screen'), rsBody = $('rs-body'), rsName = $('rs-name'), rsIntro = $('rs-intro'), rsBack = $('rs-back');
   var actRepeat = $('act-repeat'), actRepeatLabel = $('act-repeat-label'), repPanel = $('rep-panel'), repStop = $('rep-stop');
@@ -1319,6 +1319,43 @@
     body.classList.add('fit');
     body.classList.toggle('pg-ov', body.scrollHeight > body.clientHeight + 1);
   }
+  function pageTurn(dir) {
+    var np = (curPage || 1) + dir;
+    if (np < 1 || np > 604) return;
+    renderPage(np);
+    var sh = document.querySelector('.pg-sheet');
+    if (sh) {
+      var cls = dir > 0 ? 'slide-next' : 'slide-prev';
+      sh.classList.add(cls);
+      setTimeout(function () { sh.classList.remove('slide-next', 'slide-prev'); }, 300);
+    }
+  }
+  (function swipePages() {
+    var sx = 0, sy = 0, st = 0, live = false;
+    document.addEventListener('touchstart', function (e) {
+      live = false;
+      if (!pageMode || e.touches.length !== 1) return;
+      if (document.body.classList.contains('sheet-open')) return;
+      var t = e.target;
+      if (!t.closest || !t.closest('.pg-sheet')) return;
+      var p = $('player'); if (p && !p.hidden) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); live = true;
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (!live || !pageMode || e.touches.length !== 1) return;
+      var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3 && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('touchend', function (e) {
+      if (!live || !pageMode) return;
+      live = false;
+      var t = e.changedTouches[0];
+      var dx = t.clientX - sx, dy = t.clientY - sy, dt = Date.now() - st;
+      if (dt > 800) return;
+      if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      pageTurn(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  })();
   function renderPage(p, opts) {
     setTimeout(syncRdBar, 0);
     if (!PAGES) return;
@@ -1642,7 +1679,7 @@
     if (!show) return;
     var m = surahMeta(state.audioSurah);
     var playing = !!audio.src && !audio.paused && !audio.ended;
-    fabTx.textContent = 'سورة ' + m.name + ' · ' + (playing ? 'شغال' : 'متوقف');
+    fabTx.textContent = (reciter() && reciter().name) || 'القارئ';
     fab.classList.toggle('on', playing);
     if (fabIc) fabIc.innerHTML = playing ? ICON.pause : ICON.play;
   }
@@ -2108,6 +2145,27 @@
       rng[j].classList.toggle('on', state.repeat.on && (isRest ? state.repeat.to > state.repeat.from : state.repeat.to === state.repeat.from));
     }
   }
+  function startRepeatRange(from, to, times) {
+    if (!selected) return;
+    var n = selected.n;
+    var max = surahMeta(n).ayahs;
+    from = Math.max(1, Math.min(max, from || 1));
+    to = Math.max(from, Math.min(max, to || from));
+    if (!ayahMode()) {
+      if (!hasAyahAudio()) { toast('القارئ ده مالوش تلاوة آية بآية — اختار قارئ تاني للتكرار'); return; }
+      setAudioMode('ayah');
+    }
+    state.repeat = { on: true, from: from, to: to, times: times || 0, left: times || 0 };
+    if (state.audioSurah !== n) { state.audioSurah = null; bindPlayerTo(n); }
+    state.audioAyah = from;
+    audio.src = ayahUrl(n, from);
+    audio.load();
+    updatePlayerText();
+    highlightAyah(from);
+    playAudio();
+    syncRepeatUI();
+    toast('تكرار من ' + toAr(from) + ' إلى ' + toAr(to) + (times ? ' · ' + toAr(times) + ' مرات' : ''));
+  }
   function startRepeat(times, range) {
     if (!selected) return;
     var n = selected.n, a = selected.a;
@@ -2207,9 +2265,9 @@
   }
   function closeSheets() {
     backdrop.classList.remove('show');
-    [sheetReciter, sheetSettings, sheetAyah, sheetMore, sheetSearch, sheetCal, sheetPlan].forEach(function (s) { if (s) s.classList.remove('show'); });
+    [sheetReciter, sheetSettings, sheetAyah, sheetMore, sheetSearch, sheetCal, sheetPlan, sheetPage].forEach(function (s) { if (s) s.classList.remove('show'); });
     setTimeout(function () {
-      var any = [sheetReciter, sheetSettings, sheetAyah, sheetMore, sheetSearch, sheetCal, sheetPlan].some(function (s) { return s && s.classList.contains('show'); });
+      var any = [sheetReciter, sheetSettings, sheetAyah, sheetMore, sheetSearch, sheetCal, sheetPlan, sheetPage].some(function (s) { return s && s.classList.contains('show'); });
       if (!any) {
         document.body.classList.remove('sheet-open');
         backdrop.hidden = true;
@@ -2753,7 +2811,7 @@
   pcap.id = 'pcap'; pcap.className = 'pcap'; pcap.hidden = true;
   pcap.innerHTML = '<span class="pc-nm" id="pc-nm">القارئ</span>' +
     '<button class="pc-exp" id="pc-exp" type="button" aria-label="اختيار القارئ">' +
-    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>' +
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>' +
     '<button class="pc-play" id="pc-play" type="button" aria-label="تشغيل">' +
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.4-6.8c.6-.4.6-1.4 0-1.8L9.6 4.3C8.9 3.9 8 4.4 8 5.2z"/></svg></button>';
   document.body.appendChild(pcap);
@@ -2784,12 +2842,33 @@
   });
   if (pcExp) pcExp.addEventListener('click', function (e) {
     e.stopPropagation();
-    renderReciters();
-    openSheet(sheetReciter);
+    pcapOpen = true; pcap.hidden = true;
+    var plx = $('player');
+    if (plx) plx.hidden = false;
+    state.playerCollapsed = false;
+    setTimeout(function () { syncRdBar(); if (pageMode) fitPage(); }, 40);
   });
 
   /* ---------- بار القراءة الرفيع ---------- */
   var rdbar = $('rdbar'), rdSlider = $('rd-slider'), rdPg = $('rd-pg'), rdGo = $('rd-go'), rdNote = $('rd-note');
+  function goPage(v) {
+    var n = Math.trunc(+fromAr(v));
+    if (!(n >= 1 && n <= 604)) { toast('رقم الصفحة لازم يكون بين ١ و٦٠٤'); return; }
+    if (!pageMode) togglePageMode();
+    setTimeout(function () { renderPage(n); closeSheets(); }, 60);
+  }
+  if (rdPg) rdPg.addEventListener('click', function () {
+    if (!pageMode) return;
+    var inp = $('pj-input');
+    if (inp) { inp.value = toAr(curPage || 1); }
+    openSheet(sheetPage);
+    setTimeout(function () { var i2 = $('pj-input'); if (i2) { i2.focus(); i2.select(); } }, 320);
+  });
+  var pjGo = $('pj-go'), pjFirst = $('pj-first'), pjLast = $('pj-last'), pjInput = $('pj-input');
+  if (pjGo) pjGo.addEventListener('click', function () { goPage(pjInput && pjInput.value); });
+  if (pjInput) pjInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); goPage(pjInput.value); } });
+  if (pjFirst) pjFirst.addEventListener('click', function () { goPage(1); });
+  if (pjLast) pjLast.addEventListener('click', function () { goPage(604); });
   var rdDragging = false, rdHold = 0, rdHoldUntil = 0;
   function rdMax() {
     if (pageMode) return 604;
@@ -2970,6 +3049,19 @@
     if (g) { startRepeat(state.repeat.times || 3, g.getAttribute('data-range')); return; }
   });
   if (repStop) repStop.addEventListener('click', stopRepeat);
+  var repRangeBtn = $('rep-range-btn'), repAyahBtn = $('rep-ayah-btn');
+  var repFromEl = $('rep-from'), repToEl = $('rep-to');
+  if (repFromEl) repFromEl.addEventListener('focus', function () {
+    if (!repFromEl.value && selected) repFromEl.value = toAr(selected.a);
+    if (repToEl && !repToEl.value && selected) repToEl.value = toAr(surahMeta(selected.n).ayahs);
+  });
+  if (repRangeBtn) repRangeBtn.addEventListener('click', function () {
+    startRepeatRange(+fromAr(repFromEl && repFromEl.value), +fromAr(repToEl && repToEl.value), state.repeat.times || 0);
+  });
+  if (repAyahBtn) repAyahBtn.addEventListener('click', function () {
+    if (!selected) return;
+    startRepeatRange(selected.a, selected.a, state.repeat.times || 0);
+  });
   if (tfChips) tfChips.addEventListener('click', function (e) {
     var b = e.target.closest('[data-tf]');
     if (!b) return;
