@@ -700,6 +700,16 @@
     var cur = findMark(selected.n, selected.a);
     actMark.classList.toggle('on', !!cur);
     actMarkLabel.textContent = cur ? 'شيل الفاصل' : 'الفاصل الأحمر';
+    var subEl = $('act-mark-sub');
+    if (subEl) {
+      if (cur) {
+        var mm = latestMarkOfColor(markKey(cur));
+        subEl.textContent = mm ? (markWhen(mm.at) + ' · ' + surahMeta(mm.n).name + ': ' + num(mm.a) + (PAGES ? ' - الصفحة ' + num(pageOfAyah(mm.n, mm.a)) : '')) : '';
+      } else {
+        var lm = latestMarkOfColor('red');
+        subEl.textContent = lm ? ('آخر أحمر: ' + markWhen(lm.at) + ' · ' + surahMeta(lm.n).name + ': ' + num(lm.a)) : 'مفيش فاصل أحمر لسه';
+      }
+    }
     actMark.setAttribute('aria-pressed', cur ? 'true' : 'false');
     if (mkColorsEl) {
       var dots = mkColorsEl.querySelectorAll('[data-mkc]');
@@ -771,6 +781,24 @@
   }
   var mkFilter = '';
   function markKey(m) { return MK_COLORS[m.c] ? m.c : 'red'; }
+  function latestMarkOfColor(k) {
+    var best = null;
+    marks.forEach(function (m) { if (markKey(m) === k && (!best || (m.at || 0) > (best.at || 0))) best = m; });
+    return best;
+  }
+  function markWhen(ts) {
+    if (!ts) return '';
+    var d = new Date(ts), now = new Date();
+    var d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var t0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    var diff = Math.round((d0 - t0) / 86400000);
+    var hh = d.getHours();
+    var part = hh < 12 ? 'الصبح' : hh < 17 ? 'الظهر' : hh < 20 ? 'المساء' : 'بالليل';
+    if (diff === 0) return 'النهاردة ' + part;
+    if (diff === 1) return 'أمس ' + part;
+    if (diff < 7) return 'من ' + toAr(diff) + ' أيام ' + part;
+    return num(d.getDate()) + '/' + num(d.getMonth() + 1);
+  }
   function markTime(ts) {
     try {
       var d = new Date(ts);
@@ -3116,6 +3144,11 @@
     store.set('wird', w);
     renderWird();
     toast('الهدف ' + toAr(w.goal) + ' آية');
+  });
+  var actShareH = $('act-share-h');
+  if (actShareH) actShareH.addEventListener('click', function () {
+    var s2 = $('act-share');
+    if (s2) s2.click();
   });
   if (actStar) actStar.addEventListener('click', function () {
     if (!selected) return;

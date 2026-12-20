@@ -697,3 +697,8 @@ input,select,textarea{caret-color:var(--gold)}
 .rp-pick{margin:6px 0 4px;padding:8px;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface-2)}
 .rp-hd{font-size:.75rem;color:var(--gold);margin:2px 4px 8px}
 .rp-sel{flex:1;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;color:var(--text);font-family:inherit;font-size:.82rem;padding:9px 6px}
+.act-sub{display:block;width:100%;font-size:.68rem;color:var(--muted);margin-top:3px;line-height:1.5}
+.act{flex-direction:column;align-items:flex-start;gap:2px}
+.sheet .sh-body{padding-bottom:calc(34px + env(safe-area-inset-bottom))}
+#sheet-more .sh-body{padding-top:2px}
+#sheet-more .mo-block:first-child{margin-top:0}
