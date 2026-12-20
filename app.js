@@ -1341,7 +1341,10 @@
   function startRepeat(times, range) {
     if (!selected) return;
     var n = selected.n, a = selected.a;
-    if (!ayahMode()) { toast('التكرار بيشتغل في وضع «آية بآية»'); return; }
+    if (!ayahMode()) {
+      if (!hasAyahAudio()) { toast('القارئ ده مالوش تلاوة آية بآية — اختار قارئ تاني للتكرار'); return; }
+      setAudioMode('ayah');
+    }
     var to = range === 'rest' ? surahMeta(n).ayahs : a;
     state.repeat = { on: true, from: a, to: to, times: times, left: times };
     if (state.audioSurah !== n) { state.audioSurah = null; bindPlayerTo(n); }
@@ -1503,6 +1506,13 @@
     if (location.hash && location.hash !== '#/') { location.hash = '#/'; }
     else showIndex();
   });
+  var closeBtns = document.querySelectorAll('[data-close]');
+  for (var ci = 0; ci < closeBtns.length; ci++) {
+    closeBtns[ci].addEventListener('click', function () {
+      var bd = document.getElementById('backdrop');
+      if (bd) bd.click();
+    });
+  }
   $('btn-font').addEventListener('click', function () { openSheet(sheetSettings); offRender(); });
   if (offRow) offRow.addEventListener('click', function () { openSheet(sheetSettings); offRender(); });
   if (offFullBtn) offFullBtn.addEventListener('click', function () { offDownloadAll(); });

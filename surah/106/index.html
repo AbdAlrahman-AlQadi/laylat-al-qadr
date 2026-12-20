@@ -6,9 +6,9 @@
 <title>سورة قريش — المصحف · ليلة القدر</title>
 <meta name="description" content="سورة قريش (مكية، ٤ آية) بالرسم العثماني: لِإِيلَٰفِ قُرَيْشٍ… اقرأ واستمع بتلاوة ١٩ قارئًا، مع التفسير والبحث — ويعمل أوفلاين.">
 <meta name="theme-color" content="#070b16">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.alquran.cloud https://api.qurancdn.com https://*.mp3quran.net https://cdn.islamic.network https://download.quranicaudio.com; media-src 'self' blob: https://*.mp3quran.net https://cdn.islamic.network https://download.quranicaudio.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.alquran.cloud https://api.qurancdn.com https://*.mp3quran.net https://cdn.islamic.network https://download.quranicaudio.com; media-src 'self' blob: https://*.mp3quran.net https://cdn.islamic.network https://download.quranicaudio.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script>if(top!==self){document.documentElement.innerHTML='<p style="font:16px/1.9 sans-serif;color:#ece7dc;background:#070b16;padding:32px;text-align:center;margin:0">الصفحة دي مش بتفتح جوه إطار.</p>';try{top.location=self.location}catch(e){}}</script>
+<script src="../../guard.js" charset="utf-8"></script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ليلة القدر">
@@ -294,14 +294,14 @@
 
 <div id="sheet-reciter" class="sheet" hidden role="dialog" aria-modal="true" aria-label="اختيار القارئ">
   <div class="sh-head"><h3>القارئ</h3>
-    <button class="iconbtn" type="button" onclick="document.getElementById('backdrop').click()" aria-label="إغلاق">✕</button>
+    <button class="iconbtn" type="button" data-close="1" aria-label="إغلاق">✕</button>
   </div>
   <div class="sh-body" id="reciter-list" role="radiogroup" aria-label="قائمة القراء"></div>
 </div>
 
 <div id="sheet-settings" class="sheet" hidden role="dialog" aria-modal="true" aria-label="الإعدادات">
   <div class="sh-head"><h3>الإعدادات</h3>
-    <button class="iconbtn" type="button" onclick="document.getElementById('backdrop').click()" aria-label="إغلاق">✕</button>
+    <button class="iconbtn" type="button" data-close="1" aria-label="إغلاق">✕</button>
   </div>
   <div class="sh-body">
     <div class="preview" id="font-preview">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
