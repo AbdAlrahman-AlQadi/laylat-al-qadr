@@ -2387,6 +2387,20 @@
   }
   renderNotes();
 
+  /* ---------- استئناف آخر موضع عند فتح التطبيق ---------- */
+  (function resumeLast() {
+    try {
+      if (document.documentElement.hasAttribute('data-surah')) return;
+      if (sessionStorage.getItem('laq.resumed')) return;
+      var L = store.get('last', null);
+      if (!L || !L.n || !L.ayah) return;
+      var m = surahMeta(L.n);
+      if (!m || !(L.ayah >= 1 && L.ayah <= m.ayahs)) return;
+      sessionStorage.setItem('laq.resumed', '1');
+      location.replace(surahUrl(L.n) + '?a=' + L.ayah);
+    } catch (e) { }
+  })();
+
   renderMarks();
   renderFavs();
   renderQadr();
