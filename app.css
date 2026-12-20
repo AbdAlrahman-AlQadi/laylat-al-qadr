@@ -478,3 +478,21 @@ body.pagemode .ayah.kh{box-shadow:none;background:none}
 .pcap .pc-nm{flex:1;text-align:end;font-size:.78rem;color:var(--text);padding:6px 4px}
 .pcap .pc-play{flex:none;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#0b1020;border:0;display:grid;place-items:center}
 .pcap .pc-exp{flex:none;width:30px;height:30px;border:0;background:none;color:var(--gold);display:grid;place-items:center}
+
+/* ---- درج الفهرس (ينزلق من اليمين) ---- */
+.dr-scrim{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.42)}
+.dr-scrim[hidden]{display:none}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-start:0;width:90%;max-width:430px;z-index:60;display:flex;flex-direction:column;background:var(--bg);border-inline-end:1px solid var(--line);transform:translateX(105%);transition:transform .26s ease;box-shadow:-18px 0 40px rgba(0,0,0,.45);pointer-events:none}
+.drawer.open{transform:translateX(0);pointer-events:auto}
+.drawer .dr-caps{display:flex;gap:6px;margin:14px 14px 6px;padding:4px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
+.drawer .dr-seg{flex:1;padding:8px 6px;border:0;border-radius:999px;background:none;color:var(--muted);font-family:inherit;font-size:.8rem}
+.drawer .dr-seg.on{background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold)}
+.drawer .dr-title{margin:8px 18px 10px;font-size:1.45rem;font-weight:600}
+.drawer .dr-list{flex:1;overflow-y:auto;list-style:none;margin:0;padding:0 8px 24px}
+.drawer .dr-juz{color:var(--muted);font-size:.74rem;padding:14px 12px 6px}
+.drawer .dr-item{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:12px}
+.drawer .dr-item:active{background:var(--gold-soft)}
+.drawer .dr-num{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--text);font-size:.78rem;border:1px solid var(--line)}
+.drawer .dr-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.drawer .dr-nm{font-size:.95rem}
+.drawer .dr-mt{color:var(--muted);font-size:.72rem}

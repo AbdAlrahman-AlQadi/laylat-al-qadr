@@ -189,6 +189,9 @@
 <section id="view-surah" class="view" hidden>
   <div class="wrap">
     <header class="reader-bar">
+      <button id="btn-menu" class="iconbtn" type="button" aria-label="فهرس السور">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 6h3"/><path d="M4 12h3"/><path d="M4 18h3"/><path d="M11 6h9"/><path d="M11 12h9"/><path d="M11 18h9"/></svg>
+      </button>
       <button id="btn-back" class="iconbtn" type="button" aria-label="رجوع إلى الفهرس">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </button>
@@ -238,6 +241,18 @@
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11l5 5v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M15 5v5h5"/><path d="M7.5 14h9"/></svg>
   </button>
 </div>
+
+<div id="dr-scrim" class="dr-scrim" hidden></div>
+<aside id="drawer" class="drawer" aria-label="الفهرس" aria-hidden="true">
+  <div class="dr-caps" role="tablist" aria-label="تصفية الفهرس">
+    <button class="dr-seg on" type="button" data-drmode="surah" role="tab" aria-selected="true">السور</button>
+    <button class="dr-seg" type="button" data-drmode="juz" role="tab" aria-selected="false">أجزاء</button>
+    <button class="dr-seg" type="button" data-drmode="rub" role="tab" aria-selected="false">أرباع</button>
+    <button class="dr-seg" type="button" data-drmode="hizb" role="tab" aria-selected="false">أحزاب</button>
+  </div>
+  <h2 class="dr-title">الفهرس</h2>
+  <ul id="dr-list" class="dr-list"></ul>
+</aside>
 
 <div id="player" class="player" hidden>
   <div class="wrap">

@@ -2094,6 +2094,94 @@
   var btnFocus = $('btn-focus');
   if (btnFocus) btnFocus.addEventListener('click', function () { setFocus(!focusMode); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && focusMode) setFocus(false); });
+  /* ---------- درج الفهرس ---------- */
+  var drawer = $('drawer'), drScrim = $('dr-scrim'), drList = $('dr-list');
+  var drMode = 'surah';
+  function drEnsureData() {
+    var jobs = [];
+    if (!PAGES) jobs.push(loadPages());
+    if (!window.__LAQ_JUZ__) jobs.push(loadScript(BASEURL + 'juz-data.js'));
+    if (drMode === 'rub' && !window.__LAQ_RUB__) jobs.push(loadScript(BASEURL + 'rub-data.js'));
+    return Promise.all(jobs).catch(function () { });
+  }
+  function renderDrawer() {
+    if (!drList) return;
+    if (drMode === 'surah') {
+      var out = '', lastJuz = 0;
+      for (var i = 0; i < SURAHS.length; i++) {
+        var m = SURAHS[i];
+        var jz = juzOfAyah(m.n, 1);
+        while (lastJuz < jz) { lastJuz++; out += '<li class="dr-juz">الجزء ' + num(lastJuz) + '</li>'; }
+        var pg = PAGES ? pageOfAyah(m.n, 1) : 0;
+        out += '<li><div class="dr-item" data-drgo="' + m.n + ':1" role="button" tabindex="0">' +
+          '<span class="dr-num">' + num(m.n) + '</span>' +
+          '<span class="dr-body"><span class="dr-nm">' + esc(m.name) + '</span>' +
+          '<span class="dr-mt">' + (pg ? 'الصفحة ' + num(pg) + ' · ' : '') + 'آياتها ' + num(m.ayahs) + ' · ' + esc(m.type) + '</span></span>' +
+          '</div></li>';
+      }
+      drList.innerHTML = out;
+      return;
+    }
+    var D = window.__LAQ_JUZ__ || {};
+    var arr = drMode === 'juz' ? (D.juz || []) : drMode === 'hizb' ? (D.hizb || []) : (window.__LAQ_RUB__ || []);
+    var lbl = drMode === 'juz' ? 'الجزء ' : drMode === 'hizb' ? 'الحزب ' : 'الربع ';
+    drList.innerHTML = arr.map(function (ref, i) {
+      var m2 = surahMeta(ref[0]);
+      var pg2 = PAGES ? pageOfAyah(ref[0], ref[1]) : 0;
+      return '<li><div class="dr-item" data-drgo="' + ref[0] + ':' + ref[1] + '" role="button" tabindex="0">' +
+        '<span class="dr-num">' + num(i + 1) + '</span>' +
+        '<span class="dr-body"><span class="dr-nm">' + lbl + num(i + 1) + '</span>' +
+        '<span class="dr-mt">' + (pg2 ? 'الصفحة ' + num(pg2) + ' · ' : '') + 'يبدأ من سورة ' + esc(m2.name) + ' · الآية ' + num(ref[1]) + '</span></span>' +
+        '</div></li>';
+    }).join('');
+  }
+  function juzOfAyah(n, a) {
+    var D = window.__LAQ_JUZ__ || {};
+    var arr = D.juz || [], best = 1;
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i][0] < n || (arr[i][0] === n && arr[i][1] <= a)) best = i + 1; else break;
+    }
+    return best;
+  }
+  function openDrawer() {
+    if (!drawer) return;
+    drScrim.hidden = false;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    drEnsureData().then(renderDrawer);
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    drScrim.hidden = true;
+  }
+  var btnMenu = $('btn-menu');
+  if (btnMenu) btnMenu.addEventListener('click', openDrawer);
+  if (drScrim) drScrim.addEventListener('click', closeDrawer);
+  if (drawer) {
+    drawer.addEventListener('click', function (e) {
+      var seg = e.target.closest('[data-drmode]');
+      if (seg) {
+        drMode = seg.getAttribute('data-drmode');
+        var all = drawer.querySelectorAll('[data-drmode]');
+        for (var k = 0; k < all.length; k++) {
+          var on = all[k] === seg;
+          all[k].classList.toggle('on', on);
+          all[k].setAttribute('aria-selected', on ? 'true' : 'false');
+        }
+        drEnsureData().then(renderDrawer);
+        return;
+      }
+      var row = e.target.closest('[data-drgo]');
+      if (row) {
+        var p = row.getAttribute('data-drgo').split(':');
+        closeDrawer();
+        gotoAyah(+p[0], +p[1]);
+      }
+    });
+  }
+
   /* ---------- كبسولة المشغل في وضع الصفحات ---------- */
   var pcap = document.createElement('div');
   pcap.id = 'pcap'; pcap.className = 'pcap'; pcap.hidden = true;
