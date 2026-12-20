@@ -605,6 +605,7 @@
 
   function openAyahSheet(n, i) {
     selected = { n: n, a: i };
+    setTimeout(renderNote, 0);
     var prev = document.querySelectorAll('#reader-body .ayah.sel');
     for (var k = 0; k < prev.length; k++) prev[k].classList.remove('sel');
     var el = document.getElementById('a' + i);
@@ -712,6 +713,56 @@
       return;
     }
     openSurah(n, { goto: a });
+  }
+
+  /* ---------- daily reminder (in-app, no server) ---------- */
+  var rem = store.get('reminder', { on: false, hour: 6, day: '' });
+  function remToday() { return new Date().toISOString().slice(0, 10); }
+  function remDue() {
+    if (!rem.on) return false;
+    var now = new Date();
+    if (now.getHours() < rem.hour) return false;
+    return rem.day !== remToday();
+  }
+  function renderReminder() {
+    var sw = $('rem-switch'), times = $('rem-times'), banner = $('rem-banner');
+    if (sw) sw.setAttribute('aria-checked', rem.on ? 'true' : 'false');
+    if (times) times.hidden = !rem.on;
+    var chips = document.querySelectorAll('[data-h]');
+    for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('on', +chips[i].getAttribute('data-h') === rem.hour);
+    if (banner) banner.hidden = !remDue();
+    var tx = $('rem-text');
+    if (tx) tx.textContent = 'تذكير: وقت الورد اليومي' + (rem.on ? ' (بعد ' + toAr(rem.hour) + ':٠٠)' : '');
+  }
+  function remDone() {
+    rem.day = remToday();
+    store.set('reminder', rem);
+    renderReminder();
+  }
+
+  /* ---------- ayah notes ---------- */
+  var notes = store.get('notes', {});
+  if (!notes || typeof notes !== 'object') notes = {};
+  function noteKey(n, a) { return n + ':' + a; }
+  function renderNote() {
+    var box = $('ayah-note'), add = $('ayah-note-add');
+    if (!box || !selected) return;
+    var t = notes[noteKey(selected.n, selected.a)] || '';
+    box.textContent = t;
+    box.hidden = !t;
+    if (add) add.textContent = t ? 'تعديل الملاحظة' : 'أضف ملاحظة';
+  }
+  function editNote() {
+    if (!selected) return;
+    var k = noteKey(selected.n, selected.a);
+    var cur = notes[k] || '';
+    var v = window.prompt('ملاحظتك على ' + ayahRef(selected.n, selected.a) + ':', cur);
+    if (v === null) return;
+    v = String(v).trim().slice(0, 600);
+    if (v) notes[k] = v; else delete notes[k];
+    store.set('notes', notes);
+    renderNote();
+    toast(v ? 'الملاحظة اتحفظت' : 'الملاحظة اتمسحت');
   }
 
   /* ---------- khatmah: one moving bookmark ---------- */
@@ -1691,6 +1742,30 @@
   if (offDelBtn) offDelBtn.addEventListener('click', offDeleteAll);
   var btnShare = $('btn-share');
   if (btnShare) btnShare.addEventListener('click', shareSurah);
+  var remSw = $('rem-switch'), remGo = $('rem-go');
+  if (remSw) remSw.addEventListener('click', function () {
+    rem.on = !rem.on;
+    if (rem.on && !rem.hour) rem.hour = 6;
+    store.set('reminder', rem);
+    renderReminder();
+    toast(rem.on ? 'التذكير اليومي اتفعّل — هيظهرلك جوه التطبيق' : 'التذكير اتقفل');
+  });
+  var remChips = document.querySelectorAll('[data-h]');
+  for (var ri = 0; ri < remChips.length; ri++) {
+    remChips[ri].addEventListener('click', function (e) {
+      rem.hour = +e.currentTarget.getAttribute('data-h');
+      store.set('reminder', rem);
+      renderReminder();
+    });
+  }
+  if (remGo) remGo.addEventListener('click', function () {
+    remDone();
+    var c = $('continue');
+    if (c && !c.hidden) c.click(); else showIndex();
+  });
+  setInterval(renderReminder, 60000);
+  var noteAdd = $('ayah-note-add');
+  if (noteAdd) noteAdd.addEventListener('click', editNote);
   var khGo = $('kh-go'), khSw = $('kh-switch');
   if (khGo) khGo.addEventListener('click', function () {
     if (khatmah) { gotoAyah(khatmah.n, khatmah.a); return; }
@@ -1924,6 +1999,7 @@
   route();
   setTimeout(offRender, 60);
   renderKhatmah();
+  renderReminder();
   if (khSw) khSw.setAttribute('aria-checked', khAuto ? 'true' : 'false');
   if (pageMode) {
     var pb0 = $('btn-page');

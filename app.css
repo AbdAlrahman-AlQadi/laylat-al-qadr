@@ -344,3 +344,12 @@ a.surah-item{text-decoration:none;color:inherit;display:flex;align-items:center;
 .kh-t{font-size:.86rem;line-height:1.7}
 .kh-go{margin-top:10px;width:100%;padding:10px;border-radius:12px;border:1px solid var(--gold);background:none;color:var(--gold);font-family:inherit;font-size:.84rem}
 .ayah.kh{box-shadow:inset 0 0 0 2px var(--gold-soft);border-radius:8px}
+
+/* daily reminder */
+.rem-banner{display:flex;align-items:center;gap:10px;margin:0 16px 14px;padding:12px 14px;border-radius:16px;background:var(--gold-soft);border:1px solid var(--gold)}
+.rb-t{flex:1;font-size:.82rem;color:var(--text)}
+.rb-b{border:1px solid var(--gold);background:none;color:var(--gold);border-radius:12px;padding:8px 14px;font-family:inherit;font-size:.8rem}
+.rem-t.on{outline:2px solid var(--gold)}
+/* ayah notes */
+.note-row{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-strong);font-size:.82rem;line-height:1.8;white-space:pre-wrap}
+.note-add{width:100%;margin-top:10px;padding:9px;border-radius:12px;border:1px dashed var(--line-strong);background:none;color:var(--muted);font-family:inherit;font-size:.8rem}

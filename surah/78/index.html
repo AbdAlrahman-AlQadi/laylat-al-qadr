@@ -97,6 +97,11 @@
       <div class="rule" aria-hidden="true"></div>
     </header>
 
+    <div id="rem-banner" class="rem-banner" hidden>
+      <span class="rb-t" id="rem-text">وقت الورد — لسه ما قريتش النهاردة</span>
+      <button class="rb-b" id="rem-go" type="button">اقرأ</button>
+    </div>
+
     <div class="row3">
       <button id="continue" class="mini m-cont" type="button" hidden>
         <span class="m-l">متابعة</span>
@@ -254,6 +259,8 @@
       <p class="tf-tx" id="tf-text">…</p>
       <div class="tf-src" id="tf-src"></div>
     </div>
+    <div class="note-row" id="ayah-note" hidden></div>
+    <button class="note-add" id="ayah-note-add" type="button">أضف ملاحظة</button>
     <div class="ayah-acts">
       <button class="act" id="act-copy" type="button">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
@@ -316,6 +323,16 @@
       <span class="lb">حجم الخط</span>
       <input class="font" id="font-range" type="range" min="20" max="44" step="2" value="26" aria-label="حجم خط المصحف">
       <span class="val" id="font-val">٢٦</span>
+    </div>
+    <div class="set-row">
+      <span class="lb">تذكير يومي بالقراءة</span>
+      <button class="switch" id="rem-switch" type="button" role="switch" aria-checked="false" aria-label="تذكير يومي بالقراءة"></button>
+    </div>
+    <div class="off-acts" id="rem-times" hidden>
+      <button class="off-btn rem-t" type="button" data-h="6"><b>٦ ص</b><span>بعد الفجر</span></button>
+      <button class="off-btn rem-t" type="button" data-h="12"><b>١٢ م</b><span>الظهر</span></button>
+      <button class="off-btn rem-t" type="button" data-h="18"><b>٦ م</b><span>المغرب</span></button>
+      <button class="off-btn rem-t" type="button" data-h="21"><b>٩ م</b><span>بالليل</span></button>
     </div>
     <div class="set-row">
       <span class="lb">الختمة تتحرك لوحدها</span>
