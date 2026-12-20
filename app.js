@@ -331,6 +331,7 @@
   function renderSurah(n, ayahs) {
     state.cur = { n: n, arr: ayahs };
     setTimeout(paintKhatmah, 0);
+    if (!khatmah && khAuto) khSet(n, 1);
     var m = surahMeta(n);
     var html = '<div class="surah-head"><h2>سورة ' + esc(m.name) + '</h2><div class="sm">' +
       esc(m.type) + ' · ' + toAr(ayahs.length) + ' آية</div></div>';
@@ -751,7 +752,7 @@
     }
   }
   function khTrackScroll() {
-    if (!khAuto || !khatmah) return;
+    if (!khAuto) return;
     var els = readerBody.querySelectorAll('.ayah');
     for (var i = 0; i < els.length; i++) {
       var r = els[i].getBoundingClientRect();
