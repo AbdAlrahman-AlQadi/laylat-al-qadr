@@ -92,9 +92,17 @@
     </div>
 
     <div id="kh-card" class="kh-card" hidden>
-      <div class="kh-top"><span class="kh-l">الختمة</span><span class="kh-s" id="kh-state">—</span></div>
-      <div class="kh-t" id="kh-t">—</div>
-      <button id="kh-go" class="kh-go" type="button">كمّل من هنا</button>
+      <div class="kh-empty" id="kh-empty">
+        <p class="kh-p">حدّد وردك اليومي أو المدة التي تريد ختم القرآن فيها، وتابع ختمتك في شهر رمضان وطوال العام.</p>
+        <button class="kh-start" id="kh-start" type="button">بدء ختمة جديدة</button>
+      </div>
+      <div class="kh-live" id="kh-live" hidden>
+        <div class="kh-ring" id="kh-ring"><span class="kh-ring-in"><b id="kh-pct">٠٪</b><i>من الختمة</i></span></div>
+        <div class="kh-day" id="kh-day">—</div>
+        <div class="kh-ward" id="kh-ward">—</div>
+        <button class="kh-read" id="kh-read" type="button">اقرأ ورد النهاردة</button>
+        <button class="kh-reset" id="kh-reset" type="button">إعادة ضبط الختمة</button>
+      </div>
     </div>
 
     <div id="marks" class="marks" hidden>
@@ -436,6 +444,30 @@
   </div>
   <div class="sh-body">
     <p class="soon" id="cal-soon">تقويم الختمة والورد هيظهر هنا — الشاشة لسه فاضية.</p>
+  </div>
+</div>
+
+<div id="sheet-plan" class="sheet" hidden role="dialog" aria-modal="true" aria-label="حدد خطتك">
+  <div class="sh-head"><h3>حدد خطتك</h3>
+    <button class="iconbtn" type="button" data-close="1" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="sh-body">
+    <div class="pl-lbl">ورد يومي</div>
+    <div class="pl-chips" id="pl-daily">
+      <button class="pl-chip" type="button" data-per="1"><b>١</b><span id="pg1">—</span></button>
+      <button class="pl-chip" type="button" data-per="2"><b>٢</b><span id="pg2">—</span></button>
+      <button class="pl-chip" type="button" data-per="4"><b>٤</b><span id="pg4">—</span></button>
+      <button class="pl-chip" type="button" data-per="8"><b>٨</b><span id="pg8">—</span></button>
+    </div>
+    <div class="pl-lbl">أو مدة الختمة</div>
+    <div class="pl-chips" id="pl-days">
+      <button class="pl-chip" type="button" data-days="30"><b>٣٠ يوم</b></button>
+      <button class="pl-chip" type="button" data-days="60"><b>٦٠ يوم</b></button>
+      <button class="pl-chip" type="button" data-days="90"><b>٩٠ يوم</b></button>
+      <button class="pl-chip" type="button" data-days="ramadan"><b>رمضان</b></button>
+    </div>
+    <p class="pl-note" id="pl-note">اختار وحدة، وهنحسبلك ورد كل يوم من الأرباع الـ٢٤٠.</p>
+    <button class="kh-start pl-go" id="pl-go" type="button" disabled>ابدأ الختمة</button>
   </div>
 </div>
 

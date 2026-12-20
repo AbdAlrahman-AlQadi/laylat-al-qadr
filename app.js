@@ -117,7 +117,7 @@
   var viewQadr = $('view-qadr'), qadrBody = $('qadr-body'), qadrBtn = $('qadr-btn'), qadrBack = $('qadr-back');
   var modeBtn = $('mode-btn'), dlBtn = $('dl-btn'), sleepBtn = $('sleep-btn');
   var pCloseBtn = $('p-close'), pMoreBtn = $('p-more'), pLoad = $('p-load'), pBar = $('p-bar'), pLoadTx = $('p-load-tx');
-  var sheetMore = $('sheet-more'), sheetSearch = $('sheet-search'), sheetCal = $('sheet-cal');
+  var sheetMore = $('sheet-more'), sheetSearch = $('sheet-search'), sheetCal = $('sheet-cal'), sheetPlan = $('sheet-plan');
   var qSearch = $('q-search'), qResults = $('q-results');
   var recScreen = $('rec-screen'), rsBody = $('rs-body'), rsName = $('rs-name'), rsIntro = $('rs-intro'), rsBack = $('rs-back');
   var actRepeat = $('act-repeat'), actRepeatLabel = $('act-repeat-label'), repPanel = $('rep-panel'), repStop = $('rep-stop');
@@ -930,7 +930,10 @@
 
   /* ---------- daily reminder (in-app, no server) ---------- */
   var rem = store.get('reminder', { on: false, hour: 6, day: '' });
-  function remToday() { return new Date().toISOString().slice(0, 10); }
+  function remToday() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
 
   var MAGHRIB_CACHE = { key: '', at: null };
   var prayerPromise = null;
@@ -1025,9 +1028,11 @@
     toast(v ? 'الملاحظة اتحفظت' : 'الملاحظة اتمسحت');
   }
 
-  /* ---------- khatmah: one moving bookmark ---------- */
+  /* ---------- khatmah: bookmark + خطة ورد ---------- */
   var khatmah = store.get('khatmah', null);
   var khAuto = store.get('khAuto', true) !== false;
+  var plan = store.get('plan', null);
+  var PL = { per: 0, days: 0 };
   function khSet(n, a) {
     if (!(n >= 1 && n <= 114)) return;
     a = Math.max(1, Math.min(a, surahMeta(n).ayahs));
@@ -1038,31 +1043,164 @@
     paintKhatmah();
     scheduleRails();
   }
-  function khText() {
-    if (!khatmah) return null;
-    var m = surahMeta(khatmah.n);
-    var pct = Math.round(((khatmah.n - 1) / 114) * 100);
-    return { title: 'سورة ' + m.name + ' — الآية ' + num(khatmah.a), sub: 'الآية ' + num(khatmah.a) + ' من ' + num(m.ayahs) + ' · ' + num(pct) + '٪ من المصحف' };
+  function ensureRub() {
+    if (window.__LAQ_RUB__) return Promise.resolve(window.__LAQ_RUB__);
+    return loadScript(BASEURL + 'rub-data.js').then(function () { return window.__LAQ_RUB__; }).catch(function () { return null; });
+  }
+  function rubIdx(n, a) {
+    var arr = window.__LAQ_RUB__ || [], best = 0;
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i][0] < n || (arr[i][0] === n && arr[i][1] <= a)) best = i; else break;
+    }
+    return best;
+  }
+  function rubStart(i) {
+    var arr = window.__LAQ_RUB__ || [];
+    return arr[Math.max(0, Math.min(239, i))] || [1, 1];
+  }
+  function rubEnd(i) {
+    var arr = window.__LAQ_RUB__ || [];
+    if (i >= 239) return [114, 6];
+    var nx = arr[i + 1];
+    if (!nx) return [114, 6];
+    var a = nx[1] - 1;
+    return a >= 1 ? [nx[0], a] : [nx[0] - 1, surahMeta(nx[0] - 1).ayahs];
+  }
+  function khPos() {
+    if (khatmah) return khatmah;
+    if (state.last && state.last.n) return state.last;
+    return null;
+  }
+  function planDay() {
+    if (!plan) return 0;
+    var d0 = new Date(plan.start + 'T00:00:00');
+    var d = Math.floor((Date.now() - d0.getTime()) / 86400000);
+    return Math.max(0, d);
+  }
+  function planWard(day) {
+    if (!plan) return null;
+    var from = plan.startRub + day * plan.per;
+    if (from > 239) return null;
+    var to = Math.min(239, plan.startRub + (day + 1) * plan.per - 1);
+    var s = rubStart(from), e = rubEnd(to);
+    var pg = PAGES ? pageOfAyah(s[0], s[1]) : 0;
+    return { from: from, to: to, n: s[0], a: s[1], en: e[0], ea: e[1], page: pg };
+  }
+  function planPct() {
+    if (!plan) return 0;
+    var p = khPos();
+    if (!p) return 0;
+    var cur = rubIdx(p.n, p.a);
+    if (cur >= 239) return 100;
+    var total = 240 - plan.startRub;
+    var done = Math.max(0, Math.min(total, cur - plan.startRub + 1));
+    return Math.round(done / total * 100);
   }
   function renderKhatmah() {
-    var card = $('kh-card'), t = $('kh-t'), st = $('kh-state'), go = $('kh-go');
+    var card = $('kh-card'), empty = $('kh-empty'), live = $('kh-live');
     if (!card) return;
-    card.hidden = !khatmah;
-    if (!khatmah) return;
-    var x = khText();
-    if (t) t.textContent = x.title;
-    if (st) st.textContent = x.sub;
-    if (go) go.textContent = khAuto ? 'كمّل من هنا' : 'علّم هنا (يدوي)';
+    card.hidden = false;
+    document.body.classList.toggle('kh-empty-mode', !plan);
+    if (!plan) {
+      if (empty) empty.hidden = false;
+      if (live) live.hidden = true;
+      return;
+    }
+    if (empty) empty.hidden = true;
+    if (live) live.hidden = false;
+    var pct = planPct();
+    var ring = $('kh-ring'), pctEl = $('kh-pct');
+    if (pctEl) pctEl.textContent = num(pct) + '٪';
+    if (ring) ring.style.background = 'conic-gradient(var(--gold) ' + pct + '%, var(--line-strong) 0)';
+    var day = planDay();
+    var dayEl = $('kh-day');
+    if (dayEl) dayEl.textContent = 'يوم ' + num(Math.min(day + 1, plan.days)) + ' من ' + num(plan.days);
+    var w = planWard(day), wEl = $('kh-ward'), readBtn = $('kh-read');
+    if (pct >= 100) w = null;
+    if (w) {
+      var sn = surahMeta(w.n).name;
+      var range = w.n === w.en
+        ? 'سورة ' + sn + ': ' + num(w.a) + '–' + num(w.ea)
+        : 'من ' + sn + ' ' + num(w.a) + ' إلى ' + surahMeta(w.en).name + ' ' + num(w.ea);
+      wEl.textContent = 'ورد النهاردة: ' + range + (w.page ? ' · الصفحة ' + num(w.page) : '');
+      if (readBtn) readBtn.hidden = false;
+    } else {
+      wEl.textContent = 'خلصت ختمتك — تقبّل الله.';
+      if (readBtn) readBtn.hidden = true;
+    }
+    var wid = $('wird');
+    if (wid) wid.hidden = true;
   }
   function paintKhatmah() {
     var els = document.querySelectorAll('.ayah');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
-      var sn = +el.getAttribute('data-s') || state.surah;
-      var an = +el.getAttribute('data-n');
+      var sn = +el.getAttribute('data-s') || state.surah, an = +el.getAttribute('data-n');
       el.classList.toggle('kh', !!khatmah && sn === khatmah.n && an === khatmah.a);
     }
   }
+  function pageFrac(per) {
+    var r = Math.round((604 / 240 * per) * 2) / 2;
+    return toAr(String(r).replace('.', '٫')) + ' صفحة';
+  }
+  function renderPlanSheet() {
+    ['1', '2', '4', '8'].forEach(function (k) {
+      var el = $('pg' + k);
+      if (el) el.textContent = pageFrac(+k);
+    });
+    var chips = document.querySelectorAll('.pl-chip');
+    for (var i = 0; i < chips.length; i++) {
+      var c = chips[i];
+      var on = (+c.getAttribute('data-per') === PL.per && PL.per) || (c.getAttribute('data-days') === String(PL.days) && PL.days);
+      c.classList.toggle('on', !!on);
+    }
+    var note = $('pl-note'), go = $('pl-go');
+    if (note) {
+      if (PL.per) note.textContent = 'وردك: ' + num(PL.per) + ' ربع في اليوم (حوالي ' + pageFrac(PL.per) + ') — الختمة في ' + num(Math.ceil(240 / PL.per)) + ' يوم.';
+      else if (PL.days) note.textContent = 'وردك: ' + num(Math.ceil(240 / PL.days)) + ' ربع في اليوم (حوالي ' + pageFrac(Math.ceil(240 / PL.days)) + ') على ' + num(PL.days) + ' يوم.';
+      else note.textContent = 'اختار وحدة، وهنحسبلك ورد كل يوم من الأرباع الـ٢٤٠.';
+    }
+    if (go) go.disabled = !(PL.per || PL.days);
+  }
+  function startPlan() {
+    var per = PL.per || Math.ceil(240 / (PL.days || 60));
+    var days = PL.per ? Math.ceil(240 / per) : (PL.days || 60);
+    var p = khPos();
+    var startRub = p ? rubIdx(p.n, p.a) : 0;
+    plan = { start: remToday(), days: days, per: per, startRub: startRub, at: Date.now() };
+    store.set('plan', plan);
+    PL = { per: 0, days: 0 };
+    closeSheets();
+    renderKhatmah();
+    toast('ختمتك بدأت — وردك ' + num(per) + ' ربع في اليوم');
+  }
+
+  /* ---------- ayah notes ---------- */
+  var notes = store.get('notes', {});
+  if (!notes || typeof notes !== 'object') notes = {};
+  function noteKey(n, a) { return n + ':' + a; }
+  function renderNote() {
+    var box = $('ayah-note'), add = $('ayah-note-add');
+    if (!box || !selected) return;
+    var t = notes[noteKey(selected.n, selected.a)] || '';
+    box.textContent = t;
+    box.hidden = !t;
+    var addL = $('ayah-note-add-l');
+    if (addL) addL.textContent = t ? 'تعديل الملاحظات' : 'الملاحظات';
+  }
+  function editNote() {
+    if (!selected) return;
+    var k = noteKey(selected.n, selected.a);
+    var cur = notes[k] || '';
+    var v = window.prompt('ملاحظتك على ' + ayahRef(selected.n, selected.a) + ':', cur);
+    if (v === null) return;
+    v = String(v).trim().slice(0, 600);
+    if (v) notes[k] = v; else delete notes[k];
+    store.set('notes', notes);
+    renderNote();
+    toast(v ? 'الملاحظة اتحفظت' : 'الملاحظة اتمسحت');
+  }
+
   function khTrackScroll() {
     if (!khAuto) return;
     var els = readerBody.querySelectorAll('.ayah');
@@ -1980,9 +2118,9 @@
   }
   function closeSheets() {
     backdrop.classList.remove('show');
-    [sheetReciter, sheetSettings, sheetAyah, sheetMore, sheetSearch, sheetCal].forEach(function (s) { if (s) s.classList.remove('show'); });
+    [sheetReciter, sheetSettings, sheetAyah, sheetMore, sheetSearch, sheetCal, sheetPlan].forEach(function (s) { if (s) s.classList.remove('show'); });
     setTimeout(function () {
-      var any = [sheetReciter, sheetSettings, sheetAyah, sheetMore, sheetSearch, sheetCal].some(function (s) { return s && s.classList.contains('show'); });
+      var any = [sheetReciter, sheetSettings, sheetAyah, sheetMore, sheetSearch, sheetCal, sheetPlan].some(function (s) { return s && s.classList.contains('show'); });
       if (!any) {
         document.body.classList.remove('sheet-open');
         backdrop.hidden = true;
@@ -1992,6 +2130,7 @@
         if (sheetMore) sheetMore.hidden = true;
         if (sheetSearch) sheetSearch.hidden = true;
         if (sheetCal) sheetCal.hidden = true;
+        if (sheetPlan) sheetPlan.hidden = true;
         var sel = document.querySelectorAll('#reader-body .ayah.sel');
         for (var i = 0; i < sel.length; i++) sel[i].classList.remove('sel');
       }
@@ -2280,10 +2419,41 @@
   if (actImage) actImage.addEventListener('click', shareAyahImage);
   var noteAdd = $('ayah-note-add');
   if (noteAdd) noteAdd.addEventListener('click', editNote);
-  var khGo = $('kh-go'), khSw = $('kh-switch');
-  if (khGo) khGo.addEventListener('click', function () {
-    if (khatmah) { gotoAyah(khatmah.n, khatmah.a); return; }
-    khTrackScroll();
+  var khSw = $('kh-switch');
+  var khStart = $('kh-start'), plGo = $('pl-go'), khRead = $('kh-read'), khReset = $('kh-reset');
+  if (khStart) khStart.addEventListener('click', function () {
+    ensureRub().then(function () { renderPlanSheet(); openSheet(sheetPlan); });
+  });
+  var plChips = document.querySelectorAll('.pl-chip');
+  for (var pc = 0; pc < plChips.length; pc++) {
+    plChips[pc].addEventListener('click', function (e) {
+      var c = e.currentTarget;
+      if (c.getAttribute('data-per')) { PL.per = +c.getAttribute('data-per'); PL.days = 0; }
+      else if (c.getAttribute('data-days')) {
+        var d = c.getAttribute('data-days');
+        PL.days = d === 'ramadan' ? 30 : +d;
+        PL.per = 0;
+      }
+      renderPlanSheet();
+    });
+  }
+  if (plGo) plGo.addEventListener('click', function () { if (PL.per || PL.days) startPlan(); });
+  if (khRead) khRead.addEventListener('click', function () {
+    var w = planWard(planDay());
+    if (!w) return;
+    gotoAyah(w.n, w.a);
+    setTimeout(function () {
+      var el = document.getElementById('a' + w.a);
+      if (!el || el.getBoundingClientRect().top > window.innerHeight * 0.55) gotoAyah(w.n, w.a);
+    }, 900);
+  });
+  if (khReset) khReset.addEventListener('click', function () {
+    plan = null;
+    store.set('plan', null);
+    renderKhatmah();
+    var wid = $('wird');
+    if (wid) wid.hidden = false;
+    toast('الختمة اتصفّرت');
   });
   if (khSw) khSw.addEventListener('click', function () {
     khAuto = !khAuto;
@@ -2885,6 +3055,8 @@
       tbs[t].classList.toggle('on', on);
       tbs[t].setAttribute('aria-selected', on ? 'true' : 'false');
     }
+    if (name === 'khatmah') { var w0 = $('wird'); if (w0) w0.hidden = true; ensureRub().then(renderKhatmah); }
+    if (name === 'surah' && !plan) { var w1 = $('wird'); if (w1) w1.hidden = false; }
     if (name === 'marks') renderMarks();
     if (name === 'favs') renderFavs();
     if (name === 'notes') renderNotes();
@@ -2898,6 +3070,7 @@
     });
     document.body.classList.add('has-tabbar');
     setTab('surah');
+    ensureRub().then(function () { renderKhatmah(); });
   }
   renderNotes();
 

@@ -589,3 +589,32 @@ body.focus-mode .reader-bar{display:none}
 .q-row .q-n{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;font-size:.72rem;color:var(--muted)}
 .q-row .q-t{flex:1;font-size:.94rem;font-weight:600}
 .soon{padding:22px 18px;color:var(--muted);font-size:.82rem;line-height:1.9;margin:0}
+
+/* ---------- الختمة ---------- */
+.kh-card{background:var(--surface-2);border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin:12px 0}
+.kh-empty{text-align:center;padding:26px 6px}
+.kh-p{margin:0 auto 18px;max-width:19em;color:var(--text);font-size:1.02rem;line-height:2;font-family:'Amiri',serif}
+.kh-start{width:100%;max-width:340px;margin:0 auto;display:block;min-height:52px;border:0;border-radius:999px;background:var(--gold);color:#10131c;font-family:inherit;font-size:1rem;font-weight:700}
+.kh-start[disabled]{opacity:.45}
+.kh-live{text-align:center}
+.kh-ring{width:132px;height:132px;border-radius:50%;margin:6px auto 14px;display:grid;place-items:center;background:conic-gradient(var(--gold) 0%,var(--line-strong) 0)}
+.kh-ring-in{width:104px;height:104px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;line-height:1.3}
+.kh-ring-in b{font-size:1.5rem;color:var(--gold);display:block}
+.kh-ring-in i{font-style:normal;font-size:.64rem;color:var(--muted)}
+.kh-day{font-size:.8rem;color:var(--muted);margin-bottom:8px}
+.kh-ward{font-size:.95rem;line-height:1.9;margin:0 0 16px}
+.kh-read{width:100%;max-width:340px;margin:0 auto 10px;display:block;min-height:48px;border:0;border-radius:999px;background:var(--gold);color:#10131c;font-family:inherit;font-size:.95rem;font-weight:700}
+.kh-reset{display:block;margin:0 auto;background:none;border:0;color:var(--muted);font-family:inherit;font-size:.78rem;padding:8px}
+.pl-lbl{font-size:.76rem;color:var(--gold);padding:12px 10px 8px}
+.pl-chips{display:flex;gap:8px;padding:0 8px;flex-wrap:wrap}
+.pl-chip{flex:1 1 0;min-width:70px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;border-radius:14px;border:1px solid var(--line-strong);background:transparent;color:var(--text);font-family:inherit}
+.pl-chip b{font-size:.92rem}
+.pl-chip span{font-size:.62rem;color:var(--muted)}
+.pl-chip.on{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+.pl-note{padding:14px 12px;color:var(--muted);font-size:.76rem;line-height:1.8;margin:0}
+.pl-go{margin:6px auto 14px}
+
+/* توسيط الحالة الفاضية للختمة + هامش الآية الهدف */
+body.kh-empty-mode #kh-card{margin-top:0;min-height:calc(100dvh - 215px);display:flex;align-items:center;justify-content:center;background:none;border:0}
+body.kh-empty-mode .kh-empty{width:100%}
+.ayah{scroll-margin-top:56px}
