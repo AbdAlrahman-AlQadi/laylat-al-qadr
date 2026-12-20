@@ -62,6 +62,7 @@
 
   /* ---------- helpers ---------- */
   var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  function num(x) { return String(x); }
   function toAr(n) { return String(n).replace(/\d/g, function (d) { return AR_DIGITS[+d]; }); }
   function pad3(n) { return String(n).padStart(3, '0'); }
   function fmt(s) {
@@ -165,7 +166,7 @@
       return '<li><div class="surah-item" data-goto="' + ref[0] + ':' + ref[1] + '" role="button" tabindex="0">' +
         '<span class="num">' + toAr(i + 1) + '</span>' +
         '<span class="body"><span class="nm">' + label + toAr(i + 1) + '</span>' +
-        '<span class="mt">يبدأ من سورة ' + esc(m.name) + ' · الآية ' + toAr(ref[1]) + '</span></span>' +
+        '<span class="mt">يبدأ من سورة ' + esc(m.name) + ' · الآية ' + num(ref[1]) + '</span></span>' +
         '</div></li>';
     });
     listEl.innerHTML = out.join('');
@@ -244,7 +245,7 @@
     if (!state.last || !state.last.n) { contEl.hidden = true; return; }
     var m = surahMeta(state.last.n);
     contTitle.textContent = 'سورة ' + m.name;
-    if (contAyah) contAyah.textContent = 'الآية ' + toAr(state.last.ayah || 1);
+    if (contAyah) contAyah.textContent = 'الآية ' + num(state.last.ayah || 1);
     contEl.hidden = false;
   }
 
@@ -478,7 +479,7 @@
     var t = arr[i - 1];
     return (i === 1 && n !== 1 && n !== 9) ? stripBasmala(t) : t;
   }
-  function ayahRef(n, i) { return 'سورة ' + surahMeta(n).name + ' — الآية ' + toAr(i); }
+  function ayahRef(n, i) { return 'سورة ' + surahMeta(n).name + ' — الآية ' + num(i); }
   function surahUrl(n) { return BASEURL + 'surah/' + n + '/'; }
   function ayahShareText(n, i) {
     return '﴿' + ayahBody(n, i) + '﴾\n' + ayahRef(n, i) + '\n' + surahUrl(n) + '?a=' + i;
@@ -724,7 +725,7 @@
     favsList.innerHTML = favs.map(function (m, idx) {
       return '<li class="mark-row" data-fav="' + idx + '">' +
         '<span class="mk-dot-c star" aria-hidden="true">★</span>' +
-        '<span class="mt">' + esc('سورة ' + surahMeta(m.n).name + ' — الآية ' + toAr(m.a)) + '</span>' +
+        '<span class="mt">' + esc('سورة ' + surahMeta(m.n).name + ' — الآية ' + num(m.a)) + '</span>' +
         '<span class="md">' + markDate(m.at) + '</span>' +
         '<button class="mx" type="button" data-favx="' + idx + '" aria-label="حذف من المفضلة">✕</button>' +
         '</li>';
@@ -743,7 +744,7 @@
     marksList.innerHTML = marks.map(function (m, idx) {
       return '<li class="mark-row" data-mi="' + idx + '">' +
         '<span class="mk-dot-c ' + (MK_COLORS[m.c] ? m.c : 'red') + '" aria-hidden="true"></span>' +
-        '<span class="mt">' + esc('سورة ' + surahMeta(m.n).name + ' — الآية ' + toAr(m.a)) + '</span>' +
+        '<span class="mt">' + esc('سورة ' + surahMeta(m.n).name + ' — الآية ' + num(m.a)) + '</span>' +
         '<span class="md">' + markDate(m.at) + '</span>' +
         '<button class="mx" type="button" data-mx="' + idx + '" aria-label="حذف العلامة">✕</button>' +
         '</li>';
@@ -776,7 +777,7 @@
       ctx.fillStyle = '#e0be7a';
       ctx.font = '34px "Amiri Quran", serif';
       ctx.textAlign = 'center';
-      ctx.fillText('سورة ' + surahMeta(n).name + ' — الآية ' + toAr(a), W / 2, pad + 30);
+      ctx.fillText('سورة ' + surahMeta(n).name + ' — الآية ' + num(a), W / 2, pad + 30);
       ctx.fillStyle = '#ece7dc';
       ctx.font = font;
       ctx.direction = 'rtl';
@@ -948,7 +949,7 @@
     if (!khatmah) return null;
     var m = surahMeta(khatmah.n);
     var pct = Math.round(((khatmah.n - 1) / 114) * 100);
-    return { title: 'سورة ' + m.name + ' — الآية ' + toAr(khatmah.a), sub: 'الآية ' + toAr(khatmah.a) + ' من ' + toAr(m.ayahs) + ' · ' + toAr(pct) + '٪ من المصحف' };
+    return { title: 'سورة ' + m.name + ' — الآية ' + num(khatmah.a), sub: 'الآية ' + num(khatmah.a) + ' من ' + num(m.ayahs) + ' · ' + num(pct) + '٪ من المصحف' };
   }
   function renderKhatmah() {
     var card = $('kh-card'), t = $('kh-t'), st = $('kh-state'), go = $('kh-go');
@@ -1264,7 +1265,7 @@
     var m = surahMeta(state.audioSurah || state.surah || 1);
     pName.textContent = 'سورة ' + m.name;
     if (ayahMode()) {
-      pSub.textContent = reciter().name + ' · آية بآية ' + toAr(reciter().py.q) + 'k · الآية ' + toAr(state.audioAyah || 1);
+      pSub.textContent = reciter().name + ' · آية بآية ' + toAr(reciter().py.q) + 'k · الآية ' + num(state.audioAyah || 1);
     } else {
       pSub.textContent = reciter().name + ' · ' + reciter().note + (hasSync() ? ' · تتبّع الآية' : '');
     }
