@@ -692,3 +692,8 @@ body.pagemode .rdbar{bottom:46px}
 .pj-go{background:var(--gold);color:#0b1426;border:0;border-radius:12px;padding:12px 22px;font-size:.9rem;font-weight:700;font-family:inherit}
 .pj-quick{display:flex;gap:8px;margin:0 6px 8px}
 .rd-pg{cursor:pointer}
+input,select,textarea{caret-color:var(--gold)}
+.rng-btn{flex:1;background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;color:var(--text);font-family:inherit;font-size:.8rem;padding:10px 8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-pick{margin:6px 0 4px;padding:8px;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface-2)}
+.rp-hd{font-size:.75rem;color:var(--gold);margin:2px 4px 8px}
+.rp-sel{flex:1;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;color:var(--text);font-family:inherit;font-size:.82rem;padding:9px 6px}

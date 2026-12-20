@@ -2904,12 +2904,12 @@
       rdSlider.max = String(rdMax());
       rdSlider.value = String(Math.min(v, rdMax()));
     }
-    rdPg.textContent = num(v);
+    rdPg.textContent = (pageMode ? 'صفحة ' : 'آية ') + num(v);
   }
   function rdJump(v) {
     v = Math.max(1, Math.min(v, rdMax()));
     rdHold = v; rdHoldUntil = Date.now() + 900;
-    if (rdPg) rdPg.textContent = num(v);
+    if (rdPg) rdPg.textContent = (pageMode ? 'صفحة ' : 'آية ') + num(v);
     if (pageMode) { renderPage(v, {}); return; }
     if (!state.surah) return;
     gotoAyah(state.surah, v);
@@ -2918,7 +2918,7 @@
     rdSlider.addEventListener('input', function () {
       rdDragging = true;
       var v = +rdSlider.value;
-      rdPg.textContent = num(v);
+      rdPg.textContent = (pageMode ? 'صفحة ' : 'آية ') + num(v);
       var lb = rdLabelText(v); toast(lb.top, lb.bottom);
     });
     rdSlider.addEventListener('change', function () {
@@ -3050,13 +3050,49 @@
   });
   if (repStop) repStop.addEventListener('click', stopRepeat);
   var repRangeBtn = $('rep-range-btn'), repAyahBtn = $('rep-ayah-btn');
-  var repFromEl = $('rep-from'), repToEl = $('rep-to');
-  if (repFromEl) repFromEl.addEventListener('focus', function () {
-    if (!repFromEl.value && selected) repFromEl.value = toAr(selected.a);
-    if (repToEl && !repToEl.value && selected) repToEl.value = toAr(surahMeta(selected.n).ayahs);
+  var repFromBtn = $('rep-from'), repToBtn = $('rep-to'), rpPick = $('rp-pick');
+  var rpSurah = $('rp-surah'), rpAyah = $('rp-ayah'), rpOk = $('rp-ok'), rpHd = $('rp-hd');
+  var repFrom = null, repTo = null, rpTarget = 'from';
+  function rpLabel() {
+    if (repFromBtn) repFromBtn.textContent = repFrom ? ('من: ' + surahMeta(repFrom.n).name + ' ' + num(repFrom.a)) : 'من البداية';
+    if (repToBtn) repToBtn.textContent = repTo ? ('إلى: ' + surahMeta(repTo.n).name + ' ' + num(repTo.a)) : 'لآخر السورة';
+  }
+  function rpFill() {
+    if (!rpSurah || rpSurah.options.length) return;
+    for (var i = 1; i <= 114; i++) {
+      var o = document.createElement('option');
+      o.value = String(i); o.textContent = surahMeta(i).name;
+      rpSurah.appendChild(o);
+    }
+  }
+  function rpOpen(which) {
+    rpTarget = which;
+    rpFill();
+    var cur = which === 'from' ? repFrom : repTo;
+    var base = cur || selected || { n: state.surah || 1, a: 1 };
+    rpSurah.value = String(base.n);
+    rpAyah.value = toAr(base.a);
+    if (rpHd) rpHd.textContent = which === 'from' ? 'بداية النطاق' : 'نهاية النطاق';
+    if (rpPick) rpPick.hidden = false;
+  }
+  if (repFromBtn) repFromBtn.addEventListener('click', function () { rpOpen('from'); });
+  if (repToBtn) repToBtn.addEventListener('click', function () { rpOpen('to'); });
+  if (rpOk) rpOk.addEventListener('click', function () {
+    var n = +rpSurah.value, a = Math.trunc(+fromAr(rpAyah.value));
+    if (!(n >= 1 && n <= 114)) { toast('اختار سورة'); return; }
+    var max = surahMeta(n).ayahs;
+    if (!(a >= 1 && a <= max)) { toast('الآية لازم تكون بين ١ و' + num(max)); return; }
+    if (rpTarget === 'from') repFrom = { n: n, a: a }; else repTo = { n: n, a: a };
+    rpLabel();
+    if (rpPick) rpPick.hidden = true;
   });
   if (repRangeBtn) repRangeBtn.addEventListener('click', function () {
-    startRepeatRange(+fromAr(repFromEl && repFromEl.value), +fromAr(repToEl && repToEl.value), state.repeat.times || 0);
+    var f = repFrom || (selected ? { n: selected.n, a: selected.a } : null);
+    var t = repTo || (f ? { n: f.n, a: surahMeta(f.n).ayahs } : null);
+    if (!f || !t) { toast('اختار النطاق الأول'); return; }
+    if (f.n !== t.n) { toast('النطاق لازم يكون في سورة واحدة'); return; }
+    if (selected && selected.n !== f.n) { toast('افتح آية من نفس السورة الأول'); return; }
+    startRepeatRange(f.a, t.a, state.repeat.times || 0);
   });
   if (repAyahBtn) repAyahBtn.addEventListener('click', function () {
     if (!selected) return;

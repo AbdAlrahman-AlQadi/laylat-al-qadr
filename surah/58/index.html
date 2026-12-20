@@ -462,8 +462,16 @@
     <div class="mo-block" id="mo-range">
       <span class="mo-lb">نطاق التلاوة</span>
       <div class="rep-row">
-        <input class="rng" id="rep-from" type="text" inputmode="numeric" placeholder="من" aria-label="من الآية">
-        <input class="rng" id="rep-to" type="text" inputmode="numeric" placeholder="إلى" aria-label="إلى الآية">
+        <button class="rng-btn" id="rep-from" type="button">من البداية</button>
+        <button class="rng-btn" id="rep-to" type="button">لآخر السورة</button>
+      </div>
+      <div class="rp-pick" id="rp-pick" hidden>
+        <div class="rp-hd" id="rp-hd">اختر السورة والآية</div>
+        <div class="rep-row">
+          <select id="rp-surah" class="rp-sel" aria-label="السورة"></select>
+          <input id="rp-ayah" class="rng" type="text" inputmode="numeric" placeholder="الآية" aria-label="الآية">
+          <button id="rp-ok" class="pj-go" type="button">تم</button>
+        </div>
       </div>
       <div class="rep-row">
         <button class="chip" id="rep-range-btn" type="button">تكرار النطاق</button>
