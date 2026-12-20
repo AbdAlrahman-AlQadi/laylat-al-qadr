@@ -654,6 +654,68 @@
         '</li>';
     }).join('');
   }
+  function ayahImageBlob(n, a, cb) {
+    var text = ayahBody(n, a);
+    if (!text) { cb(null); return; }
+    var W = 1080, pad = 72, fs = 46, lh = fs * 1.85;
+    var cv = document.createElement('canvas');
+    var ctx = cv.getContext('2d');
+    var font = fs + 'px "Amiri Quran", "Traditional Arabic", serif';
+    var draw = function () {
+      ctx.font = font;
+      // wrap
+      var words = text.split(/\s+/), lines = [], line = '';
+      for (var i = 0; i < words.length; i++) {
+        var t = line ? line + ' ' + words[i] : words[i];
+        if (ctx.measureText(t).width > W - pad * 2 && line) { lines.push(line); line = words[i]; }
+        else line = t;
+      }
+      if (line) lines.push(line);
+      var H = pad * 2 + 110 + lines.length * lh + 90;
+      cv.width = W; cv.height = H;
+      ctx = cv.getContext('2d');
+      ctx.fillStyle = '#0b1426';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#e0be7a'; ctx.lineWidth = 4;
+      ctx.strokeRect(18, 18, W - 36, H - 36);
+      ctx.fillStyle = '#e0be7a';
+      ctx.font = '34px "Amiri Quran", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('سورة ' + surahMeta(n).name + ' — الآية ' + toAr(a), W / 2, pad + 30);
+      ctx.fillStyle = '#ece7dc';
+      ctx.font = font;
+      ctx.direction = 'rtl';
+      for (var j = 0; j < lines.length; j++) {
+        ctx.fillText(lines[j], W / 2, pad + 110 + j * lh);
+      }
+      ctx.fillStyle = '#98a5bb';
+      ctx.font = '26px "Amiri Quran", serif';
+      ctx.fillText('ليلة القدر · laylat-al-qadr.pages.dev', W / 2, H - 42);
+      try { cv.toBlob(function (b) { cb(b); }, 'image/png'); } catch (e) { cb(null); }
+    };
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load(font).then(draw).catch(draw);
+    } else draw();
+  }
+  function shareAyahImage() {
+    if (!selected) return;
+    var n = selected.n, a = selected.a;
+    ayahImageBlob(n, a, function (blob) {
+      if (!blob) { toast('مش قادر أعمل الصورة'); return; }
+      var file = new File([blob], 'ayah-' + n + '-' + a + '.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], text: ayahRef(n, a) }).catch(function () { });
+        return;
+      }
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url; link.download = file.name;
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      toast('الصورة اتحفظت');
+    });
+  }
+
   function marksExport() {
     var out = {
       app: 'laylat-al-qadr', kind: 'marks', version: 1,
@@ -864,11 +926,20 @@
     readerBody.innerHTML = '<div class="page-head"><button type="button" id="pg-prev"' + (p === 1 ? ' disabled' : '') + '>السابقة</button>' +
       '<span><b>صفحة ' + toAr(p) + '</b> / ' + toAr(604) + '</span>' +
       '<button type="button" id="pg-next"' + (p === 604 ? ' disabled' : '') + '>التالية</button></div>' +
+      '<div class="page-jump"><input id="pg-jump" type="number" min="1" max="604" inputmode="numeric" placeholder="رقم الصفحة" aria-label="اذهب إلى صفحة"><button type="button" id="pg-go">اذهب</button></div>' +
       '<div class="page-surah">سورة ' + esc(surahMeta(surahs[0]).name) + (surahs.length > 1 ? ' · ' + esc(surahMeta(surahs[1]).name) : '') + '</div>' +
       '<div id="page-body"></div>';
     var pb = $('pg-prev'), nb = $('pg-next');
     if (pb) pb.addEventListener('click', function () { renderPage(curPage - 1); });
     if (nb) nb.addEventListener('click', function () { renderPage(curPage + 1); });
+    var jg = $('pg-go'), ji = $('pg-jump');
+    if (jg && ji) {
+      jg.addEventListener('click', function () {
+        var v = parseInt(ji.value, 10);
+        if (v >= 1 && v <= 604) renderPage(v); else toast('اكتب رقم صفحة من ١ إلى ٦٠٤');
+      });
+      ji.addEventListener('keydown', function (e) { if (e.key === 'Enter') jg.click(); });
+    }
     Promise.all(surahs.map(function (n) { return fetchText(n).then(function (arr) { return arr; }).catch(function () { return null; }); }))
       .then(function (lists) {
         var byn = {};
@@ -1764,6 +1835,8 @@
     if (c && !c.hidden) c.click(); else showIndex();
   });
   setInterval(renderReminder, 60000);
+  var actImage = $('act-image');
+  if (actImage) actImage.addEventListener('click', shareAyahImage);
   var noteAdd = $('ayah-note-add');
   if (noteAdd) noteAdd.addEventListener('click', editNote);
   var khGo = $('kh-go'), khSw = $('kh-switch');

@@ -353,3 +353,6 @@ a.surah-item{text-decoration:none;color:inherit;display:flex;align-items:center;
 /* ayah notes */
 .note-row{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-strong);font-size:.82rem;line-height:1.8;white-space:pre-wrap}
 .note-add{width:100%;margin-top:10px;padding:9px;border-radius:12px;border:1px dashed var(--line-strong);background:none;color:var(--muted);font-family:inherit;font-size:.8rem}
+.page-jump{display:flex;gap:8px;margin:0 0 10px}
+.page-jump input{flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:.8rem}
+.page-jump button{padding:8px 14px;border-radius:10px;border:1px solid var(--line-strong);background:none;color:var(--text);font-family:inherit;font-size:.8rem}
