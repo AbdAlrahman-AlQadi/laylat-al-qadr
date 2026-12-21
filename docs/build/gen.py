@@ -203,8 +203,9 @@ def build_page(n):
                  ('href="app.css"', 'href="../../app.css"')]:
         body = body.replace(a, b)
     seed = json.dumps({"n": n, "ayahs": ayahs}, ensure_ascii=False, separators=(',', ':'))
-    body = body.replace('<script src="../../surahs-data.js"></script>',
-                        '<script type="application/json" id="surah-data">' + seed + '</script>\n<script src="../../surahs-data.js"></script>', 1)
+    body = re.sub(r'<script src="\.\./\.\./surahs-data\.js"[^>]*></script>',
+                  lambda m: '<script type="application/json" id="surah-data">' + seed + '</script>\n' + m.group(0),
+                  body, count=1)
     return head + body
 
 os.makedirs(f'{OUT}/surah', exist_ok=True)

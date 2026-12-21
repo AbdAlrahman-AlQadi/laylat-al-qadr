@@ -1757,7 +1757,7 @@
     readerName.textContent = 'صفحة ' + toAr(p);
     readerMeta.textContent = 'من ٦٠٤ · مصحف';
     var jz = window.__LAQ_JUZ__ ? juzOfAyah(items[0].n, items[0].a) : 0;
-    var snTxt = esc(surahMeta(surahs[0]).name) + (surahs.length > 1 ? ' · ' + esc(surahMeta(surahs[1]).name) : '');
+    var snTxt = surahs.map(function (x) { return esc(surahMeta(x).name); }).join(' · ');
     readerBody.innerHTML = '<div class="page-head"><button type="button" id="pg-prev"' + (p === 1 ? ' disabled' : '') + '>السابقة</button>' +
       '<span><b>صفحة ' + toAr(p) + '</b> / ' + toAr(604) + '</span>' +
       '<button type="button" id="pg-next"' + (p === 604 ? ' disabled' : '') + '>التالية</button></div>' +
@@ -2031,6 +2031,8 @@
     syncPlayerPad();
     if (state.audioMode === 'ayah' && !hasAyahAudio()) state.audioMode = 'surah';
     if (state.audioSurah === n && audio.src) { updatePlayerText(); return; }
+    /* لو فيه تلاوة شغالة لسورة تانية، بنسيبها تكمّل — فتح سورة للقراءة مش أمر تشغيل */
+    if (!audio.paused && audio.src && state.audioSurah && state.audioSurah !== n) { updatePlayerText(); return; }
     var wasPlaying = !audio.paused && !!audio.src;
     var a = 1;
     if (ayahMode()) a = state.positions[posKey(n) + '#a'] || 1;
@@ -2064,6 +2066,11 @@
     var bound = state.audioSurah || state.surah;
     pName.textContent = reciter().name;
     if (pSub && !bound) { pSub.hidden = true; pSub.textContent = ''; }
+    if (pSub && bound && state.playerArmed !== true) {
+      pSub.hidden = false;
+      pSub.textContent = 'دوس تشغيل عشان تسمع التلاوة';
+      return;
+    }
     var m = surahMeta(bound || 1);
     if (pSub && bound) {
       pSub.hidden = false;
@@ -2986,7 +2993,7 @@
     renderList('');
     if (ayahResults) ayahResults.hidden = true;
     try { searchEl.focus(); } catch (e) { }
-    searchEl.setAttribute('placeholder', mode === 'ayah' ? 'ابحث عن آية…' : 'ابحث باسم السورة أو رقمها…');
+    searchEl.setAttribute('placeholder', mode === 'ayah' ? 'ابحث في آيات المصحف…' : 'ابحث في السور والآيات أو برقم مثل 36:39');
     searchEl.setAttribute('data-mode', mode);
   }
   if (hsAyah) hsAyah.addEventListener('click', function () { openHomeSearch('ayah'); });
@@ -3420,7 +3427,7 @@
       var m2 = surahMeta(ref[0]);
       var pg2 = PAGES ? pageOfAyah(ref[0], ref[1]) : 0;
       return '<li><div class="dr-item" data-drgo="' + ref[0] + ':' + ref[1] + '" role="button" tabindex="0">' +
-        '<span class="dr-body"><span class="dr-nm">' + lbl + JUZ_WORDS[i] + '</span>' +
+        '<span class="dr-body"><span class="dr-nm">' + lbl + (drMode === 'juz' ? JUZ_WORDS[i] : toAr(i + 1)) + '</span>' +
         '<span class="dr-mt">' + (pg2 ? 'الصفحة ' + num(pg2) + ' - ' : '') + esc(m2.name) + ': ' + num(ref[1]) + '</span></span>' +
         '<span class="dr-num">' + num(i + 1) + '</span>' +
         '</div></li>';
