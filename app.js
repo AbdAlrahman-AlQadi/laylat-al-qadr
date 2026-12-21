@@ -768,7 +768,8 @@
       card.className = 'itf-card'; card.setAttribute('data-n', an);
       var tx = document.createElement('p');
       tx.className = 'itf-ayah';
-      tx.textContent = sp.textContent.trim();
+      // keep the same ornate ayah mark the reader uses, not a bare number
+      tx.innerHTML = sp.innerHTML;
       var body = document.createElement('div');
       body.className = 'itf-body'; body.textContent = '…';
       card.appendChild(tx); card.appendChild(body); list.appendChild(card);
