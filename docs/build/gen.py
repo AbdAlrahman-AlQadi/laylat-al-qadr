@@ -177,6 +177,7 @@ def build_page(n):
 <link rel="icon" href="../../icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="../../icons/icon-192.png">
 <link rel="stylesheet" href="../../app.css">
+<link rel="preload" href="../../fonts/amiri-quran.woff2" as="font" type="font/woff2" crossorigin>
 </head>'''
     body = BODY
     # pre-render the reader
