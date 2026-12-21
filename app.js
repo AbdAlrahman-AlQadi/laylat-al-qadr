@@ -1330,7 +1330,8 @@
     // عنصر مخفي بـ display:none بيرجع rect.top = 0 — مايصحّش نحسبه
     if (rb && !rb.hidden && rb.offsetHeight > 0) rdTop = Math.min(rdTop, rb.getBoundingClientRect().top);
     if (pcap && !pcap.hidden && pcap.offsetHeight > 0) rdTop = Math.min(rdTop, pcap.getBoundingClientRect().top);
-    // كارت المشغل عايم فوق النص: مش بياخد من ارتفاع الصفحة (بيغطي آخر سطرين وقت ما يكون مفتوح)
+    // الكارت العايم: بنحجز مساحته وقت ما يكون مفتوح عشان ما يغطيش أي حرف
+    if (pl && !pl.hidden && pl.offsetHeight > 0) rdTop = Math.min(rdTop, pl.getBoundingClientRect().top);
     var bottom = window.innerHeight - rdTop + 10;
     if (!bar || bar.offsetHeight < 20) { setTimeout(fitPage, 150); return; }
     var top0 = sheet ? sheet.getBoundingClientRect().top : (bar.offsetHeight + 6);
@@ -1441,8 +1442,7 @@
       '<div class="pg-sheet">' +
         '<div class="pg-hd"><span class="pg-juz">الجزء ' + JUZ_WORDS[jz - 1] + '</span><span class="pg-sn">' + snTxt + '</span></div>' +
         '<div id="page-body"></div>' +
-        '<div class="pg-ft' + (p % 2 === 0 ? ' pg-ft-l' : '') + '"><span class="pg-box">الحزب ' + toAr(hizbOfAyah(items[0].n, items[0].a)) + '</span>' +
-          '<span class="pg-box pg-num">' + toAr(p) + '</span></div>' +
+        pillsHTML(items[0].n, items[0].a, p) +
       '</div>';
     var pb = $('pg-prev'), nb = $('pg-next');
     if (pb) pb.addEventListener('click', function () { renderPage(curPage - 1); });
@@ -2828,6 +2828,22 @@
         '<span class="dr-pie q' + q + '">' + num(hizb) + '</span>' +
         '</div></li>';
     }).join('');
+  }
+  function rubOfAyah(n, a) {
+    var arr = window.__LAQ_RUB__ || [], best = 1;
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i][0] < n || (arr[i][0] === n && arr[i][1] <= a)) best = i + 1; else break;
+    }
+    return best;
+  }
+  function pillsHTML(n, ayah, p) {
+    var rub = rubOfAyah(n, ayah), hizb = Math.ceil(rub / 4), q = ((rub - 1) % 4) + 1;
+    var fl = '<svg class="pg-fl" viewBox="0 0 16 14" aria-hidden="true"><path d="M3 11c3.4 0 5-1.8 5-4S6.4 3 3 3" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><path d="M5.5 11c2 0 3-1 3-2.4S7.5 6 5.5 6" fill="none" stroke="currentColor" stroke-width=".8" stroke-linecap="round" opacity=".7"/></svg>';
+    var flr = fl.replace('class="pg-fl"', 'class="pg-fl pg-fl-r"');
+    return '<div class="pg-ft' + (p % 2 === 0 ? ' pg-ft-l' : '') + '">' +
+      '<span class="pg-pill">' + fl + '<b class="pg-num">' + toAr(p) + '</b>' + flr + '</span>' +
+      '<span class="pg-pill">' + fl + '<b class="pg-hz">الحزب ' + toAr(hizb) + ' · ' + toAr(q) + '/٤</b>' + flr + '</span>' +
+      '</div>';
   }
   function surahBanner(n) {
     var nm = surahMeta(n).name, W = 344, H = 44, cx1 = 22, cx2 = W - 22;
