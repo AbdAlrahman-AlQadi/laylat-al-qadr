@@ -2648,6 +2648,11 @@
     }, 260);
   }
   var SEC_TITLE = { 'مرتل': 'تلاوات مرتلة', 'مجود': 'تلاوات مجودة', 'معلم': 'المصحف المعلم' };
+  function countWord(n) {
+    if (n === 1) return 'قارئ';
+    if (n === 2) return 'قارئان';
+    return (n >= 3 && n <= 10) ? 'قرّاء' : 'قارئًا';
+  }
   function renderReciters() {
     var order = [], groups = {};
     RECITERS.forEach(function (r) {
@@ -2657,7 +2662,7 @@
     });
     var html = '';
     order.forEach(function (k) {
-      html += '<div class="rec-sec"><span>' + esc(SEC_TITLE[k] || k) + '</span><span class="rec-sec-n">' + toAr(groups[k].length) + '</span></div>';
+      html += '<div class="rec-sec"><span>' + esc(SEC_TITLE[k] || k) + '</span><span class="rec-sec-n">' + toAr(groups[k].length) + ' ' + countWord(groups[k].length) + '</span></div>';
       html += groups[k].map(function (r) {
         var sel = r.id === state.reciter;
         return '<div class="rec-row" role="radio" tabindex="0" aria-checked="' + sel + '" data-rid="' + r.id + '">' +

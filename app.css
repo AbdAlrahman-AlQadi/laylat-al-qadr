@@ -492,7 +492,7 @@ body.pagemode .ayah.kh{box-shadow:none;background:none}
 
 /* ---------- شاشة اختيار القارئ ---------- */
 .rec-sec{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.72rem;color:var(--gold);padding:14px 12px 6px;letter-spacing:.02em}
-.rec-sec-n{color:var(--muted);font-size:.68rem}
+.rec-sec-n{color:var(--muted);font-size:.72rem;font-variant-numeric:tabular-nums}
 .rec-row .rr-ed{display:block;margin-top:3px;color:var(--muted);font-size:.7rem}
 .rec-row .rr-ph{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--muted);background:transparent;border:0;padding:0}
 .rec-row .rr-ph:active{background:var(--surface-2);color:var(--gold)}
