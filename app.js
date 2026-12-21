@@ -2756,6 +2756,55 @@
     });
   })();
 
+  /* ---------- كارت آية اليوم (spec 15) ---------- */
+  (function dayCard() {
+    var card = $('daycard'), dateEl = $('dc-date'), showBtn = $('dc-show'),
+        body = $('dc-body'), ayEl = $('dc-ayah'), openBtn = $('dc-open'), shareBtn = $('dc-share');
+    if (!card) return;
+    // a fixed rotation of well-known ayahs; the day index picks one, so it changes daily and never at random
+    var DAYS = [[2,255],[3,190],[94,5],[65,3],[39,53],[13,28],[25,74],[3,139],[2,152],[51,56],
+                [36,82],[55,13],[17,82],[24,35],[16,97],[2,286],[18,10],[29,69],[41,34],[57,4],
+                [59,22],[67,2],[76,9],[89,27],[93,5],[103,3],[109,6],[112,1],[114,1],[1,6]];
+    function dayIndex() {
+      var d = new Date();
+      var start = new Date(d.getFullYear(), 0, 0);
+      var n = Math.floor((d - start) / 86400000) + d.getFullYear() * 0;
+      return n % DAYS.length;
+    }
+    function fmtDates() {
+      var d = new Date();
+      var ar = 'ar-EG';
+      var greg = '';
+      var hij = '';
+      try { greg = new Intl.DateTimeFormat(ar, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch (e) { greg = d.toDateString(); }
+      try {
+        hij = new Intl.DateTimeFormat(ar + '-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+        if (!/هـ/.test(hij)) hij += ' هـ';
+      } catch (e) { hij = ''; }
+      dateEl.textContent = (hij ? hij + ' · ' : '') + greg;
+    }
+    var ref = DAYS[dayIndex()];
+    var loaded = false;
+    fmtDates();
+    showBtn.addEventListener('click', function () {
+      if (loaded) { body.hidden = false; showBtn.hidden = true; return; }
+      showBtn.textContent = 'جارٍ التحميل…';
+      loadAllText().then(function (T) {
+        var arr = T[ref[0]] || [];
+        ayEl.textContent = '﴿' + (arr[ref[1] - 1] || '') + '﴾';
+        body.hidden = false; showBtn.hidden = true; loaded = true;
+      }).catch(function () {
+        showBtn.textContent = 'محتاج نت مرة واحدة';
+      });
+    });
+    if (openBtn) openBtn.addEventListener('click', function () { location.hash = '#/surah/' + ref[0]; setTimeout(function () { gotoAyah(ref[0], ref[1]); }, 400); });
+    if (shareBtn) shareBtn.addEventListener('click', function () {
+      var t = ayEl.textContent + '\n' + ayahRef(ref[0], ref[1]) + '\n' + surahUrl(ref[0]) + '?a=' + ref[1];
+      if (navigator.share) navigator.share({ text: t }).catch(function () { });
+      else copyText(t).then(function () { toast('اتنسخ'); });
+    });
+  })();
+
   (function fontFaceAndGap() {
     var ffBox = $('font-face'), gapBox = $('ayah-gap');
     function applyFF(v) {
@@ -3786,7 +3835,7 @@
 
   /* ---------- bottom tabs ---------- */
   var TAB_SEL = {
-    surah: '.home-head, .home-search, .hstrip, .cont-card, #rem-banner, #offline-row, .segbar, #surah-list, #no-results, #ayah-results, .index-foot',
+    surah: '.home-head, .home-search, .hstrip, .daycard, .cont-card, #rem-banner, #offline-row, .segbar, #surah-list, #no-results, #ayah-results, .index-foot',
     khatmah: '#kh-card, .row3',
     marks: '#marks',
     favs: '#favs',

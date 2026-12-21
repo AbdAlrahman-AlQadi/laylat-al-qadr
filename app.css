@@ -877,3 +877,16 @@ html[data-ff="clear"] .mushaf,html[data-ff="clear"] .ayah-mark,html[data-ff="cle
 html[data-ff="clear"] .ayah-prev{font-family:system-ui,'Segoe UI',Tahoma,sans-serif}
 html[data-gap="1"] .mushaf{line-height:2.32}
 html[data-gap="2"] .mushaf{line-height:2.6}
+
+/* ---- daily ayah card (spec 15) ---- */
+.daycard{margin:10px 14px 12px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.daycard[hidden]{display:none}
+.dc-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.dc-t{color:var(--gold);font-weight:700;font-size:.86rem}
+.dc-date{color:var(--muted);font-size:.72rem;text-align:left;line-height:1.6}
+.dc-show{width:100%;min-height:44px;border-radius:14px;border:1px solid var(--line-strong);background:var(--surface-2);
+  color:var(--text);font-family:inherit;font-size:.82rem}
+.dc-ayah{font-family:'Amiri Quran',serif;font-size:calc(var(--mushaf) * .86);line-height:2.05;text-align:center;margin:6px 0 10px}
+.dc-acts{display:flex;gap:8px}
+.dc-b{flex:1;min-height:44px;border-radius:14px;border:1px solid var(--line-strong);background:var(--surface-2);
+  color:var(--text);font-family:inherit;font-size:.8rem}
