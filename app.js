@@ -164,8 +164,11 @@
   /* ---------- theme + font ---------- */
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', state.theme);
+    var bg = state.theme === 'dark' ? '#0b1426' : '#f8f4ea';
+    /* لون الخلفية على <html> كمان عشان أول فريم يطلع بلون الثيم الصح */
+    try { document.documentElement.style.backgroundColor = bg; } catch (e) { }
     var m = document.querySelector('meta[name=theme-color]');
-    if (m) m.setAttribute('content', state.theme === 'dark' ? '#070b16' : '#f8f4ea');
+    if (m) m.setAttribute('content', bg);
     if (themeSwitch) themeSwitch.setAttribute('aria-checked', state.theme === 'dark' ? 'true' : 'false');
   }
   function applyFont() {

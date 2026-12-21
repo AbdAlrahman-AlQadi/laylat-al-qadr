@@ -7,8 +7,8 @@
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{
-  --bg:#000000;
-  --bg-2:#0b1426;
+  --bg:#0b1426;
+  --bg-2:#0d1930;
   --surface:#101a2e;
   --card:#101a2e;
   --surface-2:#16213a;
