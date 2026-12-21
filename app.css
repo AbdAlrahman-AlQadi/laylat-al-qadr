@@ -763,7 +763,7 @@ body.pagemode:has(#player:not([hidden])) .pg-ft{visibility:hidden}
 
 /* ---- بانر السورة: SVG بزخرفة (قالب واحد لكل السور) ---- */
 .pg-banner{position:relative;display:block;margin:10px 0 4px;height:46px;color:var(--gold)}
-.pg-banner svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pg-banner > svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pg-banner-t{position:absolute;inset:0;display:grid;place-items:center;font-family:'Amiri Quran','Amiri',serif;
   font-size:.98rem;color:var(--gold);letter-spacing:.02em;padding-top:2px}
 .pg-ft.pg-ft-l{justify-content:flex-end}
@@ -781,3 +781,6 @@ body.pagemode:has(#player:not([hidden])) .pg-ft{visibility:hidden}
 
 .pg-ft .pg-pill:first-child .pg-fl-r{display:none}
 .pg-ft .pg-pill:last-child .pg-fl{display:none}
+
+.pg-banner-t.has-svg{display:flex;align-items:center;justify-content:center;padding:0 26px}
+.pg-banner-t.has-svg svg{color:var(--gold);position:static;inset:auto}

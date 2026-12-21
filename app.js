@@ -1348,7 +1348,7 @@
     if (!availH) { setTimeout(fitPage, 120); return; }
     body.classList.add('fit');
     var pad = 8, room = Math.max(120, availH - pad);
-    var lhBase = fs * 2.05, lhCap = lhBase, lhFloor = fs * 1.45;
+    var lhBase = fs * 2.05, lhCap = fs * 7, lhFloor = fs * 1.45;
     body.style.setProperty('font-size', fs + 'px');
     body.style.setProperty('line-height', '2.05');
     body.style.setProperty('padding-top', '0px');
@@ -1367,7 +1367,6 @@
       body.style.setProperty('line-height', (lhPx / fs).toFixed(3));
       used = pageH(fs);
     }
-    if (used < room - 40) body.style.setProperty('padding-top', Math.round((room - used) / 2) + 'px');
     body.classList.toggle('pg-ov', used > room + 3);
     body.setAttribute('data-fill', String(Math.round((used / availH) * 1000) / 10));
     body.setAttribute('data-fs', String(fs));
@@ -1486,7 +1485,15 @@
             ' <span class="anum">' + '\u06DD' + toAr(it.a) + '</span></span> ';
         });
         var body = $('page-body');
-        if (body) { body.innerHTML = html; setTimeout(fitPage, 280); setTimeout(fitPage, 700); setTimeout(fitPage, 1400); }
+        if (body) {
+          body.innerHTML = html;
+          var slots = body.querySelectorAll('.pg-banner-t[data-sn]');
+          for (var si = 0; si < slots.length; si++) {
+            var snn = slots[si].getAttribute('data-sn');
+            if (NAME_CACHE[snn]) paintName(slots[si], NAME_CACHE[snn]); else loadSurahName(+snn);
+          }
+          setTimeout(fitPage, 280); setTimeout(fitPage, 700); setTimeout(fitPage, 1400);
+        }
         state.cur = { n: items[0].n, arr: byn[items[0].n], page: p };
         state.surah = items[0].n;
         var target = opts.goto || 0;
@@ -2829,6 +2836,30 @@
         '</div></li>';
     }).join('');
   }
+  var NAME_CACHE = {};
+  function loadSurahName(n) {
+    if (NAME_CACHE[n] !== undefined) return;
+    NAME_CACHE[n] = null;
+    var url = BASEURL + 'names/surah-' + ('00' + n).slice(-3) + '.svg';
+    fetch(url).then(function (r) { return r.ok ? r.text() : null; }).then(function (svg) {
+      if (!svg) return;
+      var clean = svg.replace(/<!--[\s\S]*?-->/g, '').replace(/<title>[\s\S]*?<\/title>/g, '');
+      NAME_CACHE[n] = clean;
+      var slots = document.querySelectorAll('.pg-banner-t[data-sn="' + n + '"]');
+      for (var i = 0; i < slots.length; i++) paintName(slots[i], clean);
+    }).catch(function () { });
+  }
+  function paintName(slot, svg) {
+    slot.classList.add('has-svg');
+    slot.innerHTML = svg;
+    var el = slot.querySelector('svg');
+    if (el) {
+      el.removeAttribute('width'); el.removeAttribute('height');
+      el.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      el.style.height = '30px'; el.style.width = 'auto'; el.style.maxWidth = '100%'; el.style.display = 'block';
+      el.style.fill = 'currentColor';
+    }
+  }
   function rubOfAyah(n, a) {
     var arr = window.__LAQ_RUB__ || [], best = 1;
     for (var i = 0; i < arr.length; i++) {
@@ -2851,12 +2882,11 @@
       var s = '<rect x="' + (cx - 11) + '" y="11" width="22" height="22" fill="none" stroke="currentColor" stroke-width="0.8"/>' +
               '<rect x="' + (cx - 8) + '" y="14" width="16" height="16" fill="none" stroke="currentColor" stroke-width="0.55"/>';
       for (var i = 0; i < 8; i++) {
-        var ang = i * Math.PI / 4;
-        s += '<line x1="' + (cx + Math.cos(ang) * 2.1).toFixed(1) + '" y1="' + (22 + Math.sin(ang) * 2.1).toFixed(1) +
-             '" x2="' + (cx + Math.cos(ang) * 6.3).toFixed(1) + '" y2="' + (22 + Math.sin(ang) * 6.3).toFixed(1) +
-             '" stroke="currentColor" stroke-width="0.85"/>';
+        s += '<ellipse cx="' + cx + '" cy="16.4" rx="2.15" ry="4.1" transform="rotate(' + (i * 45) + ' ' + cx + ' 22)" ' +
+             'fill="none" stroke="currentColor" stroke-width="0.7"/>';
       }
-      return s + '<circle cx="' + cx + '" cy="22" r="1.5" fill="currentColor"/>';
+      s += '<circle cx="' + cx + '" cy="22" r="1.9" fill="none" stroke="currentColor" stroke-width="0.7"/>';
+      return s + '<circle cx="' + cx + '" cy="22" r="0.9" fill="currentColor"/>';
     }
     function scroll(x, dir) {
       return '<path d="M' + x + ' 22 q' + (7 * dir) + ' -9 ' + (14 * dir) + ' 0 q' + (7 * dir) + ' 9 ' + (14 * dir) + ' 0" ' +
@@ -2869,10 +2899,10 @@
         '<rect x="4.5" y="4.5" width="' + (W - 9) + '" height="' + (H - 9) + '" rx="2" fill="none" stroke="currentColor" stroke-width="0.75" opacity=".7"/>' +
         medallion(cx1) + medallion(cx2) +
         scroll(40, 1) + scroll(W - 70, 1) +
-        '<path d="M88 8 h168 a4 4 0 0 1 4 4 v20 a4 4 0 0 1 -4 4 h-168 a4 4 0 0 1 -4 -4 v-20 a4 4 0 0 1 4 -4 z" ' +
-          'fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="0.7"/>' +
+        '<path d="M96 9 H248 L254 22 L248 35 H96 L90 22 Z" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="0.8"/>' +
+        '<path d="M99 12.5 H245 L249.5 22 L245 31.5 H99 L94.5 22 Z" fill="none" stroke="currentColor" stroke-width="0.45" opacity=".55"/>' +
       '</svg>' +
-      '<span class="pg-banner-t">سُورَةُ ' + esc(nm) + '</span></div>';
+      '<span class="pg-banner-t" data-sn="' + n + '">سُورَةُ ' + esc(nm) + '</span></div>';
   }
   function hizbOfAyah(n, a) {
     var D = window.__LAQ_JUZ__ || {}, arr = D.hizb || [], best = 1;
