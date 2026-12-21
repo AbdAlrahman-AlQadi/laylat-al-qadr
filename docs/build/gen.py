@@ -42,6 +42,13 @@ def norm(s):
     s = re.sub(r'[أإآ]', 'ا', s)
     return re.sub(r'\s+', ' ', s).strip().lower()
 
+
+def ayah_word(n):
+    if n == 1: return 'آية واحدة'
+    if n == 2: return 'آيتان'
+    if 3 <= n <= 10: return toAr(n) + ' آيات'
+    return toAr(n) + ' آية'
+
 BASMALA = norm('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ')
 def strip_basmala(t):
     w = t.split()
@@ -51,7 +58,7 @@ def strip_basmala(t):
 
 def reader_html(n, ayahs):
     m = SURAHS[n-1]
-    out = ['<div class="surah-head"><h2>سورة %s</h2><div class="sm">%s · %s آية</div></div>' % (esc(m['name']), esc(m['type']), toAr(len(ayahs)))]
+    out = ['<div class="surah-head"><h2>سورة %s</h2><div class="sm">%s · %s</div></div>' % (esc(m['name']), esc(m['type']), ayah_word(len(ayahs)))]
     if n not in (1, 9):
         out.append('<div class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ الرَّحِيمِ</div>')
     out.append('<p class="mushaf">')
@@ -97,7 +104,7 @@ def make_og(n, name, ayah_count):
     fl = ImageFont.truetype(FONT_L, 24)
     d.text((W//2, 300), 'سورة ' + name, font=fb, fill=(236, 231, 220), anchor='mm', direction='rtl', language='ar')
     d.line([(W//2-120, 372), (W//2+120, 372)], fill=gold, width=2)
-    d.text((W//2, 424), '%s آية · %s' % (toAr(ayah_count), 'مكية' if SURAHS[n-1]['type'] == 'مكية' else 'مدنية'), font=fs, fill=gold, anchor='mm', direction='rtl', language='ar')
+    d.text((W//2, 424), '%s · %s' % (ayah_word(ayah_count), 'مكية' if SURAHS[n-1]['type'] == 'مكية' else 'مدنية'), font=fs, fill=gold, anchor='mm', direction='rtl', language='ar')
     d.text((W//2, 556), 'laylat-al-qadr.pages.dev', font=fl, fill=(150, 160, 178), anchor='mm')
     im.save(f'{OUT}/og/surah-{n}.jpg', 'JPEG', quality=84, optimize=True)
 
@@ -110,8 +117,8 @@ def build_page(n):
     ayahs = TEXT[str(n)]
     title = 'سورة %s — المصحف · ليلة القدر' % m['name']
     first = strip_basmala(ayahs[0]) if n not in (1, 9) else ayahs[0]
-    desc = ('سورة %s (%s، %s آية) بالرسم العثماني: %s… اقرأ واستمع بتلاوة %s قارئًا، مع التفسير والبحث — ويعمل أوفلاين.'
-            % (m['name'], m['type'], toAr(len(ayahs)), first[:110], toAr(RECITER_COUNT)))
+    desc = ('سورة %s (%s، %s) بالرسم العثماني: %s… اقرأ واستمع بتلاوة %s قارئًا، مع التفسير والبحث — ويعمل أوفلاين.'
+            % (m['name'], m['type'], ayah_word(len(ayahs)), first[:110], toAr(RECITER_COUNT)))
     desc = re.sub(r'\s+', ' ', desc)[:300]
     url = '%s/surah/%d/' % (BASE, n)
     img = '%s/og/surah-%d.jpg' % (BASE, n)
@@ -176,7 +183,7 @@ def build_page(n):
     body = body.replace('<section id="view-surah" class="view" hidden>', '<section id="view-surah" class="view">', 1)
     body = body.replace('<div id="reader-body"></div>', '<div id="reader-body">' + reader_html(n, ayahs) + '</div>', 1)
     body = body.replace('<b id="reader-name">—</b>', '<b id="reader-name">سورة %s</b>' % esc(m['name']), 1)
-    body = body.replace('<small id="reader-meta"></small>', '<small id="reader-meta">%s · %s آية</small>' % (esc(m['type']), toAr(len(ayahs))), 1)
+    body = body.replace('<small id="reader-meta"></small>', '<small id="reader-meta">%s · %s آية</small>' % (esc(m['type']), ayah_word(len(ayahs))), 1)
     # absolute asset paths for nested folder
     for a, b in [('src="surahs-data.js"', 'src="../../surahs-data.js"'), ('src="qadr-data.js"', 'src="../../qadr-data.js"'),
                  ('src="juz-data.js"', 'src="../../juz-data.js"'), ('src="app.js"', 'src="../../app.js"'),

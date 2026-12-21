@@ -418,7 +418,7 @@
     if (!khatmah && khAuto) khSet(n, 1);
     var m = surahMeta(n);
     var html = '<div class="surah-head"><h2>سورة ' + esc(m.name) + '</h2><div class="sm">' +
-      esc(m.type) + ' · ' + toAr(ayahs.length) + ' آية</div></div>';
+      esc(m.type) + ' · ' + ayahWord(ayahs.length) + '</div></div>';
     if (n !== 1 && n !== 9) {
       html += '<div class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
     }
@@ -454,7 +454,7 @@
     viewSurah.hidden = false;
     showReaderChrome();
     readerName.textContent = 'سورة ' + m.name;
-    readerMeta.textContent = m.type + ' · ' + toAr(m.ayahs) + ' آية';
+    readerMeta.textContent = m.type + ' · ' + ayahWord(m.ayahs);
     document.title = 'سورة ' + m.name + ' · ليلة القدر';
     if (!(STATIC_SURAH === n && !location.hash) && location.hash !== '#/surah/' + n) {
       try { location.hash = '#/surah/' + n; } catch (e) { }
@@ -1819,6 +1819,13 @@
     btnPlay.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
     updateFab();
   }
+  var fabT = null;
+  window.addEventListener('scroll', function () {
+    if (!fab || fab.hidden) return;
+    fab.classList.add('fab-hide');
+    clearTimeout(fabT);
+    fabT = setTimeout(function () { fab.classList.remove('fab-hide'); }, 300);
+  }, { passive: true });
   function updateFab() {
     if (!fab) return;
     var show = state.playerCollapsed && !!state.audioSurah && !!(audio && audio.src) && (!audio.paused || audio.currentTime > 0);
@@ -2480,7 +2487,7 @@
       var d = store.get(surahDlKey(rid, n), null);
       html += '<div class="rs-row" data-n="' + n + '">' +
         '<span class="rs-n">' + num(n) + '</span>' +
-        '<span class="rs-t">' + esc(m.name) + '<span class="rs-meta"> · ' + num(m.ayahs) + ' آية · ' + esc(m.type) + '</span></span>' +
+        '<span class="rs-t">' + esc(m.name) + '<span class="rs-meta"> · ' + ayahWord(m.ayahs) + ' · ' + esc(m.type) + '</span></span>' +
         '<button class="rs-dl' + (d ? ' done' : '') + '" type="button" data-rsdl="' + n + '" aria-label="' + (d ? 'امسح تنزيل ' : 'نزّل ') + esc(m.name) + '">' +
         (d ? ICON.tick : ICON.cloudDown) + '</button>' +
         '</div>';
