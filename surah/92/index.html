@@ -82,42 +82,67 @@
 
 <section id="view-index" class="view" hidden>
   <div class="wrap">
-    <header class="hero">
-      <svg class="moon" viewBox="0 0 64 64" aria-hidden="true">
-        <defs>
-          <linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#f4dfb3"/><stop offset="1" stop-color="#d6ad62"/>
-          </linearGradient>
-        </defs>
-        <path d="M39.8 7.6a24.2 24.2 0 1 0 16.4 34.9A19.2 19.2 0 0 1 39.8 7.6z" fill="url(#mg)"/>
-        <path d="M49.4 13.2l1.7 4.2 4.2 1.7-4.2 1.7-1.7 4.2-1.7-4.2-4.2-1.7 4.2-1.7z" fill="#e8c885" opacity=".95"/>
-      </svg>
-      <h1>ليلة القدر</h1>
-      <p>المصحف الشريف · قراءة واستماع</p>
-      <div class="rule" aria-hidden="true"></div>
+    <header class="home-head">
+      <div class="hh-side hh-side-r">
+        <button id="hh-back" class="hh-ic hh-back" type="button" aria-label="رجوع">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <h1 class="hh-t">ليلة القدر</h1>
+      <div class="hh-side hh-side-l">
+      <button id="hh-filter" class="hh-ic" type="button" aria-label="بحث وفلتر">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+      </button>
+      <button id="hh-book" class="hh-ic" type="button" aria-label="المفضلة">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/></svg>
+      </button>
+      </div>
     </header>
+
+    <div class="home-search">
+      <button id="hs-ayah" class="hs-pill hs-ayah" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <span>ابحث عن آية</span>
+      </button>
+      <button id="hs-surah" class="hs-pill hs-surah" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <span>ابحث عن السور…</span>
+      </button>
+    </div>
+
+    <div class="hstrip">
+      <button id="qadr-btn" class="chip" type="button">
+        <svg class="ch-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg>
+        <span class="ch-t">دعاء</span>
+      </button>
+      <button id="wird" class="chip" type="button">
+        <svg class="ch-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 5.5h7a2 2 0 0 1 2 2v11a2.6 2.6 0 0 0-2-1H4z"/><path d="M20 5.5h-7a2 2 0 0 0-2 2v11a2.6 2.6 0 0 1 2-1h7z"/></svg>
+        <span class="ch-t">ورد اليوم</span>
+        <span class="ch-v" id="wird-count">—</span>
+        <span class="w-bar" hidden><i id="wird-fill"></i></span>
+      </button>
+      <button id="offline-row" class="chip chip-net" type="button" aria-label="التحميل للاستخدام من غير نت">
+        <svg class="ch-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10l4 4 4-4"/><path d="M5 19h14"/></svg>
+        <span class="of-l">بدون نت</span>
+        <span class="of-s" id="offline-row-state">جارٍ الفحص…</span>
+      </button>
+    </div>
+
+    <button id="continue" class="cont-card" type="button" hidden>
+      <span class="cc-body">
+        <span class="cc-l">متابعة القراءة</span>
+        <span class="cc-t" id="continue-title">—</span>
+        <span class="cc-a" id="continue-ayah"></span>
+      </span>
+      <svg class="cc-ar" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>
+    </button>
 
     <div id="rem-banner" class="rem-banner" hidden>
       <span class="rb-t" id="rem-text">وقت الورد — لسه ما قريتش النهاردة</span>
       <button class="rb-b" id="rem-go" type="button">اقرأ</button>
     </div>
 
-    <div class="row3">
-      <button id="continue" class="mini m-cont" type="button" hidden>
-        <span class="m-l">متابعة</span>
-        <span class="m-t" id="continue-title">—</span>
-        <span class="m-s" id="continue-ayah"></span>
-      </button>
-      <button id="qadr-btn" class="mini m-qadr" type="button">
-        <span class="m-l">دعاء</span>
-        <span class="m-ic" aria-hidden="true">☾</span>
-      </button>
-      <button id="wird" class="mini m-wird" type="button">
-        <span class="m-l">ورد اليوم</span>
-        <span class="m-c" id="wird-count">—</span>
-        <span class="w-bar"><i id="wird-fill"></i></span>
-      </button>
-    </div>
+    
 
     <div id="kh-card" class="kh-card" hidden>
       <div class="kh-empty" id="kh-empty">
@@ -182,12 +207,8 @@
       <p id="notes-empty" class="empty" hidden>لا توجد ملاحظات</p>
     </div>
 
-    <button id="offline-row" class="offline-row" type="button" aria-label="التحميل للاستخدام من غير نت">
-      <span class="of-l">القراءة من غير نت</span>
-      <span class="of-s" id="offline-row-state">جارٍ الفحص…</span>
-    </button>
 
-    <div class="searchwrap">
+    <div class="searchwrap" hidden>
       <div class="searchbox">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
         <input id="search" type="search" placeholder="ابحث باسم السورة أو رقمها…" aria-label="ابحث عن سورة" autocomplete="off" spellcheck="false">
@@ -504,7 +525,7 @@
 <section id="rec-screen" class="rec-screen" hidden role="dialog" aria-modal="true" aria-label="سور القارئ">
   <div class="rs-head">
     <button class="iconbtn rs-back" id="rs-back" type="button" aria-label="رجوع">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
     <h3 id="rs-name">القارئ</h3>
   </div>

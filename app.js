@@ -97,6 +97,12 @@
     return t;
   }
   function reciter() { return RECITERS.filter(function (r) { return r.id === state.reciter; })[0] || RECITERS[0]; }
+  function ayahWord(n) {
+    if (n === 1) return 'آية واحدة';
+    if (n === 2) return 'آيتان';
+    if (n >= 3 && n <= 10) return toAr(n) + ' آيات';
+    return toAr(n) + ' آية';
+  }
   function surahMeta(n) { return SURAHS[n - 1] || { n: n, name: 'سورة ' + n, ayahs: 0, type: '' }; }
 
   /* ---------- elements ---------- */
@@ -240,16 +246,50 @@
     if (idxMode === 'juz' || idxMode === 'hizb' || idxMode === 'rub') { renderJuzList(idxMode); return; }
     var query = norm(q || '');
     var out = [];
+    if (!query) {
+      for (var jz = 1; jz <= 30; jz++) {
+        var items = [], i2;
+        for (i2 = 0; i2 < SURAHS.length; i2++) {
+          var q0 = SURAHS[i2];
+          if ((q0.jz || 1) <= jz && (q0.jz2 || q0.jz || 1) >= jz) items.push(q0);
+        }
+        if (!items.length) continue;
+        var starter = items[0];
+        var jp0 = JUZP[jz - 1] || 0;
+        out.push('<li class="jz-head"><span class="jz-b">الجزء ' + JUZ_WORDS[jz - 1] + '</span><span class="jz-t">' + esc(starter.name) + (jp0 ? ' · ص. ' + toAr(jp0) : '') + '</span></li>');
+        for (i2 = 0; i2 < items.length; i2++) {
+          var q = items[i2];
+          var pgT = q.p1 ? (q.p1 === q.p2 ? 'ص. ' + toAr(q.p1) : 'ص. ' + toAr(q.p1) + '–' + toAr(q.p2)) : '';
+          if ((q.jz || 1) === jz) {
+            out.push('<li><a class="surah-card" href="surah/' + q.n + '/" data-n="' + q.n + '">' +
+              '<span class="sc-num">' + toAr(q.n) + '</span>' +
+              '<span class="sc-name" data-sn="' + q.n + '">' + esc(q.name) + '</span>' +
+              '<span class="sc-meta">' + esc(q.type) + ' · ' + ayahWord(q.ayahs) + (pgT ? ' · ' + pgT : '') + '</span>' +
+              '</a></li>');
+          } else {
+            out.push('<li><a class="surah-card surah-cont" href="surah/' + q.n + '/" data-n="' + q.n + '">' +
+              '<span class="sc-cont-b">تابع</span>' +
+              '<span class="sc-name">' + esc(q.name) + '</span>' +
+              '<span class="sc-meta">بقية السورة في هذا الجزء</span>' +
+              '</a></li>');
+          }
+        }
+      }
+      listEl.innerHTML = out.join('');
+      noRes.hidden = true;
+      return;
+    }
     for (var i = 0; i < SURAHS.length; i++) {
       var s = SURAHS[i];
       var hit = !query || norm(s.name).indexOf(query) > -1 || norm(s.en).indexOf(query) > -1 || String(s.n) === query || norm(s.tr).indexOf(query) > -1;
       if (!hit) continue;
+      var p1 = s.p1 || 0, p2 = s.p2 || 0;
+      var pgTxt = p1 ? (p1 === p2 ? 'ص. ' + toAr(p1) : 'ص. ' + toAr(p1) + '–' + toAr(p2)) : '';
       out.push(
-        '<li><a class="surah-item" href="surah/' + s.n + '/" data-n="' + s.n + '">' +
-          '<span class="num">' + toAr(s.n) + '</span>' +
-          '<span class="body"><span class="nm">' + esc(s.name) + '</span>' +
-          '<span class="mt">' + esc(s.type) + ' · ' + toAr(s.ayahs) + ' آية</span></span>' +
-          '<button class="play" data-play="' + s.n + '" aria-label="تشغيل سورة ' + esc(s.name) + '">' + ICON.playSm + '</button>' +
+        '<li><a class="surah-card" href="surah/' + s.n + '/" data-n="' + s.n + '">' +
+          '<span class="sc-num">' + toAr(s.n) + '</span>' +
+          '<span class="sc-name" data-sn="' + s.n + '">' + esc(s.name) + '</span>' +
+          '<span class="sc-meta">' + esc(s.type) + ' · ' + ayahWord(s.ayahs) + (pgTxt ? ' · ' + pgTxt : '') + '</span>' +
         '</a></li>'
       );
     }
@@ -259,13 +299,17 @@
 
   function renderContinue() {
     if (!state.last || !state.last.n) { contEl.hidden = true; return; }
-    var m = surahMeta(state.last.n);
-    contTitle.textContent = 'سورة ' + m.name;
-    if (contAyah) contAyah.textContent = 'الآية ' + num(state.last.ayah || 1);
     contEl.hidden = false;
+    var m = surahMeta(state.last.n);
+    var pg = PAGES ? pageOfAyah(state.last.n, state.last.ayah || 1) : (m.p1 || 0);
+    contTitle.textContent = m.name;
+    if (contAyah) contAyah.textContent = (pg ? 'صفحة ' + toAr(pg) + ' · ' : '') + 'الآية ' + num(state.last.ayah || 1);
   }
 
   function showIndex() {
+    if (state.audioSurah) { state.playerCollapsed = true; playerEl.hidden = true; updateFab(); }
+    var rc = document.querySelectorAll('.rdbar, .pcap');
+    for (var ri = 0; ri < rc.length; ri++) rc[ri].style.display = 'none';
     viewIndex.hidden = false;
     viewSurah.hidden = true;
     if (viewQadr) viewQadr.hidden = true;
@@ -375,6 +419,10 @@
     }
   }
 
+  function showReaderChrome() {
+    var rc = document.querySelectorAll('.rdbar, .pcap');
+    for (var ri = 0; ri < rc.length; ri++) rc[ri].style.display = '';
+  }
   function openSurah(n, opts) {
     opts = opts || {};
     if (!n || n < 1 || n > 114) { showIndex(); return; }
@@ -382,6 +430,7 @@
     var m = surahMeta(n);
     viewIndex.hidden = true;
     viewSurah.hidden = false;
+    showReaderChrome();
     readerName.textContent = 'سورة ' + m.name;
     readerMeta.textContent = m.type + ' · ' + toAr(m.ayahs) + ' آية';
     document.title = 'سورة ' + m.name + ' · ليلة القدر';
@@ -1750,7 +1799,8 @@
   }
   function updateFab() {
     if (!fab) return;
-    var show = state.playerCollapsed && !!state.audioSurah;
+    var show = state.playerCollapsed && !!state.audioSurah && !!(audio && audio.src) && (!audio.paused || audio.currentTime > 0);
+    document.body.classList.toggle('has-fab', show);
     fab.hidden = !show;
     if (!show) return;
     var m = surahMeta(state.audioSurah);
@@ -1758,6 +1808,9 @@
     fabTx.textContent = (reciter() && reciter().name) || 'القارئ';
     fab.classList.toggle('on', playing);
     if (fabIc) fabIc.innerHTML = playing ? ICON.pause : ICON.play;
+    var dur = (audio && isFinite(audio.duration) && audio.duration > 0) ? audio.duration : 0;
+    var pct = dur ? Math.max(0, Math.min(100, (audio.currentTime / dur) * 100)) : 0;
+    fab.style.setProperty('--pm', pct.toFixed(1));
   }
 
   function playAudio() {
@@ -1868,7 +1921,7 @@
     } catch (e) { }
   });
   audio.addEventListener('error', function () { setLoading(false); });
-  audio.addEventListener('timeupdate', function () { updateSeek(); syncHighlight(); });
+  audio.addEventListener('timeupdate', function () { updateSeek(); syncHighlight(); updateFab(); });
   audio.addEventListener('seeked', function () { state.hlAyah = 0; syncHighlight(); });
   audio.addEventListener('play', function () { state.hlAyah = 0; syncHighlight(); });
   audio.addEventListener('play', setPlayIcon);
@@ -2553,6 +2606,19 @@
     gotoAyah(+p[0], +p[1]);
   });
 
+  var hsAyah = $('hs-ayah'), hsSurah = $('hs-surah'), swrap = document.querySelector('.searchwrap');
+  function openHomeSearch(mode) {
+    if (swrap) swrap.hidden = false;
+    searchEl.value = '';
+    renderList('');
+    if (ayahResults) ayahResults.hidden = true;
+    try { searchEl.focus(); } catch (e) { }
+    searchEl.setAttribute('placeholder', mode === 'ayah' ? 'ابحث عن آية…' : 'ابحث باسم السورة أو رقمها…');
+    searchEl.setAttribute('data-mode', mode);
+  }
+  if (hsAyah) hsAyah.addEventListener('click', function () { openHomeSearch('ayah'); });
+  if (hsSurah) hsSurah.addEventListener('click', function () { openHomeSearch('surah'); });
+
   contEl.addEventListener('click', function () {
     if (state.last) openSurah(state.last.n, { restore: true });
   });
@@ -2777,6 +2843,7 @@
     if (drMode === 'rub' && !(window.__LAQ_TEXT__ && window.__LAQ_TEXT__[1])) jobs.push(loadAllText());
     return Promise.all(jobs).catch(function () { });
   }
+  var JUZP = [1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
   var JUZ_WORDS = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر',
     'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'الخامس عشر', 'السادس عشر', 'السابع عشر', 'الثامن عشر', 'التاسع عشر', 'العشرون',
     'الحادي والعشرون', 'الثاني والعشرون', 'الثالث والعشرون', 'الرابع والعشرون', 'الخامس والعشرون', 'السادس والعشرون', 'السابع والعشرون', 'الثامن والعشرون', 'التاسع والعشرون', 'الثلاثون'];
@@ -2846,7 +2913,7 @@
       if (!svg) return;
       var clean = svg.replace(/<!--[\s\S]*?-->/g, '').replace(/<title>[\s\S]*?<\/title>/g, '');
       NAME_CACHE[n] = clean;
-      var slots = document.querySelectorAll('.pg-banner-t[data-sn="' + n + '"]');
+      var slots = document.querySelectorAll('.pg-banner-t[data-sn="' + n + '"], .sc-name[data-sn="' + n + '"]');
       for (var i = 0; i < slots.length; i++) paintName(slots[i], clean);
     }).catch(function () { });
   }
@@ -2855,9 +2922,10 @@
     slot.innerHTML = svg;
     var el = slot.querySelector('svg');
     if (el) {
+      var small = slot.classList.contains('sc-name');
       el.removeAttribute('width'); el.removeAttribute('height');
       el.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-      el.style.height = '30px'; el.style.width = 'auto'; el.style.maxWidth = '100%'; el.style.display = 'block';
+      el.style.height = small ? '23px' : '30px'; el.style.width = 'auto'; el.style.maxWidth = '100%'; el.style.display = 'block';
       el.style.fill = 'currentColor';
     }
   }
@@ -3508,6 +3576,7 @@
   applyTheme();
   applyFont();
   renderList('');
+  try { renderContinue(); } catch (e) { }
   /* ---------- notes tab ---------- */
   function renderNotes() {
     var nl = $('notes-list'), ne = $('notes-empty'), nc = $('notes-count');
@@ -3533,7 +3602,7 @@
 
   /* ---------- bottom tabs ---------- */
   var TAB_SEL = {
-    surah: '.hero, #rem-banner, .row3, #offline-row, .searchwrap, .segbar, #surah-list, #no-results, #ayah-results, .index-foot',
+    surah: '.home-head, .home-search, .hstrip, .cont-card, #rem-banner, #offline-row, .segbar, #surah-list, #no-results, #ayah-results, .index-foot',
     khatmah: '#kh-card, .row3',
     marks: '#marks',
     favs: '#favs',
