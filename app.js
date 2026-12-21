@@ -235,7 +235,10 @@
     var out = [];
     for (var n = 1; n <= 114; n++) {
       var arr = T[n] || [];
-      for (var i = 0; i < arr.length; i++) out.push({ n: n, a: i + 1, t: norm(arr[i]), t2: normA(arr[i]) });
+      for (var i = 0; i < arr.length; i++) {
+        var src = (i === 0 && n !== 1 && n !== 9) ? stripBasmala(arr[i]) : arr[i];
+        out.push({ n: n, a: i + 1, t: norm(src), t2: normA(src) });
+      }
     }
     textIndex = out;
     return out;
@@ -243,6 +246,24 @@
 
   var swrapQ = document.querySelector('.searchwrap');
   function srow(g, ref, tx) { return '<li class="ar-row" data-goto="' + g + '" role="button" tabindex="0"><span class="ar-ref">' + ref + '</span><span class="ar-tx">' + tx + '</span></li>'; }
+  /* قصاصة نتيجة البحث تتمركز على الكلمة المطابقة — عشان الكلمة تبان في كل نتيجة */
+  function snipAyah(body, query) {
+    var words = String(body).split(/\s+/), k = 0, p = -1;
+    if (query) {
+      p = norm(body).indexOf(query);
+      if (p < 0) p = normA(body).indexOf(query);
+    }
+    if (p > 0) {
+      for (var i = 1; i <= words.length; i++) {
+        if (norm(words.slice(0, i).join(' ')).length > p) { k = i - 1; break; }
+      }
+    }
+    var start = Math.max(0, k - 3), end = Math.min(words.length, k + 13);
+    var s = words.slice(start, end).join(' ');
+    if (start > 0) s = '… ' + s;
+    if (end < words.length) s = s + ' …';
+    return s;
+  }
   function searchAyahs(q, T) {
     var home = !T;
     T = T || { results: ayahResults, count: arCount, list: arList };
@@ -318,7 +339,7 @@
     if (hits.length) {
       var ayRows = hits.map(function (h) {
         var body = ayahBody(h.n, h.a);
-        var snippet = body.length > 170 ? body.slice(0, 170).replace(/\s+\S*$/, '') + ' …' : body;
+        var snippet = snipAyah(body, query);
         return srow(h.n + ':' + h.a, esc('سورة ' + surahMeta(h.n).name + ' · ' + toAr(h.a)), esc(snippet));
       }).join('');
       secs.push('<li class="sr-h">الآيات (' + toAr(hits.length) + (hits.length === 60 ? '+' : '') + ')</li>' + ayRows);
@@ -718,7 +739,7 @@
     else toastEl.textContent = msg;
     toastEl.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2200);
+    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2000);
   }
   function copyText(t) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2417,7 +2438,7 @@
       offFullBtn.disabled = n >= 114;
       offFullBtn.querySelector('b').textContent = n >= 114 ? 'المصحف محمّل ✓' : 'تحميل المصحف كامل';
       var szEl = $('off-full-sz');
-      if (szEl) szEl.textContent = n >= 114 ? (offFmt(s.bytes) + ' · ١١٤ سورة') : '~٣١٢ ك.ب · ١١٤ سورة';
+      if (szEl) szEl.textContent = n >= 114 ? ('محمّل ' + offFmt(s.bytes) + ' على الجهاز') : 'هيتنزّل ~٣١٢ ك.ب (مضغوط) · ١١٤ سورة';
       if (offTfBtn) {
         offTfBtn.hidden = !(n >= 114 && s.tafsir < 114);
         offTfBtn.disabled = offBusy;
