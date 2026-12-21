@@ -1295,7 +1295,7 @@
     }
     return out;
   }
-  function autoPageFont(w) { return w < 300 ? 14 : (w < 340 ? 16 : (w < 430 ? 18 : 22)); }
+  function autoPageFont(w) { return w < 300 ? 14 : (w < 340 ? 16 : (w < 430 ? 17 : 20)); }
   function pageFontNow() {
     if (state.pageFont) return state.pageFont;
     var b = $('page-body');
@@ -1346,7 +1346,7 @@
     if (!availH) { setTimeout(fitPage, 120); return; }
     body.classList.add('fit');
     var pad = 8, room = Math.max(120, availH - pad);
-    var lhBase = fs * 2.05, lhCap = fs * 2.2, lhFloor = fs * 1.38;
+    var lhBase = fs * 2.05, lhCap = lhBase, lhFloor = fs * 1.45;
     body.style.setProperty('font-size', fs + 'px');
     body.style.setProperty('line-height', '2.05');
     body.style.setProperty('padding-top', '0px');
@@ -1364,16 +1364,6 @@
       lhPx = Math.max(lhFloor, lhPx * room / used * 0.995);
       body.style.setProperty('line-height', (lhPx / fs).toFixed(3));
       used = pageH(fs);
-    }
-    if (used < room - 2) {
-      // التوسيط بالنسبة لإطار الصفحة كله (الهيدر أعلى من الفوتر، فالتوسيط جوه الجسم بيطلع لفوق)
-      var shEl = document.querySelector('.pg-sheet');
-      var pt = (room - used) / 2;
-      if (shEl) {
-        var sr = shEl.getBoundingClientRect(), br2 = body.getBoundingClientRect();
-        pt = (sr.top + sr.height / 2) - used / 2 - br2.top;
-      }
-      body.style.setProperty('padding-top', Math.max(0, Math.round(pt)) + 'px');
     }
     body.classList.toggle('pg-ov', used > room + 3);
     body.setAttribute('data-fill', String(Math.round((used / availH) * 1000) / 10));
@@ -1441,7 +1431,7 @@
     readerName.textContent = 'صفحة ' + toAr(p);
     readerMeta.textContent = 'من ٦٠٤ · مصحف';
     var jz = juzOfAyah(items[0].n, items[0].a);
-    var snTxt = 'سورة ' + esc(surahMeta(surahs[0]).name) + (surahs.length > 1 ? ' · ' + esc(surahMeta(surahs[1]).name) : '');
+    var snTxt = esc(surahMeta(surahs[0]).name) + (surahs.length > 1 ? ' · ' + esc(surahMeta(surahs[1]).name) : '');
     readerBody.innerHTML = '<div class="page-head"><button type="button" id="pg-prev"' + (p === 1 ? ' disabled' : '') + '>السابقة</button>' +
       '<span><b>صفحة ' + toAr(p) + '</b> / ' + toAr(604) + '</span>' +
       '<button type="button" id="pg-next"' + (p === 604 ? ' disabled' : '') + '>التالية</button></div>' +
@@ -1449,7 +1439,8 @@
       '<div class="pg-sheet">' +
         '<div class="pg-hd"><span class="pg-juz">الجزء ' + JUZ_WORDS[jz - 1] + '</span><span class="pg-sn">' + snTxt + '</span></div>' +
         '<div id="page-body"></div>' +
-        '<div class="pg-ft"><span class="pg-num">' + toAr(p) + '</span></div>' +
+        '<div class="pg-ft"><span class="pg-box">الحزب ' + toAr(hizbOfAyah(items[0].n, items[0].a)) + '</span>' +
+          '<span class="pg-box pg-num">' + toAr(p) + '</span></div>' +
       '</div>';
     var pb = $('pg-prev'), nb = $('pg-next');
     if (pb) pb.addEventListener('click', function () { renderPage(curPage - 1); });
@@ -1478,7 +1469,10 @@
           var t = arr && arr[it.a - 1];
           if (!t) return;
           if (it.n !== lastN) {
-            if (lastN) html += '<div class="page-surah">سورة ' + esc(surahMeta(it.n).name) + '</div>';
+            if (lastN) {
+              html += '<div class="page-surah">سورة ' + esc(surahMeta(it.n).name) + '</div>';
+              if (it.n !== 1 && it.n !== 9) html += '<div class="page-basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+            }
             lastN = it.n;
           }
           html += '<span class="ayah" id="a' + it.a + '" data-n="' + it.a + '" data-s="' + it.n + '" role="button" tabindex="0">' +
@@ -2826,6 +2820,13 @@
         '<span class="dr-pie q' + q + '">' + num(hizb) + '</span>' +
         '</div></li>';
     }).join('');
+  }
+  function hizbOfAyah(n, a) {
+    var D = window.__LAQ_JUZ__ || {}, arr = D.hizb || [], best = 1;
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i][0] < n || (arr[i][0] === n && arr[i][1] <= a)) best = i + 1; else break;
+    }
+    return best;
   }
   function juzOfAyah(n, a) {
     var D = window.__LAQ_JUZ__ || {};
