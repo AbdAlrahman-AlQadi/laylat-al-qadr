@@ -1366,6 +1366,7 @@
       body.style.setProperty('line-height', (lhPx / fs).toFixed(3));
       used = pageH(fs);
     }
+    if (used < room - 40) body.style.setProperty('padding-top', Math.round((room - used) / 2) + 'px');
     body.classList.toggle('pg-ov', used > room + 3);
     body.setAttribute('data-fill', String(Math.round((used / availH) * 1000) / 10));
     body.setAttribute('data-fs', String(fs));
@@ -1440,7 +1441,7 @@
       '<div class="pg-sheet">' +
         '<div class="pg-hd"><span class="pg-juz">الجزء ' + JUZ_WORDS[jz - 1] + '</span><span class="pg-sn">' + snTxt + '</span></div>' +
         '<div id="page-body"></div>' +
-        '<div class="pg-ft"><span class="pg-box">الحزب ' + toAr(hizbOfAyah(items[0].n, items[0].a)) + '</span>' +
+        '<div class="pg-ft' + (p % 2 === 0 ? ' pg-ft-l' : '') + '"><span class="pg-box">الحزب ' + toAr(hizbOfAyah(items[0].n, items[0].a)) + '</span>' +
           '<span class="pg-box pg-num">' + toAr(p) + '</span></div>' +
       '</div>';
     var pb = $('pg-prev'), nb = $('pg-next');
@@ -1469,9 +1470,13 @@
           var arr = byn[it.n];
           var t = arr && arr[it.a - 1];
           if (!t) return;
+          if (!lastN && it.a === 1) {
+            html += surahBanner(it.n);
+            if (it.n !== 1 && it.n !== 9) html += '<div class="page-basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+          }
           if (it.n !== lastN) {
             if (lastN) {
-              html += '<div class="page-surah">سورة ' + esc(surahMeta(it.n).name) + '</div>';
+              html += surahBanner(it.n);
               if (it.n !== 1 && it.n !== 9) html += '<div class="page-basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
             }
             lastN = it.n;
@@ -2823,6 +2828,35 @@
         '<span class="dr-pie q' + q + '">' + num(hizb) + '</span>' +
         '</div></li>';
     }).join('');
+  }
+  function surahBanner(n) {
+    var nm = surahMeta(n).name, W = 344, H = 44, cx1 = 22, cx2 = W - 22;
+    function medallion(cx) {
+      var s = '<rect x="' + (cx - 11) + '" y="11" width="22" height="22" fill="none" stroke="currentColor" stroke-width="0.8"/>' +
+              '<rect x="' + (cx - 8) + '" y="14" width="16" height="16" fill="none" stroke="currentColor" stroke-width="0.55"/>';
+      for (var i = 0; i < 8; i++) {
+        var ang = i * Math.PI / 4;
+        s += '<line x1="' + (cx + Math.cos(ang) * 2.1).toFixed(1) + '" y1="' + (22 + Math.sin(ang) * 2.1).toFixed(1) +
+             '" x2="' + (cx + Math.cos(ang) * 6.3).toFixed(1) + '" y2="' + (22 + Math.sin(ang) * 6.3).toFixed(1) +
+             '" stroke="currentColor" stroke-width="0.85"/>';
+      }
+      return s + '<circle cx="' + cx + '" cy="22" r="1.5" fill="currentColor"/>';
+    }
+    function scroll(x, dir) {
+      return '<path d="M' + x + ' 22 q' + (7 * dir) + ' -9 ' + (14 * dir) + ' 0 q' + (7 * dir) + ' 9 ' + (14 * dir) + ' 0" ' +
+             'fill="none" stroke="currentColor" stroke-width="0.7" opacity=".8"/>' +
+             '<circle cx="' + (x + 30 * dir) + '" cy="22" r="1.2" fill="currentColor" opacity=".8"/>';
+    }
+    return '<div class="pg-banner" role="img" aria-label="سورة ' + esc(nm) + '">' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+        '<rect x="0.7" y="0.7" width="' + (W - 1.4) + '" height="' + (H - 1.4) + '" rx="3" fill="none" stroke="currentColor" stroke-width="1.1"/>' +
+        '<rect x="4.5" y="4.5" width="' + (W - 9) + '" height="' + (H - 9) + '" rx="2" fill="none" stroke="currentColor" stroke-width="0.75" opacity=".7"/>' +
+        medallion(cx1) + medallion(cx2) +
+        scroll(40, 1) + scroll(W - 70, 1) +
+        '<path d="M88 8 h168 a4 4 0 0 1 4 4 v20 a4 4 0 0 1 -4 4 h-168 a4 4 0 0 1 -4 -4 v-20 a4 4 0 0 1 4 -4 z" ' +
+          'fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="0.7"/>' +
+      '</svg>' +
+      '<span class="pg-banner-t">سُورَةُ ' + esc(nm) + '</span></div>';
   }
   function hizbOfAyah(n, a) {
     var D = window.__LAQ_JUZ__ || {}, arr = D.hizb || [], best = 1;

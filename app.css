@@ -759,3 +759,10 @@ body.pagemode #pcap{display:none}
 #player .p-prog{padding:8px 4px 0}
 #player .p-times{margin-top:1px}
 body.pagemode:has(#player:not([hidden])) .pg-ft{visibility:hidden}
+
+/* ---- بانر السورة: SVG بزخرفة (قالب واحد لكل السور) ---- */
+.pg-banner{position:relative;display:block;margin:10px 0 4px;height:46px;color:var(--gold)}
+.pg-banner svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pg-banner-t{position:absolute;inset:0;display:grid;place-items:center;font-family:'Amiri Quran','Amiri',serif;
+  font-size:.98rem;color:var(--gold);letter-spacing:.02em;padding-top:2px}
+.pg-ft.pg-ft-l{justify-content:flex-end}
