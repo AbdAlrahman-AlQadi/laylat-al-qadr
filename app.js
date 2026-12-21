@@ -3680,12 +3680,31 @@
   }
   renderNotes();
 
+  /* ---------- حواف الروابط: ?surah=N و ?page=P ---------- */
+  (function urlEdges() {
+    try {
+      if (STATIC_SURAH) return;
+      var q = new URLSearchParams(location.search);
+      var sn = +(q.get('surah') || 0);
+      var pg = +(q.get('page') || 0);
+      if (sn >= 1 && sn <= 114) { openSurah(sn, {}); return; }
+      if (pg >= 1 && pg <= 604) {
+        loadPages().then(function () {
+          if (pageMode) { renderPage(pg); return; }
+          var st = pageStart(pg);
+          if (st) gotoAyah(st[0], st[1]);
+        }).catch(function () { });
+      }
+    } catch (e) { }
+  })();
+
   /* ---------- استئناف آخر موضع عند فتح التطبيق ---------- */
   (function resumeLast() {
     try {
       if (document.documentElement.hasAttribute('data-surah')) return;
       if (sessionStorage.getItem('laq.resumed')) return;
-      if (/(^|[?&])home=1(&|$)/.test(location.search)) return;
+      if (/(^|[?&])(home=1|surah=\d+|page=\d+)(&|$)/.test(location.search)) return;
+      if (location.hash && location.hash !== '#' && location.hash !== '#/') return;
       var L = store.get('last', null);
       if (!L || !L.n || !L.ayah) return;
       var m = surahMeta(L.n);
