@@ -40,7 +40,17 @@
     catch (e) { var mem = {}; return { getItem: function (k) { return k in mem ? mem[k] : null; }, setItem: function (k, v) { mem[k] = String(v); }, removeItem: function (k) { delete mem[k]; } }; }
   })();
   var store = {
-    get: function (k, d) { try { var v = LS.getItem('laq.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    get: function (k, d) {
+      var v;
+      try { v = LS.getItem('laq.' + k); } catch (e) { return d; }
+      if (v == null) return d;
+      try { return JSON.parse(v); } catch (e) { }
+      /* قيمة قديمة/تالفة مكتوبة كنص عادي (مش JSON): بنستخدمها زي ما هي بدل ما نرجّع الافتراضي */
+      if (v === 'true') return true;
+      if (v === 'false') return false;
+      if (v !== '' && isFinite(v)) return +v;
+      return v;
+    },
     set: function (k, v) { try { LS.setItem('laq.' + k, JSON.stringify(v)); } catch (e) { } }
   };
 
@@ -50,7 +60,7 @@
     fontSize: store.get('fontSize', 26),
     pageFont: store.get('pageFont', 0),
     rate: store.get('rate', 1),
-    theme: store.get('theme', 'light'),
+    theme: (function () { var t = store.get('theme', 'light'); return t === 'dark' ? 'dark' : 'light'; })(),
     last: store.get('last', null),
     positions: store.get('positions', {}),
     textPos: store.get('textPos', {}),
