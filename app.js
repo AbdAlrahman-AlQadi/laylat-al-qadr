@@ -135,6 +135,7 @@
   var pCloseBtn = $('p-close'), pMoreBtn = $('p-more'), pLoad = $('p-load'), pBar = $('p-bar'), pLoadTx = $('p-load-tx');
   var sheetMore = $('sheet-more'), sheetSearch = $('sheet-search'), sheetPlan = $('sheet-plan'), sheetPage = $('sheet-page');
   var qSearch = $('q-search'), qResults = $('q-results');
+  var qBox = $('q-results-box'), qCount = $('q-count');
   var recScreen = $('rec-screen'), rsBody = $('rs-body'), rsName = $('rs-name'), rsIntro = $('rs-intro'), rsBack = $('rs-back');
   var actRepeat = $('act-repeat'), actRepeatLabel = $('act-repeat-label'), repPanel = $('rep-panel'), repStop = $('rep-stop');
   var wirdEl = $('wird'), wirdCount = $('wird-count'), wirdFill = $('wird-fill'), wirdGoal = $('wird-goal');
@@ -220,20 +221,24 @@
 
   var swrapQ = document.querySelector('.searchwrap');
   function srow(g, ref, tx) { return '<li class="ar-row" data-goto="' + g + '" role="button" tabindex="0"><span class="ar-ref">' + ref + '</span><span class="ar-tx">' + tx + '</span></li>'; }
-  function searchAyahs(q) {
+  function searchAyahs(q, T) {
+    var home = !T;
+    T = T || { results: ayahResults, count: arCount, list: arList };
     var query = norm(q || '');
-    if (!ayahResults) return;
+    if (!T.results) return;
     var qraw = (q || '').trim();
-    if (listEl) listEl.hidden = !!qraw;
-    if (swrapQ) swrapQ.classList.toggle('srch-on', !!qraw);
-    if (!qraw) { ayahResults.hidden = true; arList.innerHTML = ''; arCount.textContent = ''; return; }
+    if (home) {
+      if (listEl) listEl.hidden = !!qraw;
+      if (swrapQ) swrapQ.classList.toggle('srch-on', !!qraw);
+    }
+    if (!qraw) { T.results.hidden = true; T.list.innerHTML = ''; T.count.textContent = ''; return; }
     var qn = fromAr(query);
-    if (query.length < 3 && !(qn && qn.length < 4)) { ayahResults.hidden = true; arList.innerHTML = ''; return; }
-    var idx = buildTextIndex();
-    if (!idx) {
-      ayahResults.hidden = false;
-      arCount.textContent = '';
-      arList.innerHTML = '<li class="ar-empty">جارٍ تجهيز فهرس النص…</li>';
+    var doText = query.length >= 3;
+    var idx = doText ? buildTextIndex() : [];
+    if (doText && !idx) {
+      T.results.hidden = false;
+      T.count.textContent = '';
+      T.list.innerHTML = '<li class="ar-empty">جارٍ تجهيز فهرس النص…</li>';
       loadAllText().then(function () { searchAyahs(q); }).catch(function () { });
       return;
     }
@@ -250,15 +255,15 @@
       }
       if (rn >= 1 && rn <= 114 && ra >= 1 && ra <= surahMeta(rn).ayahs) {
         var rm = surahMeta(rn);
-        ayahResults.hidden = false;
-        arCount.textContent = '(' + toAr(1) + ')';
-        arList.innerHTML = srow(rn + ':' + ra, 'سورة ' + esc(rm.name) + ' · ' + toAr(ra), 'الآية ' + toAr(ra) + ' من ' + toAr(rm.ayahs));
+        T.results.hidden = false;
+        T.count.textContent = '(' + toAr(1) + ')';
+        T.list.innerHTML = srow(rn + ':' + ra, 'سورة ' + esc(rm.name) + ' · ' + toAr(ra), 'الآية ' + toAr(ra) + ' من ' + toAr(rm.ayahs));
         return;
       }
     }
 
     var hits = [];
-    for (var i = 0; i < idx.length && hits.length < 60; i++) {
+    for (var i = 0; doText && i < idx.length && hits.length < 60; i++) {
       if (idx[i].t.indexOf(query) > -1) hits.push(idx[i]);
     }
     var secs = [], tot = 0;
@@ -287,9 +292,9 @@
       secs.push('<li class="sr-h">الآيات (' + toAr(hits.length) + (hits.length === 60 ? '+' : '') + ')</li>' + ayRows);
       tot++;
     }
-    ayahResults.hidden = false;
-    arCount.textContent = tot ? '' : '(٠)';
-    arList.innerHTML = secs.length ? secs.join('') : '<li class="ar-empty">مفيش نتايج للكلمة دي</li>';
+    T.results.hidden = false;
+    T.count.textContent = tot ? '' : '(٠)';
+    T.list.innerHTML = secs.length ? secs.join('') : '<li class="ar-empty">مفيش نتايج للكلمة دي</li>';
   }
 
   function renderList(q) {
@@ -1678,17 +1683,23 @@
     setTimeout(syncPcap, 0);
     readerName.textContent = 'صفحة ' + toAr(p);
     readerMeta.textContent = 'من ٦٠٤ · مصحف';
-    var jz = juzOfAyah(items[0].n, items[0].a);
+    var jz = window.__LAQ_JUZ__ ? juzOfAyah(items[0].n, items[0].a) : 0;
     var snTxt = esc(surahMeta(surahs[0]).name) + (surahs.length > 1 ? ' · ' + esc(surahMeta(surahs[1]).name) : '');
     readerBody.innerHTML = '<div class="page-head"><button type="button" id="pg-prev"' + (p === 1 ? ' disabled' : '') + '>السابقة</button>' +
       '<span><b>صفحة ' + toAr(p) + '</b> / ' + toAr(604) + '</span>' +
       '<button type="button" id="pg-next"' + (p === 604 ? ' disabled' : '') + '>التالية</button></div>' +
       '<div class="page-jump"><input id="pg-jump" type="text" inputmode="numeric" placeholder="رقم الصفحة" aria-label="اذهب إلى صفحة"><button type="button" id="pg-go">اذهب</button></div>' +
       '<div class="pg-sheet">' +
-        '<div class="pg-hd"><span class="pg-juz">الجزء ' + JUZ_WORDS[jz - 1] + '</span><span class="pg-sn">' + snTxt + '</span></div>' +
+        '<div class="pg-hd"><span class="pg-juz">' + (jz ? 'الجزء ' + toAr(jz) : '') + '</span><span class="pg-sn">' + snTxt + '</span></div>' +
         '<div id="page-body"></div>' +
         pillsHTML(items[0].n, items[0].a, p) +
       '</div>';
+    if (!window.__LAQ_JUZ__) {
+      loadScript(BASEURL + 'juz-data.js').then(function () {
+        var el = document.querySelector('.pg-juz');
+        if (el && curPage === p) el.textContent = 'الجزء ' + toAr(juzOfAyah(items[0].n, items[0].a));
+      }, function () { });
+    }
     var pb = $('pg-prev'), nb = $('pg-next');
     if (pb) pb.addEventListener('click', function () { renderPage(curPage - 1); });
     if (nb) nb.addEventListener('click', function () { renderPage(curPage + 1); });
@@ -3057,6 +3068,12 @@
   });
   function renderQuickSearch(q) {
     if (!qResults) return;
+    if (qBox) qBox.hidden = false;
+    if ((q || '').trim()) {
+      searchAyahs(q, { results: qBox, count: qCount, list: qResults });
+      return;
+    }
+    if (qCount) qCount.textContent = '';
     var v = norm(q);
     var hits = SURAHS.filter(function (m) {
       if (!v) return m.n <= 20;
@@ -3069,6 +3086,17 @@
   }
   if (qSearch) qSearch.addEventListener('input', function () { renderQuickSearch(qSearch.value); });
   if (qResults) qResults.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-goto]');
+    if (g) {
+      var gp = g.getAttribute('data-goto').split(':');
+      var gn = +gp[0], ga = +gp[1];
+      closeSheets();
+      setTimeout(function () {
+        if (state.surah && gn !== state.surah) { location.href = surahUrl(gn) + '?a=' + ga; return; }
+        gotoAyah(gn, ga);
+      }, 280);
+      return;
+    }
     var b = e.target.closest('[data-qgo]');
     if (!b) return;
     var n = +b.getAttribute('data-qgo');
@@ -4114,7 +4142,7 @@
     try {
       if (document.documentElement.hasAttribute('data-surah')) return;
       if (sessionStorage.getItem('laq.resumed')) return;
-      if (/(^|[?&])(home=1|surah=\d+|page=\d+)(&|$)/.test(location.search)) return;
+      if (!/(^|[?&])resume=1(&|$)/.test(location.search)) return;
       if (location.hash && location.hash !== '#' && location.hash !== '#/') return;
       var L = store.get('last', null);
       if (!L || !L.n || !L.ayah) return;

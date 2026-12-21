@@ -918,3 +918,11 @@ html[data-gap="2"] .mushaf{line-height:2.6}
 /* ---- لوحة الفواصل: عائلة دافية من هويتنا (عنبري · طيني · زيتوني · كحلي) ---- */
 :root{--mk-red:#B37419;--mk-yellow:#A9502F;--mk-green:#6B7440;--mk-blue:#2B3A55}
 html[data-theme="dark"]{--mk-red:#E0AE55;--mk-yellow:#D98B63;--mk-green:#A8B472;--mk-blue:#8FA6C9}
+
+/* ---- بحث الشيت: نفس بحث الرئيسية (سور + أجزاء + آيات + مراجع) ---- */
+.q-box{display:flex;flex-direction:column;min-height:0}
+.q-count{font-size:.72rem;color:var(--muted);padding:2px 4px 6px}
+#q-results .sr-h{font-size:.72rem;color:var(--gold);padding:10px 4px 4px;list-style:none}
+#q-results .ar-row{padding:10px 4px;border-bottom:1px solid var(--line)}
+#q-results .ar-ref{color:var(--gold);font-size:.78rem}
+#q-results .ar-tx{display:block;font-size:.82rem;color:var(--text);margin-top:2px;line-height:1.7}
