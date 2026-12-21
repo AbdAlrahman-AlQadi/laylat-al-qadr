@@ -2,8 +2,13 @@ import re, json, os, html, unicodedata
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import math
 
-ROOT = '/downloads/laq'
-OUT = '/downloads/laq'
+# ROOT is resolved relative to this file so the docs/build copy works on any machine:
+# docs/build/gen.py -> two levels up is the repo root. A copy that sits outside the repo
+# (the build box) falls back to the project folder on this machine.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_CAND = os.path.dirname(os.path.dirname(_HERE))
+ROOT = _CAND if os.path.exists(os.path.join(_CAND, 'quran-text.js')) else '/downloads/laq'
+OUT = ROOT
 BASE = 'https://laylat-al-qadr.pages.dev'
 
 src = open(f'{ROOT}/index.html', encoding='utf-8').read()
@@ -147,7 +152,7 @@ def build_page(n):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
-<meta name="theme-color" content="#070b16">
+<meta name="theme-color" content="#000000">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 {FRAMEBUSTER}

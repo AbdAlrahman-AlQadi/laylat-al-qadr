@@ -7,7 +7,7 @@
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{
-  --bg:#070b16;
+  --bg:#000000;
   --bg-2:#0b1426;
   --surface:#101a2e;
   --surface-2:#16213a;
@@ -254,15 +254,17 @@ body.sheet-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top));z-i
   min-height:74px;text-align:right;color:var(--text);overflow:hidden}
 .p-right{display:flex;align-items:center;gap:6px;flex:none}
 .p-min{padding:8px 10px;min-height:34px}
-.pfab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:70;
-  display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:var(--surface);
-  border:1px solid var(--gold);color:var(--text);box-shadow:0 8px 26px rgba(0,0,0,.45);max-width:88vw}
+.pfab{position:fixed;right:14px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:70;
+  width:56px;height:56px;min-width:0;padding:0;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 50%, var(--gold) 0 56%, transparent 57%),
+             conic-gradient(#8a6a25 calc(var(--pm,0) * 1%), rgba(154,122,51,.22) 0);
+  box-shadow:0 6px 18px rgba(0,0,0,.18);border:0;overflow:visible;color:var(--text);max-width:88vw}
 /* a sheet is a full-width panel: nothing floats on top of its buttons */
 body.sheet-open .pfab,body.sheet-open #player{display:none!important}
-.pfab-ic{display:grid;place-items:center;width:20px;height:20px;color:var(--gold)}
-.pfab-ic svg{width:16px;height:16px}
-.pfab-tx{font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
-.pfab.on{box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 0 2px var(--gold-soft)}
+.pfab-ic{display:grid;place-items:center;width:24px;height:24px;color:#10131c}
+.pfab-ic svg{width:20px;height:20px;fill:#10131c}
+.pfab-tx{display:none}
+.pfab.on{box-shadow:0 6px 18px rgba(0,0,0,.22),0 0 0 2px rgba(224,190,122,.35)}
 
 /* ---- التفسير في شيت الآية ---- */
 .tf{margin:10px 12px 4px;padding:12px 14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
@@ -425,9 +427,9 @@ body.has-tabbar #view-index{padding-bottom:76px}
 .rdbar{position:fixed;inset-inline:0;bottom:0;z-index:35;display:flex;align-items:center;gap:10px;padding:3px 12px calc(5px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 96%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
 body.sheet-open .rdbar{display:none}
 body.focus-mode .rdbar{display:none}
-.rdbar .rd-go-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;flex:none;line-height:1}
+.rdbar .rd-go-wrap{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;flex:none;line-height:1}
 .rdbar .rd-go{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#0b1020;border:0}
-.rdbar .rd-pg{font-size:.62rem;color:var(--muted);line-height:1.5}
+.rdbar .rd-pg{font-size:.68rem;color:var(--text);line-height:1.5;min-width:2.6em;text-align:center}
 .rdbar .rd-slider{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:3px;border-radius:3px;background:var(--line);outline:none}
 .rdbar .rd-slider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--gold);border:0}
 .rdbar .rd-slider::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--gold)}
@@ -819,25 +821,18 @@ body.pagemode:has(#player:not([hidden])) .pg-ft{visibility:hidden}
 .surah-card .sc-cont-b{grid-column:1;grid-row:1;justify-self:center;background:rgba(224,190,122,.2);color:var(--gold);
   border-radius:999px;padding:2px 9px;font-size:.68rem;font-weight:700}
 
-.pfab{left:auto !important;right:14px !important;transform:none !important;
-  bottom:calc(74px + env(safe-area-inset-bottom)) !important;
-  width:56px !important;height:56px !important;min-width:0 !important;padding:0 !important;
-  border-radius:50% !important;display:grid !important;place-items:center !important;
-  background:radial-gradient(circle at 50% 50%, var(--card,#fff) 0 58%, transparent 59%),
-             conic-gradient(var(--gold) calc(var(--pm,0) * 1%), rgba(224,190,122,.22) 0) !important;
-  box-shadow:0 6px 18px rgba(0,0,0,.18) !important;border:0 !important;overflow:visible !important}
-.pfab .pfab-tx{display:none !important}
-.pfab .pfab-ic{width:24px !important;height:24px !important}
-.pfab .pfab-ic svg{width:20px !important;height:20px !important}
-.pfab.on{box-shadow:0 6px 18px rgba(0,0,0,.22),0 0 0 2px rgba(224,190,122,.35) !important}
-body.has-fab #surah-list{padding-bottom:96px}
-.pfab{background:radial-gradient(circle at 50% 50%, var(--gold) 0 56%, transparent 57%), conic-gradient(#8a6a25 calc(var(--pm,0) * 1%), rgba(154,122,51,.22) 0) !important}
-.pfab .pfab-ic,.pfab .pfab-ic svg{color:#10131c !important;fill:#10131c !important}
-.pfab[hidden]{display:none !important}
+
 .sr-h{list-style:none;margin:14px 4px 6px;font-size:.74rem;font-weight:700;color:var(--gold);letter-spacing:.02em}
 .searchwrap.srch-on{background:var(--bg);border-bottom:1px solid var(--line)}
 #ayah-results{padding-top:10px}
 .pfab.fab-hide{opacity:0;pointer-events:none;transition:opacity .14s ease}
 .mushaf.mushaf-short{text-align:center;word-spacing:normal;line-height:2;margin-top:10px}
-.rdbar .rd-go-wrap{flex-direction:row !important;gap:7px !important;align-items:center !important}
-.rdbar .rd-pg{font-size:.68rem !important;color:var(--text) !important;min-width:2.6em;text-align:center}
+.pfab[hidden]{display:none}
+
+/* ---- wide screens (>=640px): a calmer reading column, same design ---- */
+@media (min-width:640px){
+  .wrap{max-width:760px;margin-inline:auto}
+  .reader{padding-inline:56px}
+  .home-head{padding-inline:22px}
+  .mushaf{line-height:2.16}
+}

@@ -28,7 +28,7 @@ node docs/build/guard.mjs all       # التلاتة + سطر الملخّص
 
 `guard.mjs` محتاج `playwright-core` + Chrome مثبّتين على الجهاز.
 
-**كل الأوامر دي جوه `docs/build/`.** المسار `ROOT` جوه `gen.py` و`guard.mjs` ثابت على مجلد المشروع على الجهاز اللي بيبني (`/downloads/laq`)، فلو شغّلتهم على جهاز تاني لازم تعدّل السطر ده الأول.
+**كل الأوامر دي جوه `docs/build/`.** `ROOT` جوه `gen.py` و`guard.mjs` **بيتحسب نسبيًا** من مكان الملف: `docs/build/…` → مستويين لفوق = جذر المشروع، فالشغل بيشتغل على أي جهاز من غير تعديل. نسخة الأدوات اللي بره الريبو بترجع للمسار الافتراضي. `playwright-core` كذلك بيتحل من `node_modules` بتاع المشروع الأول.
 
 `guard.js` في جذر الريبو **مش نسخة مكررة** من `guard.mjs`: ده سكربت حماية من التأطير (frame-buster) بيتحمّل في صفحات السور — سايبه زي ما هو.
 
@@ -70,8 +70,8 @@ node docs/build/guard.mjs all       # التلاتة + سطر الملخّص
 **Cloudflare Pages:**
 
 ```bash
-cp -a . /tmp/pub && rm -rf /tmp/pub/.git
-cd /tmp/pub
+cp -a . ../pub && rm -rf ../pub/.git
+cd ../pub
 CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... \
   npx --yes wrangler@latest pages deploy . --project-name laylat-al-qadr --branch main --commit-dirty=true
 ```

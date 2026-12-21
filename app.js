@@ -125,7 +125,7 @@
   var viewQadr = $('view-qadr'), qadrBody = $('qadr-body'), qadrBtn = $('qadr-btn'), qadrBack = $('qadr-back');
   var modeBtn = $('mode-btn'), dlBtn = $('dl-btn'), sleepBtn = $('sleep-btn');
   var pCloseBtn = $('p-close'), pMoreBtn = $('p-more'), pLoad = $('p-load'), pBar = $('p-bar'), pLoadTx = $('p-load-tx');
-  var sheetMore = $('sheet-more'), sheetSearch = $('sheet-search'), sheetCal = $('sheet-cal'), sheetPlan = $('sheet-plan'), sheetPage = $('sheet-page');
+  var sheetMore = $('sheet-more'), sheetSearch = $('sheet-search'), sheetPlan = $('sheet-plan'), sheetPage = $('sheet-page');
   var qSearch = $('q-search'), qResults = $('q-results');
   var recScreen = $('rec-screen'), rsBody = $('rs-body'), rsName = $('rs-name'), rsIntro = $('rs-intro'), rsBack = $('rs-back');
   var actRepeat = $('act-repeat'), actRepeatLabel = $('act-repeat-label'), repPanel = $('rep-panel'), repStop = $('rep-stop');
@@ -2425,9 +2425,9 @@
   }
   function closeSheets() {
     backdrop.classList.remove('show');
-    [sheetReciter, sheetSettings, sheetAyah, sheetMore, sheetSearch, sheetCal, sheetPlan, sheetPage].forEach(function (s) { if (s) s.classList.remove('show'); });
+    [sheetReciter, sheetSettings, sheetAyah, sheetMore, sheetSearch, sheetPlan, sheetPage].forEach(function (s) { if (s) s.classList.remove('show'); });
     setTimeout(function () {
-      var any = [sheetReciter, sheetSettings, sheetAyah, sheetMore, sheetSearch, sheetCal, sheetPlan, sheetPage].some(function (s) { return s && s.classList.contains('show'); });
+      var any = [sheetReciter, sheetSettings, sheetAyah, sheetMore, sheetSearch, sheetPlan, sheetPage].some(function (s) { return s && s.classList.contains('show'); });
       if (!any) {
         document.body.classList.remove('sheet-open');
         backdrop.hidden = true;
@@ -2436,7 +2436,6 @@
         if (sheetAyah) sheetAyah.hidden = true;
         if (sheetMore) sheetMore.hidden = true;
         if (sheetSearch) sheetSearch.hidden = true;
-        if (sheetCal) sheetCal.hidden = true;
         if (sheetPlan) sheetPlan.hidden = true;
         var sel = document.querySelectorAll('#reader-body .ayah.sel');
         for (var i = 0; i < sel.length; i++) sel[i].classList.remove('sel');
@@ -2666,8 +2665,6 @@
     });
   }
   $('btn-font').addEventListener('click', function () { loadPrayer(); openSheet(sheetSettings); syncFontControls(); offRender(); });
-  var btnCal = $('btn-cal');
-  if (btnCal) btnCal.addEventListener('click', function () { openSheet(sheetCal); });
   var btnSearch = $('btn-search');
   if (btnSearch) btnSearch.addEventListener('click', function () {
     qSearch.value = '';
@@ -3677,6 +3674,7 @@
     try {
       if (document.documentElement.hasAttribute('data-surah')) return;
       if (sessionStorage.getItem('laq.resumed')) return;
+      if (/(^|[?&])home=1(&|$)/.test(location.search)) return;
       var L = store.get('last', null);
       if (!L || !L.n || !L.ayah) return;
       var m = surahMeta(L.n);

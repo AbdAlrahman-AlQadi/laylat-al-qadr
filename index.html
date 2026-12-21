@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ليلة القدر · المصحف</title>
 <meta name="description" content="مصحف للقراءة والاستماع: فهرس السور، النص العثماني، وتلاوات مختارة.">
-<meta name="theme-color" content="#070b16">
+<meta name="theme-color" content="#000000">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.alquran.cloud https://api.qurancdn.com https://*.mp3quran.net https://cdn.islamic.network https://download.quranicaudio.com; media-src 'self' blob: https://*.mp3quran.net https://cdn.islamic.network https://download.quranicaudio.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="guard.js" charset="utf-8"></script>
@@ -530,14 +530,6 @@
   </div>
 </div>
 
-<div id="sheet-cal" class="sheet" hidden role="dialog" aria-modal="true" aria-label="التقويم">
-  <div class="sh-head"><h3>التقويم</h3>
-    <button class="iconbtn" type="button" data-close="1" aria-label="إغلاق">✕</button>
-  </div>
-  <div class="sh-body">
-    <p class="soon" id="cal-soon">تقويم الختمة والورد هيظهر هنا — الشاشة لسه فاضية.</p>
-  </div>
-</div>
 
 <div id="sheet-plan" class="sheet" hidden role="dialog" aria-modal="true" aria-label="حدد خطتك">
   <div class="sh-head"><h3>حدد خطتك</h3>
@@ -661,6 +653,11 @@
         <button class="off-btn" id="bk-import-btn" type="button"><b>استعادة نسخة</b><span>من ملف JSON</span></button>
       </div>
       <input id="bk-file" type="file" accept="application/json,.json" hidden>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">التفسير</div>
+      <p class="ab-p" id="tf-note">التفسير الموضوعي <b>غير مفعّل</b> في هذه النسخة. المتاح: التفسير الميسر، وابن كثير، والوسيط — من Quran.com، ويظهر تحت كل آية.</p>
     </div>
 
     <div class="sec">
