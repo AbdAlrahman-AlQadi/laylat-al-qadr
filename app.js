@@ -571,7 +571,7 @@
     if (saved > 1) {
       suppressSaveUntil = Date.now() + 1200;
       requestAnimationFrame(function () {
-        var el = document.getElementById('a' + saved);
+        var el = ayahEl(saved);
         if (el) {
           el.scrollIntoView({ block: 'start' });
           if (opts && opts.goto) {
@@ -587,6 +587,11 @@
   /* ---------- position memory ---------- */
   var saveTimer = null;
   var suppressSaveUntil = 0;
+  function ayahEl(a, s) {
+    return document.getElementById('a' + (s ? s + '-' : '') + a) ||
+      document.getElementById('a' + (state.surah || 0) + '-' + a) ||
+      document.getElementById('a' + a);
+  }
   function currentAyah() {
     var els = readerBody.querySelectorAll('.ayah');
     if (!els.length) return 1;
@@ -608,7 +613,9 @@
     store.set('textPos', state.textPos);
     var dk = 'wpos.' + todayKey() + '.' + state.surah;
     var prev = store.get(dk, 0) || 0;
-    if (ayah > prev) { addWird(ayah - prev); store.set(dk, ayah); }
+    /* القفز مش قراءة: بنحتسب الفرق بس لو خطوة طبيعية (شاشة أو أقل) */
+    if (ayah > prev && (ayah - prev) <= 15) { addWird(ayah - prev); store.set(dk, ayah); }
+    else if (ayah > prev) { store.set(dk, ayah); }
   }
   function flushPosition() {
     suppressSaveUntil = 0;
@@ -633,6 +640,34 @@
   var tfName = $('tf-name'), tfText = $('tf-text'), tfSrc = $('tf-src'), tfMore = $('tf-more'), tfChips = $('tf-chips');
   var actCopy = $('act-copy'), actShare = $('act-share'), actMark = $('act-mark'), actMarkLabel = $('act-mark-label');
   var toastEl = $('toast'), marksEl = $('marks'), marksList = $('marks-list'), marksCount = $('marks-count');
+  /* أسماء الفواصل بتتحفظ — الواجهة بتقول «دوسة على الاسم تعدّله» فالتعديل لازم يفضل */
+  var MK_NAMES = store.get('mkNames', {}) || {};
+  function paintMkNames() {
+    var rows = document.querySelectorAll('#mk-card .mk-row');
+    for (var i = 0; i < rows.length; i++) {
+      var k = rows[i].getAttribute('data-mkf');
+      var el = rows[i].querySelector('.mk-nm');
+      if (el && MK_NAMES[k]) el.textContent = MK_NAMES[k];
+    }
+    var lbl = $('act-mark-label');
+    if (lbl && MK_NAMES.red) lbl.textContent = 'الفاصل ' + MK_NAMES.red;
+  }
+  (function bindMkRename() {
+    var rows = document.querySelectorAll('#mk-card .mk-row');
+    for (var i = 0; i < rows.length; i++) {
+      (function (row) {
+        var nm = row.querySelector('.mk-nm');
+        if (!nm) return;
+        nm.addEventListener('click', function (e) {
+          if (!mkEditOn) return;
+          e.preventDefault(); e.stopPropagation();
+          var k = row.getAttribute('data-mkf');
+          var v = window.prompt('اسم الفاصل', nm.textContent.trim());
+          if (v && v.trim()) { MK_NAMES[k] = v.trim().slice(0, 20); store.set('mkNames', MK_NAMES); paintMkNames(); }
+        });
+      })(rows[i]);
+    }
+  })();
   var mkEdit = $('mk-edit'), mkCard = $('mk-card');
   var mkEditOn = false;
   var mkSel = {}, mkConfirmOn = false;
@@ -805,7 +840,7 @@
     var cached = store.get(ck, null);
     if (cached) { cb(cached); return; }
     fetch('https://api.qurancdn.com/api/qdc/tafsirs/' + t.qid + '/by_ayah/' + n + ':' + a, { cache: 'default' })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function (j) {
         var tx = (j && j.tafsir && j.tafsir.text) || '';
         tx = String(tx).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1182,7 +1217,7 @@
   function gotoAyah(n, a) {
     if (pageMode && PAGES) {
       var p = pageOfAyah(n, a);
-      if (p !== curPage || state.surah !== n || !document.getElementById('a' + a)) {
+      if (p !== curPage || state.surah !== n || !ayahEl(a, n)) {
         renderPage(p, { goto: a });
         return;
       }
@@ -1684,6 +1719,7 @@
       if (sh) sh.style.transform = 'translateX(' + Math.max(-MAXF, Math.min(MAXF, dx)) + 'px)';
       showLabel(dx > 0 ? 1 : -1);
     }, { passive: false });
+    document.addEventListener('touchcancel', function () { swipeT = null; });
     document.addEventListener('touchend', function (e) {
       if (!live || !pageMode) { return; }
       live = false;
@@ -1774,7 +1810,7 @@
             }
             lastN = it.n;
           }
-          html += '<span class="ayah" id="a' + it.a + '" data-n="' + it.a + '" data-s="' + it.n + '" role="button" tabindex="0">' +
+          html += '<span class="ayah" id="a' + it.n + '-' + it.a + '" data-n="' + it.a + '" data-s="' + it.n + '" role="button" tabindex="0">' +
             esc(it.a === 1 && it.n !== 1 && it.n !== 9 ? stripBasmala(t) : t) +
             ' <span class="anum">' + '\u06DD' + toAr(it.a) + '</span></span> ';
         });
@@ -2015,7 +2051,7 @@
     var els = readerBody.querySelectorAll('.ayah.playing');
     for (var i = 0; i < els.length; i++) els[i].classList.remove('playing');
     if (!a) return;
-    var el = document.getElementById('a' + a);
+    var el = ayahEl(a);
     if (!el) return;
     el.classList.add('playing');
     if (!viewSurah.hidden) {
@@ -3200,14 +3236,27 @@
         else if (j && Array.isArray(j.marks) && !j.data) { j = { app: 'laylat-al-qadr', data: { 'laq.marks': JSON.stringify(j.marks) } }; }
         var d = j && j.data;
         if (!d || typeof d !== 'object' || j.app !== 'laylat-al-qadr') throw new Error('bad');
-        var n = 0;
+        /* whitelist: بنقبل المفاتيح اللي التطبيق بيعرفها بس، وبنرفض أي مفتاح غريب */
+        var OK_KEYS = /^laq\.(reciter|fontSize|pageFont|rate|theme|last|positions|textPos|marks|favs|notes|khatmah|plan|wird|reminder|pageMode|page|remNotified|mkNames)$/;
+        var OK_PREFIX = /^laq\.(wpos|dl|tm)\./;
+        var ARR_KEYS = { 'laq.marks': 1, 'laq.favs': 1, 'laq.notes': 1 };
+        var accept = {}, rejected = 0, bad = 0;
         Object.keys(d).forEach(function (k) {
-          if (k.indexOf('laq.') !== 0) return;
-          if (typeof d[k] !== 'string') return;
-          LS.setItem(k, d[k]);
-          n++;
+          if (typeof d[k] !== 'string') { bad++; return; }
+          if (!OK_KEYS.test(k) && !OK_PREFIX.test(k)) { rejected++; return; }
+          if (ARR_KEYS[k]) {
+            try { if (!Array.isArray(JSON.parse(d[k]))) { bad++; return; } } catch (e) { bad++; return; }
+          }
+          accept[k] = d[k];
         });
-        if (!n) throw new Error('empty');
+        var keys = Object.keys(accept);
+        if (!keys.length) throw new Error('empty');
+        var msg = 'هسترجع ' + toAr(keys.length) + ' إعداد من الملف';
+        if (rejected) msg += ' · هتجاهل ' + toAr(rejected) + ' مفتاح مش معروف';
+        if (bad) msg += ' · ' + toAr(bad) + ' قيمة تالفة';
+        msg += '. الحالي هيتبدّل. نكمّل؟';
+        if (!window.confirm(msg)) { toast('اتلغى الاستيراد'); return; }
+        keys.forEach(function (k) { LS.setItem(k, accept[k]); });
         toast('النسخة رجعت — بفتح التطبيق من جديد');
         setTimeout(function () { location.reload(); }, 1000);
       } catch (e) { toast('الملف مش نسخة احتياطية صالحة'); }
@@ -3276,7 +3325,7 @@
     if (!w) return;
     gotoAyah(w.n, w.a);
     setTimeout(function () {
-      var el = document.getElementById('a' + w.a);
+      var el = ayahEl(w.a, w.n);
       if (!el || el.getBoundingClientRect().top > window.innerHeight * 0.55) gotoAyah(w.n, w.a);
     }, 900);
   });
@@ -4214,6 +4263,7 @@
   })();
 
   renderMarks();
+  paintMkNames();
   renderFavs();
   renderQadr();
   renderWird();
