@@ -602,6 +602,24 @@
     setTimeout(syncRdBar, 0);
     var saved = (opts && opts.goto) || (state.last && state.last.n === n ? state.last.ayah : (state.textPos[n] && state.textPos[n].a) || 0);
     window.scrollTo(0, 0);
+    if (opts && opts.deep && saved > 0) {
+      /* هبوط رابط آية: نتحرك فورًا (قبل أول رسم للمحتوى) ونفتح الشيت على طول */
+      suppressSaveUntil = Date.now() + 2500;
+      var dEl = ayahEl(saved);
+      if (dEl) {
+        dEl.scrollIntoView({ block: 'start' });
+        if (!DEEP.quiet) openAyahSheet(n, saved);
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          if (state.surah !== n) return;
+          var e2 = ayahEl(saved);
+          if (e2) e2.scrollIntoView({ block: 'start' });
+        });
+      }
+      if (khAuto) khSet(n, saved); else paintKhatmah();
+      return;
+    }
     if (saved > 1) {
       suppressSaveUntil = Date.now() + 1200;
       requestAnimationFrame(function () {
@@ -2412,7 +2430,11 @@
   function offTextUrl(n) { return BASEURL + 'text/' + n + '.js'; }
   function offTfUrl(n) { return BASEURL + 'tafsir/muyassar/' + n + '.js'; }
   function offOpen() { return caches.open(OFF_CACHE); }
-  function offFmt(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' م.ب' : Math.max(1, Math.round(b / 1024)) + ' ك.ب'; }
+  function offFmt(b) {
+    /* الأرقام عربية زي باقي الواجهة */
+    if (b >= 1048576) return toAr((b / 1048576).toFixed(1)).replace('.', '٫') + ' م.ب';
+    return toAr(Math.max(1, Math.round(b / 1024))) + ' ك.ب';
+  }
   function offScan() {
     if (!offOk()) return Promise.resolve({ list: [], bytes: 0 });
     return offOpen().then(function (c) {
@@ -4232,33 +4254,30 @@
   });
 
   /* ---------- routing / init ---------- */
+  /* رابط الآية (?a=) بيتقرأ قبل أي رسم — عشان يهبط على الآية من أول رسم وما يتأثرش بالموضع المحفوظ */
+  var DEEP = (function () {
+    var a = 0, quiet = false;
+    try {
+      var q = new URLSearchParams(location.search);
+      a = +(q.get('a') || 0) || 0;
+      quiet = q.get('r') === '1';
+    } catch (e) { }
+    return { a: a, quiet: quiet };
+  })();
+  function deepOpts(n) { return (DEEP.a && n === STATIC_SURAH) ? { goto: DEEP.a, deep: true } : {}; }
   function route() {
-    if (!location.hash && STATIC_SURAH) { openSurah(STATIC_SURAH, {}); return; }
+    if (!location.hash && STATIC_SURAH) { openSurah(STATIC_SURAH, deepOpts(STATIC_SURAH)); return; }
     if ((location.hash || '') === '#/qadr') { showQadr(); return; }
     var m = /^#\/surah\/(\d+)/.exec(location.hash || '');
     if (m) {
       var n = +m[1];
       if (state.surah === n && !viewSurah.hidden && readerBody.querySelector('.ayah')) return;
-      openSurah(n, {});
+      openSurah(n, deepOpts(n));
     } else {
       showIndex();
     }
   }
   window.addEventListener('hashchange', route);
-
-  (function deepLink() {
-    var a = 0, quiet = false;
-    try {
-      var q = new URLSearchParams(location.search);
-      a = +(q.get('a') || 0);
-      quiet = q.get('r') === '1';
-    } catch (e) { }
-    if (!a || !STATIC_SURAH) return;
-    setTimeout(function () {
-      gotoAyah(STATIC_SURAH, a);
-      if (!quiet) openAyahSheet(STATIC_SURAH, a);
-    }, 500);
-  })();
 
   applyTheme();
   applyFont();
