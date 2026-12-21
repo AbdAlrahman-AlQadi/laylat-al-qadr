@@ -422,11 +422,13 @@
     if (n !== 1 && n !== 9) {
       html += '<div class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
     }
-    html += '<p class="mushaf">';
+    var wc = 0;
+    for (var wi = 0; wi < ayahs.length; wi++) wc += String(ayahs[wi]).split(/\s+/).length;
+    html += '<p class="mushaf' + (wc < 60 ? ' mushaf-short' : '') + '">';
     for (var i = 0; i < ayahs.length; i++) {
       var body = (i === 0 && n !== 1 && n !== 9) ? stripBasmala(ayahs[i]) : ayahs[i];
       html += '<span class="ayah" id="a' + (i + 1) + '" data-n="' + (i + 1) + '">' + esc(body) +
-        ' <span class="ayah-mark">﴿' + toAr(i + 1) + '﴾</span></span> ';
+        '\u00A0<span class="ayah-mark">﴿' + toAr(i + 1) + '﴾</span></span> ';
     }
     html += '</p><div class="reader-end" aria-hidden="true">۞</div>';
     readerBody.innerHTML = html;

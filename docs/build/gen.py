@@ -61,10 +61,11 @@ def reader_html(n, ayahs):
     out = ['<div class="surah-head"><h2>سورة %s</h2><div class="sm">%s · %s</div></div>' % (esc(m['name']), esc(m['type']), ayah_word(len(ayahs)))]
     if n not in (1, 9):
         out.append('<div class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ الرَّحِيمِ</div>')
-    out.append('<p class="mushaf">')
+    wc = sum(len(str(x).split()) for x in ayahs)
+    out.append('<p class="mushaf%s">' % (' mushaf-short' if wc < 60 else ''))
     for i, a in enumerate(ayahs):
         body = strip_basmala(a) if i == 0 and n not in (1, 9) else a
-        out.append('<span class="ayah" id="a%d" data-n="%d">%s <span class="ayah-mark">﴿%s﴾</span></span> ' % (i+1, i+1, esc(body), toAr(i+1)))
+        out.append('<span class="ayah" id="a%d" data-n="%d">%s\u00a0<span class="ayah-mark">﴿%s﴾</span></span> ' % (i+1, i+1, esc(body), toAr(i+1)))
     out.append('</p><div class="reader-end" aria-hidden="true">۞</div>')
     return ''.join(out)
 

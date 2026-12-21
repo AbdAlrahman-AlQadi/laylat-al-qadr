@@ -104,14 +104,14 @@ input{font-family:inherit}
 .font-icon i{font-style:normal;font-size:.78rem;opacity:.7}
 .font-icon b{font-weight:600;font-size:1.22rem}
 
-.reader{padding:6px 20px 200px;min-height:60vh}
+.reader{padding:6px 20px 280px;min-height:60vh}
 .surah-head{text-align:center;padding:14px 0 12px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .surah-head h2{margin:0;font-size:1.35rem;font-weight:600}
 .surah-head .sm{color:var(--muted);font-size:.76rem;margin-top:6px}
 .bismillah{text-align:center;font-family:'Amiri Quran',serif;font-size:calc(var(--mushaf) * .9);line-height:2;color:var(--gold);margin:20px 0 4px}
 .mushaf{font-family:'Amiri Quran','Scheherazade New','Noto Naskh Arabic',serif;font-size:var(--mushaf);line-height:2.08;text-align:justify;margin:16px 0 0;word-spacing:.03em;text-justify:inter-word}
 .ayah{scroll-margin-top:calc(var(--bar) + 16px)}
-.ayah-mark{font-family:'Amiri Quran',serif;color:var(--gold);font-size:.76em;padding:0 .16em;white-space:nowrap;user-select:none}
+.ayah-mark{font-family:'Amiri Quran',serif;color:var(--gold);font-size:.76em;padding:0 .16em;white-space:nowrap;user-select:none;unicode-bidi:isolate}
 .ayah.flash{background:var(--gold-soft);border-radius:8px;transition:background .6s ease}
 .reader-msg{padding:60px 10px;text-align:center;color:var(--muted);font-size:.9rem;line-height:1.9}
 .reader-msg button{margin-top:16px;border:1px solid var(--line-strong);border-radius:999px;padding:11px 20px;color:var(--gold);min-height:44px}
@@ -838,3 +838,6 @@ body.has-fab #surah-list{padding-bottom:96px}
 .searchwrap.srch-on{background:var(--bg);border-bottom:1px solid var(--line)}
 #ayah-results{padding-top:10px}
 .pfab.fab-hide{opacity:0;pointer-events:none;transition:opacity .14s ease}
+.mushaf.mushaf-short{text-align:center;word-spacing:normal;line-height:2;margin-top:10px}
+.rdbar .rd-go-wrap{flex-direction:row !important;gap:7px !important;align-items:center !important}
+.rdbar .rd-pg{font-size:.68rem !important;color:var(--text) !important;min-width:2.6em;text-align:center}
