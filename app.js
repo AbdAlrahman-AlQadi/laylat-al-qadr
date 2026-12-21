@@ -1150,8 +1150,16 @@
     ayahImageBlob(n, a, function (blob) {
       if (!blob) { toast('مش قادر أعمل الصورة'); return; }
       var file = new File([blob], 'ayah-' + n + '-' + a + '.png', { type: 'image/png' });
+      var saveFile = function () {
+        var u2 = URL.createObjectURL(blob);
+        var l2 = document.createElement('a');
+        l2.href = u2; l2.download = file.name;
+        document.body.appendChild(l2); l2.click(); l2.remove();
+        setTimeout(function () { URL.revokeObjectURL(u2); }, 5000);
+        toast('اتنزلت صورة الآية');
+      };
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], text: ayahRef(n, a) }).catch(function () { });
+        navigator.share({ files: [file], text: ayahRef(n, a) }).catch(function () { saveFile(); });
         return;
       }
       var url = URL.createObjectURL(blob);
@@ -1747,6 +1755,10 @@
     p = Math.min(604, Math.max(1, p));
     curPage = p;
     store.set('page', p);
+    try {
+      var u = new URL(location.href);
+      if (!STATIC_SURAH) { u.searchParams.set('page', p); history.replaceState(null, '', u.pathname + u.search + u.hash); }
+    } catch (e) { }
     var items = pageAyahs(p);
     var surahs = [];
     items.forEach(function (it) { if (surahs.indexOf(it.n) === -1) surahs.push(it.n); });
@@ -2359,6 +2371,8 @@
       offSurahSz.textContent = !cur ? '' : (hasCur ? 'محمّلة ✓' : 'سورة ' + surahMeta(cur).name);
       offFullBtn.disabled = n >= 114;
       offFullBtn.querySelector('b').textContent = n >= 114 ? 'المصحف محمّل ✓' : 'تحميل المصحف كامل';
+      var szEl = $('off-full-sz');
+      if (szEl) szEl.textContent = n >= 114 ? (offFmt(s.bytes) + ' · ١١٤ سورة') : '~٣١٢ ك.ب · ١١٤ سورة';
       if (offTfBtn) {
         offTfBtn.hidden = !(n >= 114 && s.tafsir < 114);
         offTfBtn.disabled = offBusy;
