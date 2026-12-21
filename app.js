@@ -2653,6 +2653,20 @@
     if (n === 2) return 'قارئان';
     return (n >= 3 && n <= 10) ? 'قرّاء' : 'قارئًا';
   }
+  /* الرقم الهندي ٥ شكله زي الصفر — فعدّاد القسم بيتكتب بالحروف */
+  function arWords(n) {
+    var ones = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة'];
+    var teens = ['عشرة', 'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر', 'خمسة عشر', 'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر'];
+    var tens = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
+    n = +n || 0;
+    if (n < 10) return ones[n] || 'صفر';
+    if (n < 20) return teens[n - 10];
+    if (n < 100) {
+      var u = n % 10, t = Math.floor(n / 10);
+      return (u ? ones[u] + ' و' : '') + tens[t];
+    }
+    return toAr(n);
+  }
   function renderReciters() {
     var order = [], groups = {};
     RECITERS.forEach(function (r) {
@@ -2662,7 +2676,7 @@
     });
     var html = '';
     order.forEach(function (k) {
-      html += '<div class="rec-sec"><span>' + esc(SEC_TITLE[k] || k) + '</span><span class="rec-sec-n">' + toAr(groups[k].length) + ' ' + countWord(groups[k].length) + '</span></div>';
+      html += '<div class="rec-sec"><span>' + esc(SEC_TITLE[k] || k) + '</span><span class="rec-sec-n">' + arWords(groups[k].length) + ' ' + countWord(groups[k].length) + '</span></div>';
       html += groups[k].map(function (r) {
         var sel = r.id === state.reciter;
         return '<div class="rec-row" role="radio" tabindex="0" aria-checked="' + sel + '" data-rid="' + r.id + '">' +
