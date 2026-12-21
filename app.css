@@ -480,7 +480,9 @@ body.pagemode .ayah.kh{box-shadow:none;background:none}
 .p-circ{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;color:var(--text);background:transparent}
 .p-circ:active{background:var(--surface-2)}
 .p-namebtn{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;background:none;border:0;color:var(--text);padding:6px 4px;min-height:40px}
-.p-namebtn .p-name{font-size:.94rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-namebtn .p-txt{min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px}
+.p-namebtn .p-name{font-size:.94rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.p-namebtn .p-sub{font-size:.66rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .p-namebtn svg{flex:none;color:var(--muted)}
 .player .p-controls{margin-top:8px;gap:34px}
 .pbtn.main.busy{opacity:.45}

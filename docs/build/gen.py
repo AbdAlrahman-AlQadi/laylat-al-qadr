@@ -28,10 +28,14 @@ def toAr(n):
 _app = open(f'{ROOT}/app.js', encoding='utf-8').read()
 _m = re.search(r"var RECITERS = \[(.*?)\n  \];", _app, re.S)
 RECITER_COUNT = len(re.findall(r"\{ id: '", _m.group(1))) if _m else 0
+RECITER_PEOPLE = len(set(re.findall(r"name: '([^']+)'", _m.group(1)))) if _m else 0
 if RECITER_COUNT:
     _idx_path = f'{ROOT}/index.html'
     _idx = open(_idx_path, encoding='utf-8').read()
-    _new = re.sub(r'تلاوات ل[^,،\.]*? قارئًا', 'تلاوات لـ%s قارئًا' % toAr(RECITER_COUNT), _idx)
+    _label = ('تلاوات بـ%s إصدارًا من %s قارئًا' % (toAr(RECITER_COUNT), toAr(RECITER_PEOPLE))
+              if RECITER_PEOPLE and RECITER_PEOPLE != RECITER_COUNT
+              else 'تلاوات لـ%s قارئًا' % toAr(RECITER_COUNT))
+    _new = re.sub(r'تلاوات (?:لـ[^,،\.]*?|بـ[^,،\.]*?) قارئًا', _label, _idx)
     if _new != _idx:
         open(_idx_path, 'w', encoding='utf-8').write(_new)
         print('reciter count set to', RECITER_COUNT)

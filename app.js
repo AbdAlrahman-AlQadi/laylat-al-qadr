@@ -25,7 +25,13 @@
     { id: 'rifai',    name: 'هاني الرفاعي',       ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'hani-rifai/r1/', py: { e: 'ar.hanirifai', q: 64 }, qdc: 5 },
     { id: 'banna',    name: 'محمود علي البنا',    ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'mahmoud-banna/r1/' },
     { id: 'abkar',    name: 'إدريس أبكر',         ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'idrees-abkar/r1/' },
-    { id: 'jaber',    name: 'علي جابر',           ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'ali-jaber/r1/' }
+    { id: 'jaber',    name: 'علي جابر',           ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'ali-jaber/r1/' },
+    /* مجود: نفس القرّاء بإصدار تاني — مسارات مؤكدة من mp3quran، وبدون تتبّع آية */
+    { id: 'minshawi-mj', name: 'محمد صديق المنشاوي', ed: 'مجود · بدون تتبّع آية', sec: 'مجود', path: 'muhammad-minshawi/r2/', noTrack: true },
+    { id: 'husary-mj',   name: 'محمود خليل الحصري',  ed: 'مجود · بدون تتبّع آية', sec: 'مجود', path: 'mahmoud-husary/r2/', noTrack: true },
+    { id: 'basit-mj',    name: 'عبدالباسط عبدالصمد', ed: 'مجود · بدون تتبّع آية', sec: 'مجود', path: 'abdulbasit-abdulsamad/r1/', noTrack: true },
+    { id: 'banna-mj',    name: 'محمود علي البنا',    ed: 'مجود · بدون تتبّع آية', sec: 'مجود', path: 'mahmoud-banna/r2/', noTrack: true },
+    { id: 'muaiqly-mj',  name: 'ماهر المعيقلي',      ed: 'مجود · بدون تتبّع آية', sec: 'مجود', path: 'maher-muaiqly/r3/', noTrack: true }
   ];
 
   /* ---------- storage ---------- */
@@ -1831,7 +1837,7 @@
   function audioUrl(n) { return AUDIO + reciter().path + pad3(n) + '.mp3'; }
   function posKey(n) { return n + '|' + state.reciter; }
   function ayahMode() { return state.audioMode === 'ayah' && hasAyahAudio(); }
-  function hasSync() { return !!(reciter().qdc || reciter().path); }
+  function hasSync() { return !reciter().noTrack && !!(reciter().qdc || reciter().path); }
   var TM = {};
   function tmKey(n) { return 'tm.' + state.reciter + '.' + n; }
   function loadTimingsMpq(n) {
@@ -1855,6 +1861,7 @@
     });
   }
   function loadTimings(n) {
+    if (reciter().noTrack) return Promise.reject(new Error('no track'));
     if (TM[n]) return Promise.resolve(TM[n]);
     var cached = store.get(tmKey(n), null);
     if (cached && cached.url && cached.t && cached.t.length) { TM[n] = cached; return Promise.resolve(cached); }
@@ -1968,7 +1975,7 @@
       pSub.hidden = false;
       pSub.textContent = 'سورة ' + m.name + (ayahMode()
         ? ' · آية بآية · الآية ' + num(state.audioAyah || 1)
-        : (hasSync() ? ' · تتبّع الآية' : ''));
+        : (reciter().noTrack ? ' · السورة كاملة · مجود' : (hasSync() ? ' · تتبّع الآية' : '')));
     }
     updateModeBtn();
     updateDlBtn();
@@ -2492,7 +2499,12 @@
     from = Math.max(1, Math.min(max, from || 1));
     to = Math.max(from, Math.min(max, to || from));
     if (!ayahMode()) {
-      if (!hasAyahAudio()) { toast('القارئ ده مالوش تلاوة آية بآية — اختار قارئ تاني للتكرار'); return; }
+      if (!hasAyahAudio()) {
+        toast(reciter().noTrack
+          ? 'القارئ المجود بيشغّل السورة كاملة — التكرار آية بآية محتاج قارئ مرتل'
+          : 'القارئ ده مالوش تلاوة آية بآية — اختار قارئ تاني للتكرار');
+        return;
+      }
       setAudioMode('ayah');
     }
     state.repeat = { on: true, from: from, to: to, times: times || 0, left: times || 0 };
@@ -2510,7 +2522,12 @@
     if (!selected) return;
     var n = selected.n, a = selected.a;
     if (!ayahMode()) {
-      if (!hasAyahAudio()) { toast('القارئ ده مالوش تلاوة آية بآية — اختار قارئ تاني للتكرار'); return; }
+      if (!hasAyahAudio()) {
+        toast(reciter().noTrack
+          ? 'القارئ المجود بيشغّل السورة كاملة — التكرار آية بآية محتاج قارئ مرتل'
+          : 'القارئ ده مالوش تلاوة آية بآية — اختار قارئ تاني للتكرار');
+        return;
+      }
       setAudioMode('ayah');
     }
     var to = range === 'rest' ? surahMeta(n).ayahs : a;
@@ -2533,7 +2550,12 @@
     var to = parseInt(v, 10);
     if (!(to >= from && to <= total)) { toast('اختار رقم آية من ' + toAr(from) + ' إلى ' + toAr(total)); return; }
     if (!ayahMode()) {
-      if (!hasAyahAudio()) { toast('القارئ ده مالوش تلاوة آية بآية — اختار قارئ تاني'); return; }
+      if (!hasAyahAudio()) {
+        toast(reciter().noTrack
+          ? 'القارئ المجود بيشغّل السورة كاملة — مش آية واحدة'
+          : 'القارئ ده مالوش تلاوة آية بآية — اختار قارئ تاني');
+        return;
+      }
       setAudioMode('ayah');
     }
     state.repeat = { on: true, from: from, to: to, times: 1, left: 1 };
@@ -2782,6 +2804,7 @@
     var cur = state.audioSurah || state.surah;
     state.reciter = id;
     store.set('reciter', id);
+    if (reciter().noTrack && state.audioMode === 'ayah') setAudioMode('surah');
     TM = {};
     swapPending = null;
     state.hlAyah = 0;
@@ -3728,7 +3751,12 @@
     if (!selected) return;
     var n = selected.n, a = selected.a;
     if (!ayahMode()) {
-      if (!hasAyahAudio()) { toast('القارئ ده مالوش تلاوة آية بآية — اختار قارئ تاني'); return; }
+      if (!hasAyahAudio()) {
+        toast(reciter().noTrack
+          ? 'القارئ المجود بيشغّل السورة كاملة — مش آية واحدة'
+          : 'القارئ ده مالوش تلاوة آية بآية — اختار قارئ تاني');
+        return;
+      }
       setAudioMode('ayah');
     }
     state.repeat = { on: true, from: a, to: a, times: 1, left: 1 };
