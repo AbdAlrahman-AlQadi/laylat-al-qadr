@@ -814,14 +814,18 @@
   }
   function toggleMark(n, i, color) {
     var cur = findMark(n, i);
-    if (cur && !color) {
+    // spec 6: one separator per colour. Tapping the same colour on the same ayah removes it,
+    // picking a colour on another ayah moves that colour's separator.
+    if (cur && (!color || (cur.c || 'red') === color)) {
       marks = marks.filter(function (m) { return !(m.n === n && m.a === i); });
       toast('اتشال الفاصل');
     } else if (cur) {
       cur.c = color;
       toast('اتغير لون الفاصل');
     } else {
-      marks.unshift({ n: n, a: i, c: color || 'red', at: Date.now() });
+      var col = color || 'red';
+      marks = marks.filter(function (m) { return (m.c || 'red') !== col; });
+      marks.unshift({ n: n, a: i, c: col, at: Date.now() });
       marks = marks.slice(0, 50);
       toast('اتحط الفاصل');
     }
@@ -928,7 +932,7 @@
       var on = !!mkSel[idx];
       return '<li class="mark-row' + (on ? ' sel' : '') + '" data-mi="' + idx + '">' +
         '<button class="mcb' + (on ? ' on' : '') + '" type="button" data-misel="' + idx + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="تحديد الفاصل"></button>' +
-        '<span class="mk-dot-c ' + markKey(m) + '" aria-hidden="true"></span>' +
+        '<button class="mk-dot-c ' + markKey(m) + '" type="button" data-midot="' + idx + '" aria-label="تغيير لون الفاصل"></button>' +
         '<span class="mt" data-miname="' + idx + '">' + esc(m.nm || (surahMeta(m.n).name + ': ' + num(m.a))) + '</span>' +
         '<span class="md">' + markDate(m.at) + '</span>' +
         '</li>';
@@ -3543,6 +3547,20 @@
         renderMarks();
         return;
       }
+      var dotEl = e.target.closest('[data-midot]');
+      if (dotEl) {
+        var di = +dotEl.getAttribute('data-midot');
+        var dm = marks[di];
+        if (dm) {
+          var order = ['red', 'yellow', 'green', 'blue'];
+          var cur = order.indexOf(dm.c || 'red');
+          dm.c = order[(cur + 1) % order.length];
+          store.set('marks', marks);
+          renderMarks(); paintRails();
+          toast('اتغير لون الفاصل');
+        }
+        return;
+      }
       var nmEl = e.target.closest('[data-miname]');
       if (nmEl) {
         var ni = +nmEl.getAttribute('data-miname');
@@ -3550,6 +3568,10 @@
         if (!mm) return;
         nmEl.setAttribute('contenteditable', 'true');
         nmEl.focus();
+        try {
+          var rg = document.createRange(); rg.selectNodeContents(nmEl);
+          var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rg);
+        } catch (e) { }
         var done = function () {
           nmEl.removeAttribute('contenteditable');
           var t = (nmEl.textContent || '').trim().slice(0, 40);
