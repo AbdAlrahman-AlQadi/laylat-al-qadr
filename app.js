@@ -86,9 +86,14 @@
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
   function norm(s) {
     return String(s)
-      .replace(/[\u064B-\u065F\u06D6-\u06ED\u0640]/g, '')
-      .replace(/\u0670/g, '\u0627')
+      /* «وٰ» في الرسم العثماني = ألف: الصلوٰة -> الصلاة · الحيوٰة -> الحياة · الزكوٰة -> الزكاة */
+      .replace(/\u0648\u0670/g, '\u0627')
+      /* التشكيل وعلامات الوقف والمدّة والألف الخنجرية (U+0670) — الخنجرية تتشال مش تتحوّل ألف */
+      .replace(/[\u064B-\u065F\u06D6-\u06ED\u0640\u0670]/g, '')
       .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      /* طي الهمزات على الحروف: أولئك/هؤلاء/مؤمن */
+      .replace(/\u0624/g, '\u0648')
+      .replace(/\u0626/g, '\u064A')
       .replace(/\u0649/g, '\u064A')
       .replace(/\u0629/g, '\u0647')
       .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
@@ -206,6 +211,23 @@
     noRes.hidden = arr.length > 0;
   }
 
+  /* شكل تاني للبحث: الألف الخنجرية تتحوّل ألف (الصِّرَٰط -> الصراط، الكِتَٰب -> الكتاب)
+     عشان الكلمات اللي الألف فيها بتتنطق تتلقى، والشكل الأول (بدونها) بيلاقي هذا/أولئك/لكن. */
+  function normA(s) {
+    return String(s)
+      .replace(/\u0648\u0670/g, '\u0627')
+      .replace(/[\u064B-\u065F\u06D6-\u06ED\u0640]/g, '')
+      .replace(/\u0670/g, '\u0627')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0624/g, '\u0648')
+      .replace(/\u0626/g, '\u064A')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
   function buildTextIndex() {
     if (textIndex) return textIndex;
     var T = window.__LAQ_TEXT__;
@@ -213,7 +235,7 @@
     var out = [];
     for (var n = 1; n <= 114; n++) {
       var arr = T[n] || [];
-      for (var i = 0; i < arr.length; i++) out.push({ n: n, a: i + 1, t: norm(arr[i]) });
+      for (var i = 0; i < arr.length; i++) out.push({ n: n, a: i + 1, t: norm(arr[i]), t2: normA(arr[i]) });
     }
     textIndex = out;
     return out;
@@ -249,15 +271,18 @@
       setTimeout(function () { if (!buildTextIndex() && !done) { done = true; T.list.innerHTML = '<li class="ar-empty">البحث في الآيات بيتحمّل… اكتب الكلمة تاني بعد لحظة</li>'; } }, 3000);
       return;
     }
-    // reference form: 36:39 · يس 39 · سورة يس 39 -> jump straight to that ayah
-    var refM = /^\s*(?:(\d{1,3})\s*[:：]\s*(\d{1,3})|(.+?)\s+(\d{1,3}))\s*$/.exec(qraw);
+    // reference form: 36:39 · ٣٦:٣٩ · يس 39 · يس:٣٩ · سورة يس 39 -> jump straight to that ayah
+    var refSrc = qraw.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
+    var refM = /^\s*(?:(\d{1,3})\s*[:：]\s*(\d{1,3})|(.+?)\s*[:：]\s*(\d{1,3})|(.+?)\s+(\d{1,3}))\s*$/.exec(refSrc);
     if (refM) {
       var rn = 0, ra = 0;
       if (refM[1]) { rn = +refM[1]; ra = +refM[2]; }
       else {
-        var nameQ = norm(String(refM[3]).replace(/^سورة\s+/, ''));
+        var refName = refM[3] || refM[5];
+        var refAyah = refM[4] || refM[6];
+        var nameQ = norm(String(refName).replace(/^سورة\s+/, ''));
         for (var s2 = 0; s2 < SURAHS.length; s2++) {
-          if (norm(SURAHS[s2].name) === nameQ) { rn = SURAHS[s2].n; ra = +refM[4]; break; }
+          if (norm(SURAHS[s2].name) === nameQ) { rn = SURAHS[s2].n; ra = +refAyah; break; }
         }
       }
       if (rn >= 1 && rn <= 114 && ra >= 1 && ra <= surahMeta(rn).ayahs) {
@@ -271,7 +296,7 @@
 
     var hits = [];
     for (var i = 0; doText && i < idx.length && hits.length < 60; i++) {
-      if (idx[i].t.indexOf(query) > -1) hits.push(idx[i]);
+      if (idx[i].t.indexOf(query) > -1 || idx[i].t2.indexOf(query) > -1) hits.push(idx[i]);
     }
     var secs = [], tot = 0;
     var surRows = '';
