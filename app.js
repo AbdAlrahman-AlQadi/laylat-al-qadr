@@ -453,6 +453,7 @@
     }
     html += '</p><div class="reader-end" aria-hidden="true">۞</div>';
     readerBody.innerHTML = html;
+    setTimeout(function () { buildInlineTf(n); }, 0);
   }
 
   function readerMessage(msg, retry) {
@@ -732,6 +733,69 @@
       return '<button class="tf-chip' + (t.key === tfSel ? ' on' : '') + '" type="button" data-tf="' + t.key + '">' + esc(t.name) + '</button>';
     }).join('');
   }
+  /* ---------- التفسير المتداخل: كل آية في كارت وتفسيرها تحتها (spec 17) ---------- */
+  var inlineTfOn = store.get('inlineTf', false) === true;
+  function inlineTfText(t, n, a, cb) {
+    if (t.embedded) {
+      loadMuyassar(n).then(function (arr) { cb((arr && arr[a - 1]) || ''); }).catch(function () { cb(''); });
+      return;
+    }
+    var ck = tfCacheKey(t, n, a);
+    var cached = store.get(ck, null);
+    if (cached) { cb(cached); return; }
+    fetch('https://api.qurancdn.com/api/qdc/tafsirs/' + t.qid + '/by_ayah/' + n + ':' + a, { cache: 'default' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var tx = (j && j.tafsir && j.tafsir.text) || '';
+        tx = String(tx).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        if (tx) { try { store.set(ck, tx); } catch (e) { } }
+        cb(tx);
+      }).catch(function () { cb(''); });
+  }
+  function buildInlineTf(n) {
+    var old = document.getElementById('inline-tf-list');
+    if (old) old.parentNode.removeChild(old);
+    var m = document.querySelector('#reader-body .mushaf');
+    if (!m) return;
+    if (!inlineTfOn) { m.hidden = false; return; }
+    var list = document.createElement('div');
+    list.id = 'inline-tf-list';
+    list.className = 'itf-list';
+    var spans = m.querySelectorAll('.ayah');
+    for (var i = 0; i < spans.length; i++) {
+      var sp = spans[i], an = +sp.getAttribute('data-n');
+      var card = document.createElement('div');
+      card.className = 'itf-card'; card.setAttribute('data-n', an);
+      var tx = document.createElement('p');
+      tx.className = 'itf-ayah';
+      tx.textContent = sp.textContent.trim();
+      var body = document.createElement('div');
+      body.className = 'itf-body'; body.textContent = '…';
+      card.appendChild(tx); card.appendChild(body); list.appendChild(card);
+    }
+    m.hidden = true;
+    m.parentNode.insertBefore(list, m.nextSibling);
+    var t = tfByKey(tfSel);
+    var io = null;
+    function load(card) {
+      var an = +card.getAttribute('data-n');
+      var body = card.querySelector('.itf-body');
+      if (card.getAttribute('data-done') === '1') return;
+      card.setAttribute('data-done', '1');
+      inlineTfText(t, n, an, function (txt) {
+        body.textContent = txt || 'مفيش تفسير محمّل للآية دي — محتاج نت مرة واحدة.';
+      });
+    }
+    if (window.IntersectionObserver) {
+      io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { load(e.target); io.unobserve(e.target); } });
+      }, { rootMargin: '300px' });
+      [].forEach.call(list.children, function (c) { io.observe(c); });
+    } else {
+      [].forEach.call(list.children, load);
+    }
+  }
+
   function showTafsir() {
     if (!selected) return;
     var t = tfByKey(tfSel);
@@ -2764,6 +2828,20 @@
       if (typeof setTab === 'function') { setTab('khatmah'); }
       showIndex();
       setTimeout(function () { var c = $('kh-card'); if (c) c.scrollIntoView({ block: 'start' }); }, 120);
+    });
+  })();
+
+  (function inlineTfToggle() {
+    var sw = $('inline-tf');
+    if (!sw) return;
+    function paint() { sw.setAttribute('aria-checked', inlineTfOn ? 'true' : 'false'); sw.classList.toggle('on', inlineTfOn); }
+    paint();
+    sw.addEventListener('click', function () {
+      inlineTfOn = !inlineTfOn;
+      store.set('inlineTf', inlineTfOn);
+      paint();
+      if (state.surah) buildInlineTf(state.surah);
+      toast(inlineTfOn ? 'التفسير ظاهر تحت كل آية' : 'التفسير المتداخل اتقفل');
     });
   })();
 
