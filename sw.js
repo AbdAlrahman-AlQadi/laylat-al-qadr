@@ -1,4 +1,4 @@
-const CACHE = 'laylat-al-qadr-v1.63.0';
+const CACHE = 'laylat-al-qadr-v1.64.0';
 const OFFLINE = 'laq-offline-v1';
 const AUDIO = 'laq-audio-v1';
 // caches that belong to the user's downloads: never deleted on update
@@ -25,7 +25,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) => Promise.all(keys
-      .filter((k) => k !== CACHE && !KEEP.includes(k))
+      .filter((k) => k !== CACHE && !KEEP.includes(k) && k.indexOf('laylat-al-qadr-') === 0)
       .map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );

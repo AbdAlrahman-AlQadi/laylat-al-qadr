@@ -7,7 +7,9 @@ import math
 # (the build box) falls back to the project folder on this machine.
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _CAND = os.path.dirname(os.path.dirname(_HERE))
-ROOT = _CAND if os.path.exists(os.path.join(_CAND, 'quran-text.js')) else '/downloads/laq'
+ROOT = os.environ.get('LAQ_ROOT') or (
+    _CAND if os.path.exists(os.path.join(_CAND, 'quran-text.js'))
+    else os.path.join(os.path.dirname(_HERE), 'laq'))
 OUT = ROOT
 BASE = 'https://laylat-al-qadr.pages.dev'
 

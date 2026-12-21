@@ -593,7 +593,7 @@
     var line = (document.querySelector('.reader-bar').offsetHeight || 60) + 20;
     var cur = 1;
     for (var i = 0; i < els.length; i++) {
-      if (els[i].getBoundingClientRect().top <= line) cur = i + 1; else break;
+      if (els[i].getBoundingClientRect().top <= line) cur = +(els[i].getAttribute('data-n') || (i + 1)); else break;
     }
     return cur;
   }
@@ -1277,7 +1277,10 @@
         lbl = mt ? ' (بعد المغرب ' + fmtClock(mt) + ')' : ' (بعد ' + toAr(rem.hour) + ':٠٠)';
       }
       tx.textContent = 'تذكير: وقت الورد اليومي' + lbl;
-      notifyReminder('ليلة القدر', 'وقت الورد اليومي' + lbl);
+      if (remDue() && store.get('remNotified', '') !== remToday()) {
+        store.set('remNotified', remToday());
+        notifyReminder('ليلة القدر', 'وقت الورد اليومي' + lbl);
+      }
     }
   }
   function remDone() {
@@ -1980,6 +1983,14 @@
     }).catch(function () { });
   }
   function bindPlayerTo(n) {
+    /* المشغل بيبان، بس ما بيحمّلش صوت غير لما المستخدم يطلب تلاوة */
+    if (state.playerArmed !== true) {
+      state.audioSurah = n;
+      playerEl.hidden = !!state.playerCollapsed;
+      syncPlayerPad();
+      updatePlayerText();
+      return;
+    }
     playerEl.hidden = !!state.playerCollapsed;
     syncPlayerPad();
     if (state.audioMode === 'ayah' && !hasAyahAudio()) state.audioMode = 'surah';
@@ -2079,6 +2090,7 @@
   }
 
   function playAudio() {
+    state.playerArmed = true;
     var p = audio.play();
     if (p && p.catch) p.catch(function () { pErr.hidden = false; pErr.textContent = 'تعذّر تشغيل التلاوة. تحقّق من الاتصال بالإنترنت.'; });
   }
@@ -2370,7 +2382,7 @@
           n++;
           if (n > 114) return Promise.resolve('done');
           var arr = all[n] || [];
-          var body = 'window.__LAQ_TX_PART__=' + JSON.stringify(arr) + ';(window.__LAQ_TX__=window.__LAQ_TX__||{})[' + n + ']=window.__LAQ_TX_PART__;';
+          var body = 'window.__LAQ_TX_PART__=' + JSON.stringify(arr) + ';(window.__LAQ_TX=window.__LAQ_TX||{})[' + n + ']=window.__LAQ_TX_PART__;';
           return cache.put(offTextUrl(n), new Response(body, { headers: { 'Content-Type': 'application/javascript; charset=utf-8' } }))
             .then(function () { offSetProgress(n, 114); return step(); });
         }
@@ -2863,6 +2875,7 @@
   });
 
   function selectReciter(id) {
+    state.playerArmed = true;
     if (recScreen) { recScreen.hidden = true; document.body.classList.remove('rec-open'); }
     if (id === state.reciter) { closeSheets(); return; }
     var wasPlaying = !audio.paused && !!audio.src;
@@ -3647,7 +3660,12 @@
   var btnPage = $('btn-page');
   if (btnPage) btnPage.addEventListener('click', togglePageMode);
 
-  btnPlay.addEventListener('click', togglePlay);
+  btnPlay.addEventListener('click', function () {
+    state.playerArmed = true;
+    var bn = state.audioSurah || state.surah;
+    if (bn && !audio.src) bindPlayerTo(bn);
+    togglePlay();
+  });
   if (playerMin) playerMin.addEventListener('click', function () {
     state.playerCollapsed = true;
     playerEl.hidden = true;
@@ -3836,6 +3854,7 @@
   var actPlay = $('act-play');
   if (actPlay) actPlay.addEventListener('click', function () {
     if (!selected) return;
+    state.playerArmed = true;
     var n = selected.n, a = selected.a;
     if (!ayahMode()) {
       if (!hasAyahAudio()) {
