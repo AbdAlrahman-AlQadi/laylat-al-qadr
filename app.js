@@ -80,7 +80,8 @@
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
   function norm(s) {
     return String(s)
-      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[\u064B-\u065F\u06D6-\u06ED\u0640]/g, '')
+      .replace(/\u0670/g, '\u0627')
       .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
       .replace(/\u0649/g, '\u064A')
       .replace(/\u0629/g, '\u0647')
@@ -229,6 +230,26 @@
       loadAllText().then(function () { searchAyahs(q); }).catch(function () { });
       return;
     }
+    // reference form: 36:39 · يس 39 · سورة يس 39 -> jump straight to that ayah
+    var refM = /^\s*(?:(\d{1,3})\s*[:：]\s*(\d{1,3})|(.+?)\s+(\d{1,3}))\s*$/.exec(qraw);
+    if (refM) {
+      var rn = 0, ra = 0;
+      if (refM[1]) { rn = +refM[1]; ra = +refM[2]; }
+      else {
+        var nameQ = norm(String(refM[3]).replace(/^سورة\s+/, ''));
+        for (var s2 = 0; s2 < SURAHS.length; s2++) {
+          if (norm(SURAHS[s2].name) === nameQ) { rn = SURAHS[s2].n; ra = +refM[4]; break; }
+        }
+      }
+      if (rn >= 1 && rn <= 114 && ra >= 1 && ra <= surahMeta(rn).ayahs) {
+        var rm = surahMeta(rn);
+        ayahResults.hidden = false;
+        arCount.textContent = '(' + toAr(1) + ')';
+        arList.innerHTML = srow(rn + ':' + ra, 'سورة ' + esc(rm.name) + ' · ' + toAr(ra), 'الآية ' + toAr(ra) + ' من ' + toAr(rm.ayahs));
+        return;
+      }
+    }
+
     var hits = [];
     for (var i = 0; i < idx.length && hits.length < 60; i++) {
       if (idx[i].t.indexOf(query) > -1) hits.push(idx[i]);
@@ -1465,9 +1486,35 @@
     }
   }
   (function swipePages() {
-    var sx = 0, sy = 0, st = 0, live = false;
+    // spec 3: right >= 45px = next page, left >= 45px = previous, within ~900ms.
+    // the page follows the finger up to +/-90px; a label shows surah + page while dragging.
+    var sx = 0, sy = 0, st = 0, live = false, dragging = false, MAXF = 90, THRESH = 45;
+    function sheetEl() { return document.querySelector('.pg-sheet'); }
+    function labelEl() {
+      var l = document.getElementById('pg-swipe-label');
+      if (!l) {
+        l = document.createElement('div');
+        l.id = 'pg-swipe-label'; l.className = 'pg-swipe-label'; l.hidden = true;
+        document.body.appendChild(l);
+      }
+      return l;
+    }
+    function showLabel(dir) {
+      var l = labelEl(), np = (curPage || 1) + dir;
+      if (np < 1 || np > 604) { l.hidden = true; return; }
+      var st2 = pageStart(np);
+      var nm = st2 ? surahMeta(st2[0]).name : '';
+      l.textContent = (nm ? 'سورة ' + nm + ' · ' : '') + 'صفحة ' + num(np);
+      l.hidden = false;
+    }
+    function reset() {
+      var sh = sheetEl();
+      if (sh) { sh.style.transition = 'transform .18s ease'; sh.style.transform = ''; }
+      var l = labelEl(); l.hidden = true;
+      dragging = false;
+    }
     document.addEventListener('touchstart', function (e) {
-      live = false;
+      live = false; dragging = false;
       if (!pageMode || e.touches.length !== 1) return;
       if (document.body.classList.contains('sheet-open')) return;
       var t = e.target;
@@ -1478,17 +1525,36 @@
     document.addEventListener('touchmove', function (e) {
       if (!live || !pageMode || e.touches.length !== 1) return;
       var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
-      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3 && e.cancelable) e.preventDefault();
+      if (Math.abs(dy) > Math.abs(dx) * 1.2) { return; }
+      if (!dragging) {
+        if (Math.abs(dx) < 12) return;
+        dragging = true;
+        var sh0 = sheetEl(); if (sh0) sh0.style.transition = 'none';
+      }
+      if (e.cancelable) e.preventDefault();
+      var sh = sheetEl();
+      if (sh) sh.style.transform = 'translateX(' + Math.max(-MAXF, Math.min(MAXF, dx)) + 'px)';
+      showLabel(dx > 0 ? 1 : -1);
     }, { passive: false });
     document.addEventListener('touchend', function (e) {
-      if (!live || !pageMode) return;
+      if (!live || !pageMode) { return; }
       live = false;
       var t = e.changedTouches[0];
       var dx = t.clientX - sx, dy = t.clientY - sy, dt = Date.now() - st;
-      if (dt > 800) return;
-      if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-      pageTurn(dx < 0 ? 1 : -1);
+      var wasDragging = dragging;
+      reset();
+      if (dt > 900) return;
+      if (Math.abs(dx) < THRESH || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      // RTL: a right swipe goes to the next page
+      pageTurn(dx > 0 ? 1 : -1);
     }, { passive: true });
+    document.addEventListener('keydown', function (e) {
+      if (!pageMode || document.body.classList.contains('sheet-open')) return;
+      var tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight') { pageTurn(1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft') { pageTurn(-1); e.preventDefault(); }
+    });
   })();
   function renderPage(p, opts) {
     setTimeout(syncRdBar, 0);
@@ -1763,6 +1829,7 @@
   }
   function bindPlayerTo(n) {
     playerEl.hidden = !!state.playerCollapsed;
+    syncPlayerPad();
     if (state.audioMode === 'ayah' && !hasAyahAudio()) state.audioMode = 'surah';
     if (state.audioSurah === n && audio.src) { updatePlayerText(); return; }
     var wasPlaying = !audio.paused && !!audio.src;
@@ -1828,7 +1895,20 @@
     clearTimeout(fabT);
     fabT = setTimeout(function () { fab.classList.remove('fab-hide'); }, 300);
   }, { passive: true });
+  // the fixed player covers the bottom of the reading area: keep the padding equal to its measured height
+  function syncPlayerPad() {
+    try {
+      var vis = playerEl && !playerEl.hidden && playerEl.getBoundingClientRect().height > 0;
+      document.body.classList.toggle('has-player', !!vis);
+      var h = vis ? Math.round(playerEl.getBoundingClientRect().height) : 0;
+      document.documentElement.style.setProperty('--player-h', h + 'px');
+    } catch (e) { }
+  }
+  window.addEventListener('resize', syncPlayerPad);
+  window.addEventListener('orientationchange', syncPlayerPad);
+
   function updateFab() {
+    syncPlayerPad();
     if (!fab) return;
     var show = state.playerCollapsed && !!state.audioSurah && !!(audio && audio.src) && (!audio.paused || audio.currentTime > 0);
     document.body.classList.toggle('has-fab', show);
