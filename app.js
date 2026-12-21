@@ -173,6 +173,8 @@
       pair[0].classList.toggle('on', on);
       pair[0].setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    if (m === 'juz' && !window.__LAQ_JUZ__) { loadScript(BASEURL + 'juz-data.js').then(function () { renderList(searchEl.value); }, function () { toast('مش قادر أحمّل فهرس الأجزاء'); }); }
+    if (m === 'hizb' && !window.__LAQ_JUZ__) { loadScript(BASEURL + 'juz-data.js').then(function () { renderList(searchEl.value); }, function () { toast('مش قادر أحمّل فهرس الأجزاء'); }); }
     if (m === 'rub' && !window.__LAQ_RUB__) {
       loadScript(BASEURL + 'rub-data.js').then(function () { renderList(searchEl.value); }, function () { toast('مش قادر أحمّل فهرس الأرباع'); });
     }
@@ -208,10 +210,17 @@
     return out;
   }
 
+  var swrapQ = document.querySelector('.searchwrap');
+  function srow(g, ref, tx) { return '<li class="ar-row" data-goto="' + g + '" role="button" tabindex="0"><span class="ar-ref">' + ref + '</span><span class="ar-tx">' + tx + '</span></li>'; }
   function searchAyahs(q) {
     var query = norm(q || '');
     if (!ayahResults) return;
-    if (query.length < 3) { ayahResults.hidden = true; arList.innerHTML = ''; return; }
+    var qraw = (q || '').trim();
+    if (listEl) listEl.hidden = !!qraw;
+    if (swrapQ) swrapQ.classList.toggle('srch-on', !!qraw);
+    if (!qraw) { ayahResults.hidden = true; arList.innerHTML = ''; arCount.textContent = ''; return; }
+    var qn = fromAr(query);
+    if (query.length < 3 && !(qn && qn.length < 4)) { ayahResults.hidden = true; arList.innerHTML = ''; return; }
     var idx = buildTextIndex();
     if (!idx) {
       ayahResults.hidden = false;
@@ -224,22 +233,35 @@
     for (var i = 0; i < idx.length && hits.length < 60; i++) {
       if (idx[i].t.indexOf(query) > -1) hits.push(idx[i]);
     }
-    ayahResults.hidden = false;
-    arCount.textContent = hits.length ? '(' + toAr(hits.length) + (hits.length === 60 ? '+' : '') + ')' : '';
-    if (!hits.length) { arList.innerHTML = '<li class="ar-empty">مفيش آية فيها الكلمة دي</li>'; return; }
-    arList.innerHTML = hits.map(function (h) {
-      var body = ayahBody(h.n, h.a);
-      var plain = norm(body);
-      var pos = plain.indexOf(query);
-      var snippet = body;
-      if (pos > -1) {
-        var start = Math.max(0, pos - 40), end = Math.min(plain.length, pos + query.length + 60);
-        snippet = (start > 0 ? '… ' : '') + plain.slice(start, end) + (end < plain.length ? ' …' : '');
+    var secs = [], tot = 0;
+    var surRows = '';
+    for (var si = 0; si < SURAHS.length; si++) {
+      var sm = SURAHS[si];
+      if (norm(sm.name).indexOf(query) > -1 || norm(sm.en).indexOf(query) > -1 || norm(sm.tr).indexOf(query) > -1 || String(sm.n) === fromAr(query)) {
+        surRows += srow(sm.n + ':1', 'سورة ' + esc(sm.name), esc(sm.type) + ' · ' + ayahWord(sm.ayahs) + (sm.p1 ? ' · ص. ' + toAr(sm.p1) : ''));
       }
-      return '<li class="ar-row" data-goto="' + h.n + ':' + h.a + '" role="button" tabindex="0">' +
-        '<span class="ar-ref">' + esc('سورة ' + surahMeta(h.n).name + ' · ' + toAr(h.a)) + '</span>' +
-        '<span class="ar-tx">' + esc(snippet) + '</span></li>';
-    }).join('');
+    }
+    if (surRows) { secs.push('<li class="sr-h">السور (' + toAr(surRows.split('data-goto').length-1) + ')</li>' + surRows); tot++; }
+    var JZ = (window.__LAQ_JUZ__ || {}).juz || [], jzRows = '', qnum = qn;
+    if (!window.__LAQ_JUZ__ && qnum) loadScript(BASEURL + 'juz-data.js').then(function () { searchAyahs(q); }, function () { });
+    for (var ji = 0; ji < JZ.length; ji++) {
+      if (String(ji + 1) === qnum || ('الجزء ' + (ji + 1)) === query || ('الجزء ' + JUZ_WORDS[ji]) === query) {
+        jzRows += srow(JZ[ji][0] + ':' + JZ[ji][1], 'الجزء ' + JUZ_WORDS[ji], esc('سورة ' + surahMeta(JZ[ji][0]).name + ' · الآية ' + num(JZ[ji][1])));
+      }
+    }
+    if (jzRows) { secs.push('<li class="sr-h">الأجزاء (' + toAr(jzRows.split('data-goto').length-1) + ')</li>' + jzRows); tot++; }
+    if (hits.length) {
+      var ayRows = hits.map(function (h) {
+        var body = ayahBody(h.n, h.a);
+        var snippet = body.length > 170 ? body.slice(0, 170).replace(/\s+\S*$/, '') + ' …' : body;
+        return srow(h.n + ':' + h.a, esc('سورة ' + surahMeta(h.n).name + ' · ' + toAr(h.a)), esc(snippet));
+      }).join('');
+      secs.push('<li class="sr-h">الآيات (' + toAr(hits.length) + (hits.length === 60 ? '+' : '') + ')</li>' + ayRows);
+      tot++;
+    }
+    ayahResults.hidden = false;
+    arCount.textContent = tot ? '' : '(٠)';
+    arList.innerHTML = secs.length ? secs.join('') : '<li class="ar-empty">مفيش نتايج للكلمة دي</li>';
   }
 
   function renderList(q) {
@@ -2608,7 +2630,7 @@
 
   var hsAyah = $('hs-ayah'), hsSurah = $('hs-surah'), swrap = document.querySelector('.searchwrap');
   function openHomeSearch(mode) {
-    if (swrap) swrap.hidden = false;
+    if (swrap) { swrap.hidden = false; swrap.classList.remove('tab-hide'); }
     searchEl.value = '';
     renderList('');
     if (ayahResults) ayahResults.hidden = true;
