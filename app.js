@@ -44,7 +44,7 @@
     fontSize: store.get('fontSize', 26),
     pageFont: store.get('pageFont', 0),
     rate: store.get('rate', 1),
-    theme: store.get('theme', 'dark'),
+    theme: store.get('theme', 'light'),
     last: store.get('last', null),
     positions: store.get('positions', {}),
     textPos: store.get('textPos', {}),
@@ -1327,9 +1327,10 @@
     var rb = $('rdbar');
     var pl = $('player');
     var rdTop = window.innerHeight;
-    if (rb && !rb.hidden) rdTop = Math.min(rdTop, rb.getBoundingClientRect().top);
-    if (pcap && !pcap.hidden) rdTop = Math.min(rdTop, pcap.getBoundingClientRect().top);
-    if (pl && !pl.hidden) rdTop = Math.min(rdTop, pl.getBoundingClientRect().top);
+    // عنصر مخفي بـ display:none بيرجع rect.top = 0 — مايصحّش نحسبه
+    if (rb && !rb.hidden && rb.offsetHeight > 0) rdTop = Math.min(rdTop, rb.getBoundingClientRect().top);
+    if (pcap && !pcap.hidden && pcap.offsetHeight > 0) rdTop = Math.min(rdTop, pcap.getBoundingClientRect().top);
+    // كارت المشغل عايم فوق النص: مش بياخد من ارتفاع الصفحة (بيغطي آخر سطرين وقت ما يكون مفتوح)
     var bottom = window.innerHeight - rdTop + 10;
     if (!bar || bar.offsetHeight < 20) { setTimeout(fitPage, 150); return; }
     var top0 = sheet ? sheet.getBoundingClientRect().top : (bar.offsetHeight + 6);
@@ -2342,6 +2343,8 @@
         if (sheetPlan) sheetPlan.hidden = true;
         var sel = document.querySelectorAll('#reader-body .ayah.sel');
         for (var i = 0; i < sel.length; i++) sel[i].classList.remove('sel');
+        // بعد قفل الشيت المساحة المتاحة للصفحة بتتغير — لازم نعيد القياس
+        setTimeout(function () { if (document.body.classList.contains('pagemode')) fitPage(); }, 60);
       }
     }, 260);
   }
