@@ -896,3 +896,6 @@ html[data-gap="2"] .mushaf{line-height:2.6}
 .itf-card{padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 .itf-ayah{font-family:'Amiri Quran',serif;font-size:calc(var(--mushaf) * .92);line-height:2.1;margin:0 0 10px;text-align:right}
 .itf-body{color:var(--text);font-size:.86rem;line-height:1.95;max-width:62ch;margin-inline:auto}
+.dc-tf{width:100%;margin-top:8px}
+.dc-tfbox{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);
+  font-size:.84rem;line-height:1.95;max-width:62ch;margin-inline:auto}

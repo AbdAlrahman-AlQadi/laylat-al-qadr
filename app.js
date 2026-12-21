@@ -1186,6 +1186,20 @@
     if (now.getHours() * 60 + now.getMinutes() < remMinutes()) return false;
     return rem.day !== remToday();
   }
+  // optional browser notification: only after the user turns the reminder on and grants permission
+  function notifyReminder(title, body) {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      new Notification(title, { body: body, icon: 'icons/icon-192.png', tag: 'laq-reminder' });
+    } catch (e) { }
+  }
+  function askNotify() {
+    try {
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'default') Notification.requestPermission();
+    } catch (e) { }
+  }
+
   function renderReminder() {
     var sw = $('rem-switch'), times = $('rem-times'), banner = $('rem-banner');
     if (sw) sw.setAttribute('aria-checked', rem.on ? 'true' : 'false');
@@ -1201,6 +1215,7 @@
         lbl = mt ? ' (بعد المغرب ' + fmtClock(mt) + ')' : ' (بعد ' + toAr(rem.hour) + ':٠٠)';
       }
       tx.textContent = 'تذكير: وقت الورد اليومي' + lbl;
+      notifyReminder('ليلة القدر', 'وقت الورد اليومي' + lbl);
     }
   }
   function remDone() {
@@ -2885,6 +2900,15 @@
         showBtn.textContent = 'محتاج نت مرة واحدة';
       });
     });
+    var tfBtn = $('dc-tf'), tfBox = $('dc-tfbox');
+    if (tfBtn) tfBtn.addEventListener('click', function () {
+      if (!tfBox.hidden) { tfBox.hidden = true; tfBtn.textContent = 'اعرض التفسير'; return; }
+      tfBox.hidden = false; tfBox.textContent = '…';
+      inlineTfText(tfByKey(tfSel), ref[0], ref[1], function (txt) {
+        tfBox.textContent = txt || 'مفيش تفسير محمّل — محتاج نت مرة واحدة.';
+        tfBtn.textContent = 'اقفل التفسير';
+      });
+    });
     if (openBtn) openBtn.addEventListener('click', function () { location.hash = '#/surah/' + ref[0]; setTimeout(function () { gotoAyah(ref[0], ref[1]); }, 400); });
     if (shareBtn) shareBtn.addEventListener('click', function () {
       var t = ayEl.textContent + '\n' + ayahRef(ref[0], ref[1]) + '\n' + surahUrl(ref[0]) + '?a=' + ref[1];
@@ -3043,7 +3067,7 @@
   var remSw = $('rem-switch'), remGo = $('rem-go');
   if (remSw) remSw.addEventListener('click', function () {
     rem.on = !rem.on;
-    if (rem.on) loadPrayer();
+    if (rem.on) { loadPrayer(); askNotify(); }
     if (rem.on && !rem.hour) rem.hour = 6;
     store.set('reminder', rem);
     renderReminder();
