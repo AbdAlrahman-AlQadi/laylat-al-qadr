@@ -2156,10 +2156,43 @@
     fab.style.setProperty('--pm', pct.toFixed(1));
   }
 
+  /* فشل التشغيل ما يظهرش غير بعد محاولة تانية و١٠ ثواني — الملفات الكبيرة بتحتاج وقت */
+  var failTimer = null, retried = false;
+  function clearAudioFail() {
+    if (failTimer) { clearTimeout(failTimer); failTimer = null; }
+    retried = false;
+    if (pErr) { pErr.hidden = true; pErr.textContent = ''; }
+  }
+  function scheduleAudioFail() {
+    if (failTimer) return;
+    setLoading(true);
+    if (pErr) { pErr.hidden = false; pErr.textContent = 'بيحمّل التلاوة…'; }
+    failTimer = setTimeout(function () {
+      failTimer = null;
+      if (!audio.paused) { clearAudioFail(); return; }
+      if (pErr) pErr.textContent = 'تعذّر تشغيل التلاوة. تحقّق من الاتصال بالإنترنت.';
+      setLoading(false);
+    }, 10000);
+  }
+  function retryPlayback() {
+    if (retried) return;
+    retried = true;
+    setTimeout(function () {
+      if (!audio.paused) return;
+      try { audio.load(); } catch (e) { }
+      var p2 = audio.play();
+      if (p2 && p2.catch) p2.catch(function () { });
+    }, 1200);
+  }
   function playAudio() {
     state.playerArmed = true;
     var p = audio.play();
-    if (p && p.catch) p.catch(function () { pErr.hidden = false; pErr.textContent = 'تعذّر تشغيل التلاوة. تحقّق من الاتصال بالإنترنت.'; });
+    if (p && p.catch) p.catch(function (e) {
+      /* إلغاء من load() تاني أو منع autoplay مش أخطاء للمستخدم */
+      if (e && (e.name === 'AbortError' || e.name === 'NotAllowedError')) return;
+      scheduleAudioFail();
+      retryPlayback();
+    });
   }
   function togglePlay() {
     if (!audio.src) { bindPlayerTo(state.surah || 1); playAudio(); return; }
@@ -2256,9 +2289,9 @@
   }
   audio.addEventListener('waiting', function () { setLoading(true); });
   audio.addEventListener('stalled', function () { setLoading(true); });
-  audio.addEventListener('canplay', function () { setLoading(false); });
+  audio.addEventListener('canplay', function () { setLoading(false); clearAudioFail(); });
   audio.addEventListener('playing', function () { setLoading(false); });
-  audio.addEventListener('loadedmetadata', function () { setLoading(false); });
+  audio.addEventListener('loadedmetadata', function () { setLoading(false); if (!audio.paused) clearAudioFail(); });
   audio.addEventListener('progress', function () {
     try {
       if (audio.buffered.length && audio.duration) setLoadPct(audio.buffered.end(audio.buffered.length - 1) / audio.duration);
@@ -2314,12 +2347,12 @@
     changeSurah(1);
   });
   audio.addEventListener('playing', function () {
-    pErr.hidden = true; pErr.textContent = '';
+    clearAudioFail();
   });
   audio.addEventListener('error', function () {
     if (!audio.src) return;
-    pErr.hidden = false;
-    pErr.textContent = 'تعذّر تشغيل التلاوة. تحقّق من الاتصال بالإنترنت.';
+    scheduleAudioFail();
+    retryPlayback();
   });
 
   if ('mediaSession' in navigator) {
