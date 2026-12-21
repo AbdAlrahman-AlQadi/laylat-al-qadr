@@ -4135,11 +4135,12 @@
       var pg = +(q.get('page') || 0);
       if (sn >= 1 && sn <= 114) { openSurah(sn, {}); return; }
       if (pg >= 1 && pg <= 604) {
-        loadPages().then(function () {
-          if (pageMode) { renderPage(pg); return; }
-          var st = pageStart(pg);
-          if (st) gotoAyah(st[0], st[1]);
-        }).catch(function () { });
+        /* رابط صفحة صريح بيفتح وضع صفحات المصحف على الصفحة دي */
+        pageMode = true;
+        store.set('pageMode', true);
+        var pbEdge = $('btn-page');
+        if (pbEdge) pbEdge.setAttribute('aria-pressed', 'true');
+        loadPages().then(function () { renderPage(pg); }).catch(function () { });
       }
     } catch (e) { }
   })();
@@ -4186,7 +4187,9 @@
   if (pageMode) {
     var pb0 = $('btn-page');
     if (pb0) pb0.setAttribute('aria-pressed', 'true');
-    if (STATIC_SURAH || resumeWanted) {
+    /* رابط سورة صريح بيكسب دايمًا: بنعرض السورة نفسها مش آخر صفحة محفوظة.
+       الصفحة المحفوظة بترجع بس لو المستخدم طلب الاستئناف صريح. */
+    if (resumeWanted) {
       loadPages().then(function () { renderPage(curPage); }).catch(function () { });
     }
   }
