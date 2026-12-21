@@ -1295,7 +1295,7 @@
     }
     return out;
   }
-  function autoPageFont(w) { return w < 320 ? 16 : (w < 420 ? 18 : 22); }
+  function autoPageFont(w) { return w < 300 ? 14 : (w < 340 ? 16 : (w < 430 ? 18 : 22)); }
   function pageFontNow() {
     if (state.pageFont) return state.pageFont;
     var b = $('page-body');
@@ -1339,13 +1339,53 @@
       var chrome = (hd ? hd.offsetHeight : 0) + (ft ? ft.offsetHeight : 0) + 26;
       avail = Math.max(200, sheet.clientHeight - chrome);
     }
-    // خط ثابت لكل الصفحات: اختير بالقياس على ٦٠٤ صفحة (أكبر مقاس يدخل في ≥٩٠٪ منها بلا سكرول)
+    // خط ثابت لكل المصحف = حجم المستخدم. الملء بالمسافة بين السطور (لحد ١٫٨×)، وبعدها توسيط رأسي.
     var w = body.clientWidth || window.innerWidth;
     var fs = state.pageFont || autoPageFont(w);
+    var availH = body.clientHeight;
+    if (!availH) { setTimeout(fitPage, 120); return; }
+    body.classList.add('fit');
+    var pad = 8, room = Math.max(120, availH - pad);
+    var lhBase = fs * 2.05, lhCap = fs * 2.2, lhFloor = fs * 1.38;
     body.style.setProperty('font-size', fs + 'px');
     body.style.setProperty('line-height', '2.05');
-    body.classList.add('fit');
-    body.classList.toggle('pg-ov', body.scrollHeight > body.clientHeight + 1);
+    body.style.setProperty('padding-top', '0px');
+    var lines = Math.max(1, Math.round(pageH(fs) / lhBase));
+    var lhPx = Math.max(lhFloor, Math.min(lhCap, room / lines));
+    body.style.setProperty('line-height', (lhPx / fs).toFixed(3));
+    for (var k = 0; k < 6; k++) {
+      var hh = pageH(fs);
+      if (hh <= room && hh >= room - 3) break;
+      lhPx = Math.max(lhFloor, Math.min(lhCap, lhPx * room / hh));
+      body.style.setProperty('line-height', (lhPx / fs).toFixed(3));
+    }
+    var used = pageH(fs);
+    for (var m = 0; m < 3 && used > room; m++) {
+      lhPx = Math.max(lhFloor, lhPx * room / used * 0.995);
+      body.style.setProperty('line-height', (lhPx / fs).toFixed(3));
+      used = pageH(fs);
+    }
+    if (used < room - 2) {
+      // التوسيط بالنسبة لإطار الصفحة كله (الهيدر أعلى من الفوتر، فالتوسيط جوه الجسم بيطلع لفوق)
+      var shEl = document.querySelector('.pg-sheet');
+      var pt = (room - used) / 2;
+      if (shEl) {
+        var sr = shEl.getBoundingClientRect(), br2 = body.getBoundingClientRect();
+        pt = (sr.top + sr.height / 2) - used / 2 - br2.top;
+      }
+      body.style.setProperty('padding-top', Math.max(0, Math.round(pt)) + 'px');
+    }
+    body.classList.toggle('pg-ov', used > room + 3);
+    body.setAttribute('data-fill', String(Math.round((used / availH) * 1000) / 10));
+    body.setAttribute('data-fs', String(fs));
+  }
+  function pageH(fs) {
+    var body = $('page-body');
+    if (!body) return 0;
+    body.style.setProperty('font-size', fs + 'px');
+    var r = document.createRange();
+    r.selectNodeContents(body);
+    return r.getBoundingClientRect().height;
   }
   function pageTurn(dir) {
     var np = (curPage || 1) + dir;
