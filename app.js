@@ -2757,6 +2757,16 @@
   })();
 
   /* ---------- كارت آية اليوم (spec 15) ---------- */
+  (function readerKhatmahBtn() {
+    var b = $('btn-kh');
+    if (!b) return;
+    b.addEventListener('click', function () {
+      if (typeof setTab === 'function') { setTab('khatmah'); }
+      showIndex();
+      setTimeout(function () { var c = $('kh-card'); if (c) c.scrollIntoView({ block: 'start' }); }, 120);
+    });
+  })();
+
   (function dayCard() {
     var card = $('daycard'), dateEl = $('dc-date'), showBtn = $('dc-show'),
         body = $('dc-body'), ayEl = $('dc-ayah'), openBtn = $('dc-open'), shareBtn = $('dc-share');
