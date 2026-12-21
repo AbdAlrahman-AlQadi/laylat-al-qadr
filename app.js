@@ -508,6 +508,8 @@
     var m = surahMeta(n);
     viewIndex.hidden = true;
     viewSurah.hidden = false;
+    /* بنعرض نص السورة، فالوضع الباين على الشاشة هو وضع السورة حتى لو وضع الصفحات متفضّل */
+    document.body.classList.remove('pagemode');
     showReaderChrome();
     readerName.textContent = 'سورة ' + m.name;
     readerMeta.textContent = m.type + ' · ' + ayahWord(m.ayahs);
@@ -1987,9 +1989,11 @@
   }
 
   function updatePlayerText() {
-    var m = surahMeta(state.audioSurah || state.surah || 1);
+    var bound = state.audioSurah || state.surah;
     pName.textContent = reciter().name;
-    if (pSub) {
+    if (pSub && !bound) { pSub.hidden = true; pSub.textContent = ''; }
+    var m = surahMeta(bound || 1);
+    if (pSub && bound) {
       pSub.hidden = false;
       pSub.textContent = 'سورة ' + m.name + (ayahMode()
         ? ' · آية بآية · الآية ' + num(state.audioAyah || 1)
@@ -3528,7 +3532,7 @@
     setTimeout(function () { renderPage(n); closeSheets(); }, 60);
   }
   if (rdPg) rdPg.addEventListener('click', function () {
-    if (!pageMode) return;
+    if (!onPage()) return;
     var inp = $('pj-input');
     if (inp) { inp.value = toAr(curPage || 1); }
     openSheet(sheetPage);
@@ -3540,17 +3544,19 @@
   if (pjFirst) pjFirst.addEventListener('click', function () { goPage(1); });
   if (pjLast) pjLast.addEventListener('click', function () { goPage(604); });
   var rdDragging = false, rdHold = 0, rdHoldUntil = 0;
+  /* اللي بيترسم دلوقتي هو المرجع — مش الوضع المحفوظ */
+  function onPage() { return document.body.classList.contains('pagemode'); }
   function rdMax() {
-    if (pageMode) return 604;
+    if (onPage()) return 604;
     return state.surah ? surahMeta(state.surah).ayahs : 1;
   }
   function rdValue() {
-    if (pageMode) return curPage || 1;
+    if (onPage()) return curPage || 1;
     if (!state.surah || !state.cur) return 1;
     return currentAyah();
   }
   function rdLabelText(v) {
-    if (pageMode) {
+    if (onPage()) {
       var n = 1;
       try { var st = pageAyahs(v)[0]; n = st.n; } catch (e) { n = 1; }
       return { top: surahMeta(n).name, bottom: 'الصفحة ' + num(v) };
@@ -3574,13 +3580,15 @@
       rdSlider.max = String(rdMax());
       rdSlider.value = String(Math.min(v, rdMax()));
     }
-    rdPg.textContent = (pageMode ? 'صفحة ' : 'آية ') + num(v);
+    rdPg.textContent = (onPage() ? 'صفحة ' : 'آية ') + num(v);
+    var pbSync = $('btn-page');
+    if (pbSync) pbSync.setAttribute('aria-pressed', onPage() ? 'true' : 'false');
   }
   function rdJump(v) {
     v = Math.max(1, Math.min(v, rdMax()));
     rdHold = v; rdHoldUntil = Date.now() + 900;
-    if (rdPg) rdPg.textContent = (pageMode ? 'صفحة ' : 'آية ') + num(v);
-    if (pageMode) { renderPage(v, {}); return; }
+    if (rdPg) rdPg.textContent = (onPage() ? 'صفحة ' : 'آية ') + num(v);
+    if (onPage()) { renderPage(v, {}); return; }
     if (!state.surah) return;
     gotoAyah(state.surah, v);
   }
