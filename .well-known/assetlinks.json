@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.laylatalqadr.app",
+    "sha256_cert_fingerprints": ["2C:98:00:4E:BD:65:04:BB:5C:4B:AF:3F:F8:E9:72:6E:40:2F:1E:29:03:67:C0:25:56:42:06:22:AD:0E:FC:42"]
+  }
+}]
