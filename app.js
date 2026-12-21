@@ -239,7 +239,14 @@
       T.results.hidden = false;
       T.count.textContent = '';
       T.list.innerHTML = '<li class="ar-empty">جارٍ تجهيز فهرس النص…</li>';
-      loadAllText().then(function () { searchAyahs(q); }).catch(function () { });
+      var done = false;
+      var retry = function () {
+        if (done) return; done = true;
+        if (!buildTextIndex()) { T.list.innerHTML = '<li class="ar-empty">البحث في الآيات بيتحمّل… اكتب الكلمة تاني بعد لحظة</li>'; return; }
+        searchAyahs(q, T);
+      };
+      loadAllText().then(retry).catch(function () { done = true; T.list.innerHTML = '<li class="ar-empty">البحث في الآيات محتاج نت مرة واحدة</li>'; });
+      setTimeout(function () { if (!buildTextIndex() && !done) { done = true; T.list.innerHTML = '<li class="ar-empty">البحث في الآيات بيتحمّل… اكتب الكلمة تاني بعد لحظة</li>'; } }, 3000);
       return;
     }
     // reference form: 36:39 · يس 39 · سورة يس 39 -> jump straight to that ayah
@@ -4173,10 +4180,15 @@
   renderKhatmah();
   renderReminder();
   if (khSw) khSw.setAttribute('aria-checked', khAuto ? 'true' : 'false');
+  /* وضع صفحات المصحف بيفتح الصفحة على صفحة سورة صريحة، أو لو المستخدم طلب الاستئناف بنفسه.
+     فتح الموقع العادي (/) بيفتح الفهرس دايمًا. */
+  var resumeWanted = /(^|[?&])resume=1(&|$)/.test(location.search);
   if (pageMode) {
     var pb0 = $('btn-page');
     if (pb0) pb0.setAttribute('aria-pressed', 'true');
-    loadPages().then(function () { renderPage(curPage); }).catch(function () { });
+    if (STATIC_SURAH || resumeWanted) {
+      loadPages().then(function () { renderPage(curPage); }).catch(function () { });
+    }
   }
 
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
