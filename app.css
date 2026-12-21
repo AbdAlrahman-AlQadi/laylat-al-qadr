@@ -926,3 +926,7 @@ html[data-theme="dark"]{--mk-red:#E0AE55;--mk-yellow:#D98B63;--mk-green:#A8B472;
 #q-results .ar-row{padding:10px 4px;border-bottom:1px solid var(--line)}
 #q-results .ar-ref{color:var(--gold);font-size:.78rem}
 #q-results .ar-tx{display:block;font-size:.82rem;color:var(--text);margin-top:2px;line-height:1.7}
+
+/* لون الجذر من أول فريم — مفيش ومضة بيضا قبل ما الـCSS يشتغل */
+html{background:#F8F4EA}
+html[data-theme="dark"]{background:#0b1426}
