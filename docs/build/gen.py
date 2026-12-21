@@ -152,9 +152,10 @@ def build_page(n):
         ]}
     }
     head = f'''<!doctype html>
-<html lang="ar" dir="rtl" data-theme="dark" data-surah="{n}">
+<html lang="ar" dir="rtl" data-surah="{n}">
 <head>
 <meta charset="utf-8">
+<script src="../../theme-boot.js" charset="utf-8"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">

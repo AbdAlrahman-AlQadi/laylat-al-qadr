@@ -876,6 +876,18 @@
     var io = null;
     function load(card) {
       var an = +card.getAttribute('data-n');
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      (function (cardEl, ayahN) {
+        var openIt = function (e) {
+          if (e) { e.preventDefault(); e.stopPropagation(); }
+          var sp2 = document.getElementById('a' + (n) + '-' + ayahN) || document.getElementById('a' + ayahN);
+          if (sp2) { sp2.classList.add('sel'); sp2.scrollIntoView({ block: 'center' }); }
+          openAyahSheet(n, ayahN);
+        };
+        cardEl.addEventListener('click', openIt);
+        cardEl.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') openIt(e); });
+      })(card, an);
       var body = card.querySelector('.itf-body');
       if (card.getAttribute('data-done') === '1') return;
       card.setAttribute('data-done', '1');
@@ -2739,7 +2751,14 @@
     document.body.classList.add('sheet-open');
     backdrop.hidden = false;
     el.hidden = false;
-    requestAnimationFrame(function () { backdrop.classList.add('show'); el.classList.add('show'); });
+    requestAnimationFrame(function () {
+      backdrop.classList.add('show'); el.classList.add('show');
+      /* التركيز يروح لأول عنصر في الشيت عشان الكيبورد وقارئ الشاشة */
+      try {
+        var f = el.querySelector('input:not([type=hidden]), button:not([disabled]), [tabindex="0"]');
+        if (f && !el.querySelector('input:focus')) f.focus({ preventScroll: true });
+      } catch (e) { }
+    });
   }
   function closeSheets() {
     backdrop.classList.remove('show');

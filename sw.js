@@ -1,4 +1,4 @@
-const CACHE = 'laylat-al-qadr-v1.67.0';
+const CACHE = 'laylat-al-qadr-v1.68.0';
 const OFFLINE = 'laq-offline-v1';
 const AUDIO = 'laq-audio-v1';
 // caches that belong to the user's downloads: never deleted on update
@@ -7,6 +7,7 @@ const SHELL = [
   './',
   './index.html',
   './app.css',
+  './theme-boot.js',
   './app.js',
   './guard.js',
   './surahs-data.js',
