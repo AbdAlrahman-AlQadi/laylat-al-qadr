@@ -2756,6 +2756,36 @@
     });
   })();
 
+  (function fontFaceAndGap() {
+    var ffBox = $('font-face'), gapBox = $('ayah-gap');
+    function applyFF(v) {
+      v = v || 'mushaf';
+      document.documentElement.setAttribute('data-ff', v);
+      if (ffBox) [].forEach.call(ffBox.querySelectorAll('[data-ff]'), function (b) {
+        var on = b.getAttribute('data-ff') === v;
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    function applyGap(v) {
+      v = String(v == null ? 0 : v);
+      document.documentElement.setAttribute('data-gap', v);
+      if (gapBox) [].forEach.call(gapBox.querySelectorAll('[data-gap]'), function (b) {
+        var on = b.getAttribute('data-gap') === v;
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    applyFF(store.get('ff', 'mushaf'));
+    applyGap(store.get('gap', 0));
+    if (ffBox) ffBox.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ff]'); if (!b) return;
+      var v = b.getAttribute('data-ff'); applyFF(v); store.set('ff', v);
+    });
+    if (gapBox) gapBox.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-gap]'); if (!b) return;
+      var v = +b.getAttribute('data-gap'); applyGap(v); store.set('gap', v);
+    });
+  })();
+
   (function ayahMore() {
     var btn = $('act-more'), box = $('ayah-more');
     if (!btn || !box) return;
