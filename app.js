@@ -3659,6 +3659,17 @@
   }
   var tabbar = $('tabbar');
   if (tabbar) {
+    // the tab bar is fixed: keep the page's bottom padding equal to its measured height
+    (function measureTabbar() {
+      function apply() {
+        var h = Math.round(tabbar.getBoundingClientRect().height);
+        if (h) document.documentElement.style.setProperty('--tabbar-h', h + 'px');
+      }
+      apply();
+      window.addEventListener('resize', apply);
+      window.addEventListener('orientationchange', apply);
+      if (window.ResizeObserver) { try { new ResizeObserver(apply).observe(tabbar); } catch (e) { } }
+    })();
     tabbar.addEventListener('click', function (e) {
       var b = e.target.closest('[data-tab]');
       if (b) setTab(b.getAttribute('data-tab'));

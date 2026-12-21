@@ -10,6 +10,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   --bg:#000000;
   --bg-2:#0b1426;
   --surface:#101a2e;
+  --card:#101a2e;
   --surface-2:#16213a;
   --line:rgba(236,231,220,.10);
   --line-strong:rgba(236,231,220,.18);
@@ -24,7 +25,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html[data-theme="light"]{
   --bg:#f8f4ea;
   --bg-2:#f1e9d8;
-  --surface:#fffdf7;
+  --surface:#fffdf7;  --card:#fffdf7;
   --surface-2:#f6efdf;
   --line:rgba(29,37,54,.12);
   --line-strong:rgba(29,37,54,.22);
@@ -413,10 +414,10 @@ body.focus-mode #mk-rails{z-index:6}
 .mk-row.used .mk-ribbon path{fill:currentColor}
 /* ---- شريط التبويبات السفلي ---- */
 .tabbar{position:fixed;inset-inline:0;bottom:0;z-index:30;display:flex;justify-content:space-around;align-items:stretch;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
-.tabbar .tb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border:0;background:none;color:var(--muted);font-family:inherit;font-size:.62rem;line-height:1.2;border-radius:10px}
+.tabbar .tb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;min-height:44px;border:0;background:none;color:var(--muted);font-family:inherit;font-size:.62rem;line-height:1.2;border-radius:12px}
 .tabbar .tb span{white-space:nowrap}
-.tabbar .tb.on{color:var(--gold)}
-body.has-tabbar #view-index{padding-bottom:76px}
+.tabbar .tb.on{color:var(--gold);background:var(--gold-soft)}
+body.has-tabbar #view-index{padding-bottom:calc(var(--tabbar-h,76px) + 14px)}
 
 .tab-hide{display:none !important}
 .mk-dot-c.note{color:var(--gold)}
