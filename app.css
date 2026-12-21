@@ -855,3 +855,9 @@ body.has-player .reader{padding-bottom:calc(280px + var(--player-h,0px))}
 .pg-swipe-label{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:65;
   background:color-mix(in srgb,var(--surface) 94%,transparent);border:1px solid var(--gold);
   color:var(--text);border-radius:999px;padding:8px 16px;font-size:.78rem;pointer-events:none}
+
+/* ---- ayah sheet: extras live behind the "..." button (spec 5) ---- */
+.act-more{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;padding:8px;
+  border:1px solid var(--line);border-radius:18px;background:var(--surface-2)}
+.act-more[hidden]{display:none}
+#act-more.on{color:var(--gold);background:var(--gold-soft)}

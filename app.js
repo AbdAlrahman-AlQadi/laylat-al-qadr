@@ -2744,6 +2744,30 @@
       if (bd) bd.click();
     });
   }
+  (function ayahTafsirJump() {
+    var b = $('act-tafsir'), tf = $('ayah-tafsir');
+    if (!b || !tf) return;
+    b.addEventListener('click', function () {
+      tf.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+  })();
+
+  (function ayahMore() {
+    var btn = $('act-more'), box = $('ayah-more');
+    if (!btn || !box) return;
+    btn.addEventListener('click', function () {
+      var open = box.hidden;
+      box.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.classList.toggle('on', open);
+    });
+    document.addEventListener('click', function (e) {
+      if (box.hidden) return;
+      if (box.contains(e.target) || btn.contains(e.target)) return;
+      box.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('on');
+    });
+  })();
+
   $('btn-font').addEventListener('click', function () { loadPrayer(); openSheet(sheetSettings); syncFontControls(); offRender(); });
   var btnSearch = $('btn-search');
   if (btnSearch) btnSearch.addEventListener('click', function () {
