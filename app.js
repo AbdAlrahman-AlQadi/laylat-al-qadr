@@ -2932,6 +2932,9 @@
     fr.onload = function () {
       try {
         var j = JSON.parse(String(fr.result));
+        // legacy files: a bare marks array, or { marks: [...] } from the old export
+        if (Array.isArray(j)) { j = { app: 'laylat-al-qadr', data: { 'laq.marks': JSON.stringify(j) } }; }
+        else if (j && Array.isArray(j.marks) && !j.data) { j = { app: 'laylat-al-qadr', data: { 'laq.marks': JSON.stringify(j.marks) } }; }
         var d = j && j.data;
         if (!d || typeof d !== 'object' || j.app !== 'laylat-al-qadr') throw new Error('bad');
         var n = 0;
