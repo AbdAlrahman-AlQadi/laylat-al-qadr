@@ -7,25 +7,25 @@
   var AUDIO = 'https://cdn.mp3quran.net/audio/';
 
   var RECITERS = [
-    { id: 'minshawi', name: 'محمد صديق المنشاوي', note: 'مرتل', path: 'muhammad-minshawi/r1/', py: { e: 'ar.minshawi', q: 128 }, qdc: 9 },
-    { id: 'dosari',   name: 'ياسر الدوسري',      note: 'مرتل', path: 'yasser-dosari/r1/' },
-    { id: 'alafasy',  name: 'مشاري راشد العفاسي', note: 'مرتل', path: 'mishary-alafasy/r1/', py: { e: 'ar.alafasy', q: 64 }, qdc: 7 },
-    { id: 'sudais',   name: 'عبدالرحمن السديس',   note: 'مرتل', path: 'abdulrahman-sudais/r1/', py: { e: 'ar.abdurrahmaansudais', q: 64 }, qdc: 3 },
-    { id: 'muaiqly',  name: 'ماهر المعيقلي',     note: 'مرتل', path: 'maher-muaiqly/r1/', py: { e: 'ar.mahermuaiqly', q: 64 } },
-    { id: 'ghamdi',   name: 'سعد الغامدي',        note: 'مرتل', path: 'saad-ghamdi/r1/' },
-    { id: 'shatri',   name: 'أبو بكر الشاطري',    note: 'مرتل', path: 'abubakr-shatri/r1/', py: { e: 'ar.shaatree', q: 64 }, qdc: 4 },
-    { id: 'husary',   name: 'محمود خليل الحصري',  note: 'مرتل', path: 'mahmoud-husary/r1/', py: { e: 'ar.husary', q: 64 }, qdc: 6 },
-    { id: 'ajmi',     name: 'أحمد بن علي العجمي', note: 'مرتل', path: 'ahmad-ajmi/r1/', py: { e: 'ar.ahmedajamy', q: 64 } },
-    { id: 'juhani',   name: 'عبدالله عواد الجهني', note: 'مرتل', path: 'abdullah-juhani/r1/' },
-    { id: 'shuraim',  name: 'سعود الشريم',        note: 'مرتل', path: 'saud-shuraim/r1/', py: { e: 'ar.saoodshuraym', q: 64 }, qdc: 10 },
-    { id: 'basit',    name: 'عبدالباسط عبدالصمد', note: 'مرتل', path: 'abdulbasit-abdulsamad/r3/', py: { e: 'ar.abdulbasitmurattal', q: 64 }, qdc: 2 },
-    { id: 'jalil',    name: 'خالد الجليل',        note: 'مرتل', path: 'khalid-jalil/r1/' },
-    { id: 'ayyub',    name: 'محمد أيوب',          note: 'مرتل', path: 'muhammad-ayyub/r1/', py: { e: 'ar.muhammadayyoub', q: 128 } },
-    { id: 'hudhaifi', name: 'علي بن عبدالرحمن الحذيفي', note: 'مرتل', path: 'ali-hudhaifi/r1/', py: { e: 'ar.hudhaify', q: 64 } },
-    { id: 'rifai',    name: 'هاني الرفاعي',       note: 'مرتل', path: 'hani-rifai/r1/', py: { e: 'ar.hanirifai', q: 64 }, qdc: 5 },
-    { id: 'banna',    name: 'محمود علي البنا',    note: 'مرتل', path: 'mahmoud-banna/r1/' },
-    { id: 'abkar',    name: 'إدريس أبكر',         note: 'مرتل', path: 'idrees-abkar/r1/' },
-    { id: 'jaber',    name: 'علي جابر',           note: 'مرتل', path: 'ali-jaber/r1/' }
+    { id: 'minshawi', name: 'محمد صديق المنشاوي', ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'muhammad-minshawi/r1/', py: { e: 'ar.minshawi', q: 128 }, qdc: 9 },
+    { id: 'dosari',   name: 'ياسر الدوسري',      ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'yasser-dosari/r1/' },
+    { id: 'alafasy',  name: 'مشاري راشد العفاسي', ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'mishary-alafasy/r1/', py: { e: 'ar.alafasy', q: 64 }, qdc: 7 },
+    { id: 'sudais',   name: 'عبدالرحمن السديس',   ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'abdulrahman-sudais/r1/', py: { e: 'ar.abdurrahmaansudais', q: 64 }, qdc: 3 },
+    { id: 'muaiqly',  name: 'ماهر المعيقلي',     ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'maher-muaiqly/r1/', py: { e: 'ar.mahermuaiqly', q: 64 } },
+    { id: 'ghamdi',   name: 'سعد الغامدي',        ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'saad-ghamdi/r1/' },
+    { id: 'shatri',   name: 'أبو بكر الشاطري',    ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'abubakr-shatri/r1/', py: { e: 'ar.shaatree', q: 64 }, qdc: 4 },
+    { id: 'husary',   name: 'محمود خليل الحصري',  ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'mahmoud-husary/r1/', py: { e: 'ar.husary', q: 64 }, qdc: 6 },
+    { id: 'ajmi',     name: 'أحمد بن علي العجمي', ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'ahmad-ajmi/r1/', py: { e: 'ar.ahmedajamy', q: 64 } },
+    { id: 'juhani',   name: 'عبدالله عواد الجهني', ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'abdullah-juhani/r1/' },
+    { id: 'shuraim',  name: 'سعود الشريم',        ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'saud-shuraim/r1/', py: { e: 'ar.saoodshuraym', q: 64 }, qdc: 10 },
+    { id: 'basit',    name: 'عبدالباسط عبدالصمد', ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'abdulbasit-abdulsamad/r3/', py: { e: 'ar.abdulbasitmurattal', q: 64 }, qdc: 2 },
+    { id: 'jalil',    name: 'خالد الجليل',        ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'khalid-jalil/r1/' },
+    { id: 'ayyub',    name: 'محمد أيوب',          ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'muhammad-ayyub/r1/', py: { e: 'ar.muhammadayyoub', q: 128 } },
+    { id: 'hudhaifi', name: 'علي بن عبدالرحمن الحذيفي', ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'ali-hudhaifi/r1/', py: { e: 'ar.hudhaify', q: 64 } },
+    { id: 'rifai',    name: 'هاني الرفاعي',       ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'hani-rifai/r1/', py: { e: 'ar.hanirifai', q: 64 }, qdc: 5 },
+    { id: 'banna',    name: 'محمود علي البنا',    ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'mahmoud-banna/r1/' },
+    { id: 'abkar',    name: 'إدريس أبكر',         ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'idrees-abkar/r1/' },
+    { id: 'jaber',    name: 'علي جابر',           ed: 'حفص عن عاصم · مرتل', sec: 'مرتل', path: 'ali-jaber/r1/' }
   ];
 
   /* ---------- storage ---------- */
@@ -118,6 +118,7 @@
   var btnPlay = $('btn-play'), btnPrev = $('btn-prev'), btnNext = $('btn-next'), pErr = $('p-err');
   var reciterBtn = $('reciter-btn'), reciterName = $('reciter-name');
   var sheetReciter = $('sheet-reciter'), reciterList = $('reciter-list');
+  var sheetRecInfo = $('sheet-rec-info'), riName = $('ri-name'), riBody = $('ri-body');
   var sheetSettings = $('sheet-settings'), fontRange = $('font-range'), fontVal = $('font-val');
   var themeSwitch = $('theme-switch'), backdrop = $('backdrop'), preview = $('font-preview');
   var installBtn = $('install-btn');
@@ -438,8 +439,10 @@
     setTimeout(paintRails, 0);
     if (!khatmah && khAuto) khSet(n, 1);
     var m = surahMeta(n);
-    var html = '<div class="surah-head"><h2>سورة ' + esc(m.name) + '</h2><div class="sm">' +
-      esc(m.type) + ' · ' + ayahWord(ayahs.length) + '</div></div>';
+    var html = '<div class="surah-head">' +
+      '<span class="sh-juz"></span>' +
+      '<h2>سورة ' + esc(m.name) + '</h2>' +
+      '<span class="sh-type">' + esc(m.type) + ' · ' + ayahWord(ayahs.length) + '</span></div>';
     if (n !== 1 && n !== 9) {
       html += '<div class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
     }
@@ -453,6 +456,7 @@
     }
     html += '</p><div class="reader-end" aria-hidden="true">۞</div>';
     readerBody.innerHTML = html;
+    fillJuz(n);
     setTimeout(function () { buildInlineTf(n); }, 0);
   }
 
@@ -468,6 +472,16 @@
   function showReaderChrome() {
     var rc = document.querySelectorAll('.rdbar, .pcap');
     for (var ri = 0; ri < rc.length; ri++) rc[ri].style.display = '';
+  }
+  function fillJuz(n) {
+    var m = surahMeta(n);
+    var put = function () {
+      var el = document.querySelector('.sh-juz');
+      if (el) el.textContent = 'الجزء ' + toAr(juzOfAyah(n, 1));
+      if (readerMeta) readerMeta.textContent = 'الجزء ' + toAr(juzOfAyah(n, 1)) + ' · ' + m.type + ' · ' + ayahWord(m.ayahs);
+    };
+    if (window.__LAQ_JUZ__) { put(); return; }
+    loadScript(BASEURL + 'juz-data.js').then(put, function () { });
   }
   function openSurah(n, opts) {
     opts = opts || {};
@@ -644,9 +658,11 @@
       document.body.removeChild(ta);
     } catch (e) { }
   }
-  var MK_COLORS = { red: '#d94a4a', yellow: '#e0be7a', green: '#4caf7d', blue: '#4a7fd9' };
+  var MK_COLORS = { red: '#B37419', yellow: '#A9502F', green: '#6B7440', blue: '#2B3A55' };
+  var MK_COLORS_DARK = { red: '#E0AE55', yellow: '#D98B63', green: '#A8B472', blue: '#8FA6C9' };
   var KH_COLOR = '#e0be7a';
-  function markColor(m) { return (m && MK_COLORS[m.c]) || MK_COLORS.red; }
+  function mkPalette() { return (state.theme === 'dark') ? MK_COLORS_DARK : MK_COLORS; }
+  function markColor(m) { var p = mkPalette(); return (m && p[m.c]) || p.red; }
   function findMark(n, i) {
     for (var k = 0; k < marks.length; k++) if (marks[k].n === n && marks[k].a === i) return marks[k];
     return null;
@@ -858,7 +874,7 @@
     if (!selected || !actMark) return;
     var cur = findMark(selected.n, selected.a);
     actMark.classList.toggle('on', !!cur);
-    actMarkLabel.textContent = cur ? 'شيل الفاصل' : 'الفاصل الأحمر';
+    actMarkLabel.textContent = cur ? 'شيل الفاصل' : 'الفاصل العنبري';
     var subEl = $('act-mark-sub');
     if (subEl) {
       if (cur) {
@@ -866,7 +882,7 @@
         subEl.textContent = mm ? (markWhen(mm.at) + ' · ' + surahMeta(mm.n).name + ': ' + num(mm.a) + (PAGES ? ' - الصفحة ' + num(pageOfAyah(mm.n, mm.a)) : '')) : '';
       } else {
         var lm = latestMarkOfColor('red');
-        subEl.textContent = lm ? ('آخر أحمر: ' + markWhen(lm.at) + ' · ' + surahMeta(lm.n).name + ': ' + num(lm.a)) : 'مفيش فاصل أحمر لسه';
+        subEl.textContent = lm ? ('آخر عنبري: ' + markWhen(lm.at) + ' · ' + surahMeta(lm.n).name + ': ' + num(lm.a)) : 'مفيش فاصل عنبري لسه';
       }
     }
     actMark.setAttribute('aria-pressed', cur ? 'true' : 'false');
@@ -976,7 +992,7 @@
   }
   function renderMarks() {
     var mst = $('marks-state');
-    if (mst) mst.textContent = marks.length ? toAr(marks.length) + ' فاصل محفوظ على الجهاز — تصدّرها كملف أو تستوردها على جهاز تاني.' : 'مفيش فواصل لسه. اضغط على آية واختار «الفاصل الأحمر» أو «فاصل آخر…».';
+    if (mst) mst.textContent = marks.length ? toAr(marks.length) + ' فاصل محفوظ على الجهاز — تصدّرها كملف أو تستوردها على جهاز تاني.' : 'مفيش فواصل لسه. اضغط على آية واختار «الفاصل العنبري» أو «فاصل آخر…».';
     if (marks.length && !PAGES) loadPages().then(renderMarks, function () { });
     var latest = {};
     marks.forEach(function (m) { var k = markKey(m); if (!latest[k] || (m.at || 0) > (latest[k].at || 0)) latest[k] = m; });
@@ -2589,14 +2605,15 @@
   }
   function closeSheets() {
     backdrop.classList.remove('show');
-    [sheetReciter, sheetSettings, sheetAyah, sheetMore, sheetSearch, sheetPlan, sheetPage].forEach(function (s) { if (s) s.classList.remove('show'); });
+    [sheetReciter, sheetRecInfo, sheetSettings, sheetAyah, sheetMore, sheetSearch, sheetPlan, sheetPage].forEach(function (s) { if (s) s.classList.remove('show'); });
     setTimeout(function () {
-      var any = [sheetReciter, sheetSettings, sheetAyah, sheetMore, sheetSearch, sheetPlan, sheetPage].some(function (s) { return s && s.classList.contains('show'); });
+      var any = [sheetReciter, sheetRecInfo, sheetSettings, sheetAyah, sheetMore, sheetSearch, sheetPlan, sheetPage].some(function (s) { return s && s.classList.contains('show'); });
       if (!any) {
         document.body.classList.remove('sheet-open');
         backdrop.hidden = true;
         sheetReciter.hidden = true;
         sheetSettings.hidden = true;
+        if (sheetRecInfo) sheetRecInfo.hidden = true;
         if (sheetAyah) sheetAyah.hidden = true;
         if (sheetMore) sheetMore.hidden = true;
         if (sheetSearch) sheetSearch.hidden = true;
@@ -2608,17 +2625,41 @@
       }
     }, 260);
   }
+  var SEC_TITLE = { 'مرتل': 'تلاوات مرتلة', 'مجود': 'تلاوات مجودة', 'معلم': 'المصحف المعلم' };
   function renderReciters() {
-    var html = '<div class="rec-sec">التلاوات</div>';
-    html += RECITERS.map(function (r) {
-      return '<div class="rec-row" role="radio" tabindex="0" aria-checked="' + (r.id === state.reciter) + '" data-rid="' + r.id + '">' +
-        '<span class="rr-nm">' + esc(r.name) + '<span class="rt"> · ' + esc(r.note) + ((r.qdc || r.path) ? ' · تتبّع الآية' : '') + '</span></span>' +
-        '<span class="rr-ph">' + ICON.phones + '</span>' +
-        '<span class="rr-radio">' + (r.id === state.reciter ? ICON.tick : '') + '</span>' +
-        '<button class="rr-info" type="button" data-info="' + r.id + '" aria-label="سور ' + esc(r.name) + '">' + ICON.info + '</button>' +
-        '</div>';
-    }).join('');
+    var order = [], groups = {};
+    RECITERS.forEach(function (r) {
+      var k = r.sec || 'مرتل';
+      if (!groups[k]) { groups[k] = []; order.push(k); }
+      groups[k].push(r);
+    });
+    var html = '';
+    order.forEach(function (k) {
+      html += '<div class="rec-sec"><span>' + esc(SEC_TITLE[k] || k) + '</span><span class="rec-sec-n">' + toAr(groups[k].length) + '</span></div>';
+      html += groups[k].map(function (r) {
+        var sel = r.id === state.reciter;
+        return '<div class="rec-row" role="radio" tabindex="0" aria-checked="' + sel + '" data-rid="' + r.id + '">' +
+          '<span class="rr-nm">' + esc(r.name) +
+            (r.ed ? '<span class="rt rr-ed">' + esc(r.ed) + '</span>' : '') +
+          '</span>' +
+          '<button class="rr-ph" type="button" data-surahs="' + r.id + '" aria-label="سور ' + esc(r.name) + ' وتنزيلها">' + ICON.phones + '</button>' +
+          '<span class="rr-radio">' + (sel ? ICON.tick : '') + '</span>' +
+          '<button class="rr-info" type="button" data-info="' + r.id + '" aria-label="معلومات ' + esc(r.name) + '">' + ICON.info + '</button>' +
+          '</div>';
+      }).join('');
+    });
     reciterList.innerHTML = html;
+  }
+  function openRecInfo(rid) {
+    var r = byId(rid);
+    if (!r) return;
+    riName.textContent = r.name;
+    var rows = '';
+    if (r.ed) rows += '<div class="ri-row"><span>الإصدار</span><b>' + esc(r.ed) + '</b></div>';
+    rows += '<div class="ri-row"><span>تتبّع الآية</span><b>' + ((r.qdc || r.py) ? 'متاح' : 'غير متاح') + '</b></div>';
+    rows += '<div class="ri-row"><span>المصدر</span><b><a href="https://mp3quran.net" target="_blank" rel="noopener noreferrer">mp3quran.net</a></b></div>';
+    riBody.innerHTML = rows;
+    openSheet(sheetRecInfo);
   }
 
   /* ---------- سور القارئ + التنزيل ---------- */
@@ -3527,7 +3568,9 @@
   });
   reciterList.addEventListener('click', function (e) {
     var inf = e.target.closest('[data-info]');
-    if (inf) { e.stopPropagation(); openRecSurahs(inf.getAttribute('data-info')); return; }
+    if (inf) { e.stopPropagation(); openRecInfo(inf.getAttribute('data-info')); return; }
+    var srh = e.target.closest('[data-surahs]');
+    if (srh) { e.stopPropagation(); openRecSurahs(srh.getAttribute('data-surahs')); return; }
     var b = e.target.closest('[data-rid]');
     if (b) selectReciter(b.getAttribute('data-rid'));
   });
@@ -3841,7 +3884,7 @@
     if (!b) return;
     var k = b.getAttribute('data-mkf'), best = null;
     marks.forEach(function (m) { if (markKey(m) === k && (!best || (m.at || 0) > (best.at || 0))) best = m; });
-    if (!best) { toast('مفيش فاصل ' + ({ red: 'أحمر', yellow: 'أصفر', green: 'أخضر', blue: 'أزرق' }[k]) + ' لسه'); return; }
+    if (!best) { toast('مفيش فاصل ' + ({ red: 'عنبري', yellow: 'طيني', green: 'زيتوني', blue: 'كحلي' }[k]) + ' لسه'); return; }
     gotoAyah(best.n, best.a);
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheets(); });
