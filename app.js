@@ -729,7 +729,7 @@
   function shareSurah() {
     var n = state.surah || 1;
     var t = 'سورة ' + surahMeta(n).name + ' — ليلة القدر\n' + surahUrl(n);
-    if (navigator.share) navigator.share({ text: t, url: surahUrl(n) }).catch(function () { });
+    if (navigator.share) navigator.share({ text: t, url: surahUrl(n) }).catch(function () { copyText(t + '\n' + surahUrl(n)).then(function () { toast('مفيش مشاركة — اتنسخ'); }, function () { }); });
     else copyText(t).then(function () { toast('اتنسخ لينك السورة'); });
   }
   var toastTimer = null;
@@ -3186,8 +3186,8 @@
     if (openBtn) openBtn.addEventListener('click', function () { location.hash = '#/surah/' + ref[0]; setTimeout(function () { gotoAyah(ref[0], ref[1]); }, 400); });
     if (shareBtn) shareBtn.addEventListener('click', function () {
       var t = ayEl.textContent + '\n' + ayahRef(ref[0], ref[1]) + '\n' + surahUrl(ref[0]) + '?a=' + ref[1];
-      if (navigator.share) navigator.share({ text: t }).catch(function () { });
-      else copyText(t).then(function () { toast('اتنسخ'); });
+      if (navigator.share) navigator.share({ text: t }).catch(function () { copyText(t).then(function () { toast('مفيش مشاركة — اتنسخ'); }, function () { }); });
+      else copyText(t).then(function () { toast('اتنسخ'); }, function () { });
     });
   })();
 
@@ -3899,14 +3899,19 @@
     if (!selected) return;
     var t = ayahShareText(selected.n, selected.a);
     if (navigator.share) {
-      navigator.share({ text: t }).catch(function () { });
+      navigator.share({ text: t }).catch(function () { copyText(t).then(function () { toast('مفيش مشاركة — اتنسخت'); }, function () { }); });
     } else {
-      copyText(t).then(function () { toast('مفيش مشاركة على الجهاز — اتنسخت'); });
+      copyText(t).then(function () { toast('مفيش مشاركة على الجهاز — اتنسخت'); }, function () { });
     }
   });
   if (actRepeat) actRepeat.addEventListener('click', function () {
     if (state.repeat.on) { stopRepeat(); return; }
-    if (repPanel) { repPanel.hidden = false; toast('اختار عدد المرات'); }
+    if (repPanel) {
+      repPanel.hidden = false;
+      openSheet(sheetMore);
+      try { repPanel.scrollIntoView({ block: 'center' }); } catch (e) { }
+      toast('اختار عدد المرات');
+    }
   });
   if (repPanel) repPanel.addEventListener('click', function (e) {
     var c = e.target.closest('[data-rep]');
