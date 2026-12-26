@@ -1,8 +1,26 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.laylatalqadr.app",
-    "sha256_cert_fingerprints": ["2C:98:00:4E:BD:65:04:BB:5C:4B:AF:3F:F8:E9:72:6E:40:2F:1E:29:03:67:C0:25:56:42:06:22:AD:0E:FC:42"]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.laylatalqadr.app",
+      "sha256_cert_fingerprints": [
+        "2C:98:00:4E:BD:65:04:BB:5C:4B:AF:3F:F8:E9:72:6E:40:2F:1E:29:03:67:C0:25:56:42:06:22:AD:0E:FC:42"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.pages.laylat_al_qadr",
+      "sha256_cert_fingerprints": [
+        "B5:05:29:73:6D:56:D8:F0:57:31:43:16:2D:5F:16:43:78:6B:A0:D9:71:CB:64:81:28:E3:19:71:DF:C5:E4:C2"
+      ]
+    }
   }
-}]
+]
