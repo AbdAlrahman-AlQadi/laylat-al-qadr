@@ -368,33 +368,15 @@
     var query = norm(q || '');
     var out = [];
     if (!query) {
-      for (var jz = 1; jz <= 30; jz++) {
-        var items = [], i2;
-        for (i2 = 0; i2 < SURAHS.length; i2++) {
-          var q0 = SURAHS[i2];
-          if ((q0.jz || 1) <= jz && (q0.jz2 || q0.jz || 1) >= jz) items.push(q0);
-        }
-        if (!items.length) continue;
-        var starter = items[0];
-        var jp0 = JUZP[jz - 1] || 0;
-        out.push('<li class="jz-head"><span class="jz-b">الجزء ' + JUZ_WORDS[jz - 1] + '</span><span class="jz-t">' + esc(starter.name) + (jp0 ? ' · ص. ' + toAr(jp0) : '') + '</span></li>');
-        for (i2 = 0; i2 < items.length; i2++) {
-          var q = items[i2];
-          var pgT = q.p1 ? (q.p1 === q.p2 ? 'ص. ' + toAr(q.p1) : 'ص. ' + toAr(q.p1) + '–' + toAr(q.p2)) : '';
-          if ((q.jz || 1) === jz) {
-            out.push('<li><a class="surah-card" href="surah/' + q.n + '/" data-n="' + q.n + '">' +
-              '<span class="sc-num">' + toAr(q.n) + '</span>' +
-              '<span class="sc-name" data-sn="' + q.n + '">' + esc(q.name) + '</span>' +
-              '<span class="sc-meta">' + esc(q.type) + ' · ' + ayahWord(q.ayahs) + (pgT ? ' · ' + pgT : '') + '</span>' +
-              '</a></li>');
-          } else {
-            out.push('<li><a class="surah-card surah-cont" href="surah/' + q.n + '/" data-n="' + q.n + '">' +
-              '<span class="sc-cont-b">تابع</span>' +
-              '<span class="sc-name">' + esc(q.name) + '</span>' +
-              '<span class="sc-meta">بقية السورة في هذا الجزء</span>' +
-              '</a></li>');
-          }
-        }
+      // قايمة مسطّحة: ١١٤ سورة ورا بعض بترتيب المصحف — من غير تجميع أجزاء ومن غير صفوف «تابع»
+      for (var i0 = 0; i0 < SURAHS.length; i0++) {
+        var s0 = SURAHS[i0];
+        out.push('<li><a class="surah-card" href="surah/' + s0.n + '/" data-n="' + s0.n + '">' +
+          '<span class="sc-num' + (s0.n > 99 ? ' n3' : '') + '">' + toAr(s0.n) + '</span>' +
+          '<span class="sc-name">' + esc(s0.name) + '</span>' +
+          '<span class="sc-meta">' + esc(s0.type) + ' · ' + ayahWord(s0.ayahs) + '</span>' +
+          '<span class="sc-call" aria-hidden="true">' + esc(s0.name) + '</span>' +
+          '</a></li>');
       }
       listEl.innerHTML = out.join('');
       noRes.hidden = true;
@@ -408,9 +390,10 @@
       var pgTxt = p1 ? (p1 === p2 ? 'ص. ' + toAr(p1) : 'ص. ' + toAr(p1) + '–' + toAr(p2)) : '';
       out.push(
         '<li><a class="surah-card" href="surah/' + s.n + '/" data-n="' + s.n + '">' +
-          '<span class="sc-num">' + toAr(s.n) + '</span>' +
-          '<span class="sc-name" data-sn="' + s.n + '">' + esc(s.name) + '</span>' +
+          '<span class="sc-num' + (s.n > 99 ? ' n3' : '') + '">' + toAr(s.n) + '</span>' +
+          '<span class="sc-name">' + esc(s.name) + '</span>' +
           '<span class="sc-meta">' + esc(s.type) + ' · ' + ayahWord(s.ayahs) + (pgTxt ? ' · ' + pgTxt : '') + '</span>' +
+          '<span class="sc-call" aria-hidden="true">' + esc(s.name) + '</span>' +
         '</a></li>'
       );
     }
