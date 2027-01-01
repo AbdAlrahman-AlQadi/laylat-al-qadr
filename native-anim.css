@@ -1,0 +1,18 @@
+
+/* native calm animations (flutter_animate equivalent) */
+.card,.dhikr,.surah,.set-row{animation:laqFadeUp .32s cubic-bezier(.33,1,.68,1) both}
+.card:nth-child(2),.dhikr:nth-child(2){animation-delay:.04s}.card:nth-child(3),.dhikr:nth-child(3){animation-delay:.08s}
+.card:nth-child(4),.dhikr:nth-child(4){animation-delay:.12s}.card:nth-child(n+5),.dhikr:nth-child(n+5){animation-delay:.16s}
+@keyframes laqFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+section.tab{animation:laqFade .28s cubic-bezier(.33,1,.68,1) both}
+@keyframes laqFade{from{opacity:0}to{opacity:1}}
+button{transition:transform .2s cubic-bezier(.33,1,.68,1),background .25s,color .25s}
+button:active{transform:scale(.98)}
+#bottomNav{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.flip-digit{display:inline-block;min-width:.62em;text-align:center}
+.flip-digit.flip{animation:laqFlip .35s cubic-bezier(.33,1,.68,1) both}
+@keyframes laqFlip{0%{transform:rotateX(70deg);opacity:.2}100%{transform:rotateX(0);opacity:1}}
+.drag-handle{float:inline-end;background:none;border:0;color:var(--muted);font-size:20px;cursor:grab;touch-action:none;padding:6px}
+.dhikr.dragging{opacity:.75;box-shadow:0 10px 30px #0007;position:relative;z-index:5}
+#ayahs,#ayahs *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}}

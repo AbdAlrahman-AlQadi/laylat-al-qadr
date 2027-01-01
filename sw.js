@@ -1,104 +1,25 @@
-const CACHE = 'laylat-al-qadr-v1.72.0';
-const OFFLINE = 'laq-offline-v1';
-const AUDIO = 'laq-audio-v1';
-// caches that belong to the user's downloads: never deleted on update
-const KEEP = [OFFLINE, AUDIO];
-const SHELL = [
-  './',
-  './index.html',
-  './app.css',
-  './theme-boot.js',
-  './app.js',
-  './guard.js',
-  './surahs-data.js',
-  './qadr-data.js',
-  './juz-data.js',
-  './manifest.webmanifest',
-  './fonts/amiri-quran.woff2',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
-];
-
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
-});
-
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys
-      .filter((k) => k !== CACHE && !KEEP.includes(k) && k.indexOf('laylat-al-qadr-') === 0)
-      .map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-
-// Offline shell for a page that was never opened: serve the cached index.html with a
-// <base> so its relative asset paths resolve from the site root on any host.
-function offlineShell() {
-  const url = new URL('./index.html', self.registration.scope).toString();
-  return caches.match(url).then((hit) => {
-    if (!hit) return new Response('', { status: 504 });
-    return hit.text().then((html) => new Response(
-      html.replace(/<head>/i, '<head><base href="' + self.registration.scope + '">'),
-      { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-    ));
-  }).catch(() => new Response('', { status: 504 }));
-}
-
-self.addEventListener('fetch', (e) => {
-  const req = e.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-
-  // Audio: serve a downloaded surah from the audio cache first, otherwise stream through.
-  const hostIn = (h, domain) => h === domain || h.endsWith('.' + domain);
-  if (hostIn(url.hostname, 'mp3quran.net') || hostIn(url.hostname, 'islamic.network') || hostIn(url.hostname, 'quranicaudio.com')) {
-    e.respondWith(
-      caches.open(AUDIO).then(function (c) {
-        return c.match(req).then(function (hit) { return hit || fetch(req); });
-      }).catch(function () { return fetch(req); })
-    );
-    return;
-  }
-
-  // Quran text API: cache first, then network, so opened surahs stay readable offline.
-  if (hostIn(url.hostname, 'alquran.cloud')) {
-    e.respondWith(
-      caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-        return res;
-      }).catch(() => new Response(JSON.stringify({ error: 'offline' }), { status: 503, headers: { 'Content-Type': 'application/json' } })))
-    );
-    return;
-  }
-
-  // Downloaded-for-offline files (text + Muyassar tafsir): serve from the offline cache first.
-  if (url.origin === location.origin && /\/text\/\d+\.js$|\/tafsir\/muyassar\/\d+\.js$/.test(url.pathname)) {
-    e.respondWith(
-      caches.open(OFFLINE).then((c) => c.match(req).then((hit) => hit || fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c2) => c2.put(req, copy)).catch(() => {});
-        return res;
-      }).catch(() => caches.match(req))))
-    );
-    return;
-  }
-
-  if (url.origin !== location.origin) return;
-
-  // App shell: network first, fall back to cache (offline).
-  const fallback = () => caches.match(req).then((hit) => hit || offlineShell());
-  let net;
-  try {
-    net = fetch(req).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-      return res;
-    });
-  } catch (err) {
-    net = Promise.reject(err);
-  }
-  e.respondWith(net.catch(fallback));
-});
+const C="laylat-al-qadr-v2.0.0",CORE=["./","index.html","app.css","app.js","icons-phosphor.js","data/surahs-data.js","data/adhkar-data.js","fonts/amiri-quran.woff2","manifest.webmanifest","native-anim.css","native-anim.js","icons/icon-192.png","icons/icon-512.png"];
+self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=="laq-audio").map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;
+ e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{const cl=r.clone();
+  if(new URL(e.request.url).origin===location.origin)caches.open(C).then(c=>c.put(e.request,cl));return r}).catch(()=>hit)))});
+/* Prayer notifications: best-effort scheduling while the SW stays alive.
+   Browsers may terminate the SW; exact alarms when fully closed need a native app. */
+let timers=[];
+self.addEventListener("message",e=>{const d=e.data||{};if(d.type!=="schedule"||!d.timings)return;
+ timers.forEach(clearTimeout);timers=[];const now=Date.now();
+ const names={Fajr:"الفجر",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"};
+ Object.keys(names).forEach(k=>{if(!d.adhan||!d.adhan[k])return;
+  const[a,b]=d.timings[k].split(":").map(Number);const at=new Date();at.setHours(a,b,0,0);
+  const fire=(when,pre)=>{const ms=when-now;if(ms>0&&ms<864e5)timers.push(setTimeout(()=>{
+   self.registration.showNotification(pre?("اقتربت صلاة "+names[k]):("حان وقت صلاة "+names[k]),
+    {body:pre?"":"اضغط لتشغيل الأذان كاملًا",tag:"prayer-"+k,renotify:true,requireInteraction:!pre,
+     data:{adhan:pre?null:k},icon:"icons/icon-192.png"})},ms))};
+  fire(at.getTime(),false);if(d.preReminder>0)fire(at.getTime()-d.preReminder*60000,true)});});
+self.addEventListener("notificationclick",e=>{e.notification.close();
+ const adhan=e.notification.data&&e.notification.data.adhan;
+ const url=adhan?("./?adhan="+adhan):"./";
+ e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{
+  for(const c of list){if("focus"in c){c.navigate(url);return c.focus()}}
+  return clients.openWindow(url)}))});
