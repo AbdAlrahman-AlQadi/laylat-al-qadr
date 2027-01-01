@@ -33,7 +33,7 @@ async function fetchTimings(){const today=new Date().toDateString(),cache=store.
 function hijriText(){const adj=typeof SET!=="undefined"?SET.hijriAdjust:0;
  const d=new Date();d.setDate(d.getDate()+adj);
  try{return digits(new Intl.DateTimeFormat(lang==="ar"?"ar-SA-u-ca-islamic-umalqura":"en-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(d))}catch(e){return""}}
-function locLabel(){const l=loc.label||loc.city||"";if(lang==="ar"&&!/[؀-ۿ]/.test(l))return loc.city==="Cairo"||!loc.lat?"القاهرة":"موقعي الحالي";if(lang!=="ar"&&/[؀-ۿ]/.test(l))return loc.city||"My location";return l}
+function locLabel(){const l=loc.label||loc.city||"";if(lang==="ar"&&!/[؀-ۿ]/.test(l))return loc.city==="Cairo"?"القاهرة":(loc.lat?"موقعي الحالي":l);if(lang!=="ar"&&/[؀-ۿ]/.test(l))return loc.city||"My location";return l}
 function applyOffsets(){if(!timings||timings.__off)return;timings.__off=1;
   PRAYERS.forEach(([k])=>{const o=(typeof SET!=="undefined"&&SET.offsets&&SET.offsets[k])||0;
    if(o&&timings[k]){let[h,m]=timings[k].split(":").map(Number);let t=h*60+m+o;
@@ -136,7 +136,7 @@ $("#calTitleBtn").onclick=()=>{const picker=$("#calPicker");picker.hidden=!picke
   picker.hidden=true;renderCalendar()})};
 /* quran */
 const SURAHS=window.__LAQ_SURAHS__||[];let curSurah=null,curAyah=null;
-const norm=s=>s.replace(/[ً-ٰٟ]/g,"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").trim();
+const norm=s=>s.replace(/ٰ/g,"ا").replace(/[ً-ٟـ]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي").trim();
 const JUZ_PAGES=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
 function juzOfPage(p){let j=1;JUZ_PAGES.forEach((sp,i)=>{if(p>=sp)j=i+1});return j}
 function renderSurahs(q=""){const nq=norm(q);
@@ -207,7 +207,7 @@ async function openSheet(n,a,txt){curAyah=a;$("#sheetTitle").textContent=SURAHS[
  $("#tafsirChips").innerHTML=TAFSIRS.map(t=>`<button class="chip" data-tf="${t[0]}">${t[1]}</button>`).join("");
  $$("#tafsirChips button").forEach(b=>b.onclick=()=>{store.set("tafsir",b.dataset.tf);loadTafsir(n,a)});
  loadTafsir(n,a)}
-const START_PAGES=[1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,592,593,594,595,596,597,598,598,599,600,601,601,602,602,603,603,604,604,604,604,604,604,604,604,604,604,604,604,604,604,604,604,604];
+const START_PAGES=[1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,592,593,594,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
 function ayahPage(n,a){const start=START_PAGES[n-1],end=n<114?START_PAGES[n]:604,total=SURAHS[n-1].ayahs;
  return Math.min(604,Math.max(start,Math.round(start+(end-start)*(a-1)/Math.max(total,1))))}
 function renderContinue(){const last=store.get("last",null);
@@ -222,7 +222,7 @@ let adhkarCat="morning";let counts=store.get("adhkarCounts."+dayKey(),{});
 function adhkarCats(){return (window.__LAQ_ADHKAR__||[]).filter(c=>typeof SET==="undefined"||!SET.hiddenAdhkar.includes(c.id))}
 function favorites(){return store.get("favAdhkar",[])}
 function openAdhkarCat(id){adhkarCat=id;$("#adhkarHome").hidden=true;$("#adhkarDetail").hidden=false;renderAdhkarDetail();window.scrollTo(0,0)}
-const ADHKAR_PH={morning:"sun-horizon",evening:"cloud-moon",sleep:"moon",wake:"sun","after-prayer":"mosque",khatma:"book-open-text","adhan-wudu":"megaphone",prayer:"hands-praying",home:"house",food:"fork-knife",istighfar:"drop",salawat:"sparkle",karb:"heart-break",illness:"first-aid-kit","quran-duas":"book-open",nabawi:"hand-heart",istikhara:"arrows-split",travel:"airplane-tilt",rizq:"plant",rain:"cloud-rain",family:"users-three",night:"star",clothing:"coat-hanger",ramadan:"moon-stars",hajj:"flag",dead:"flower"};
+const ADHKAR_PH={morning:"sun-horizon",evening:"cloud-moon",sleep:"moon",wake:"sun","after-prayer":"mosque",khatma:"book-open-text","adhan-wudu":"megaphone",prayer:"hands-praying",home:"house",food:"fork-knife",istighfar:"drop",salawat:"sparkle",karb:"heart",illness:"first-aid-kit","quran-duas":"book-open",nabawi:"hand-heart",istikhara:"arrows-split",travel:"airplane-tilt",rizq:"plant",rain:"cloud-rain",family:"users-three",night:"star",clothing:"coat-hanger",ramadan:"moon-stars",hajj:"flag",dead:"flower"};
 function renderAdhkar(){const cats=adhkarCats();
  const cur=adhkarPeriod(),sug=cats.find(c=>c.id===cur)||cats[0];
  if(sug){$("#suggestedTitle").textContent=lang==="ar"?sug.ar:sug.en;
@@ -289,6 +289,7 @@ function armAdhkarReminders(){clearInterval(adhkarRemTimer);if(!store.get("adhka
  check();adhkarRemTimer=setInterval(check,60000)}
 /* nav + settings */
 function showTab(id){$$(".tab").forEach(s=>s.classList.toggle("active",s.id==="tab-"+id));
+ if(id==="quran"&&typeof renderQuranHero==="function")renderQuranHero();
  $("#appHeader").style.display=id==="home"?"":"none";
  document.querySelector("main").style.marginTop=id==="home"?"-34px":"0";
  const navId=id==="reader"?"quran":id;$$("#bottomNav button").forEach(b=>{const on=b.dataset.tab===navId;b.classList.toggle("active",on);
@@ -304,13 +305,15 @@ $("#sheetShare").onclick=()=>{const txt=$("#sheetAyah").textContent+" — "+SURA
 $("#calPrev").onclick=()=>{calOffset--;renderCalendar()};$("#calNext").onclick=()=>{calOffset++;renderCalendar()};
 $$("#themeSeg button").forEach(b=>b.onclick=()=>{theme=b.dataset.v;store.set("theme",theme);applyTheme()});
 $$("#langSeg button").forEach(b=>b.onclick=()=>{lang=b.dataset.v;store.set("lang",lang);applyLang()});
-$("#gpsBtn").onclick=()=>navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{loc={lat:p.coords.latitude,lon:p.coords.longitude,label:lang==="ar"?"موقعي الحالي":"My location"};store.set("loc",loc);fetchTimings()});
+$("#gpsBtn").onclick=()=>{if(!navigator.geolocation){$("#coordsLine").textContent=lang==="ar"?"الموقع غير متاح في هذا المتصفح":"Geolocation unavailable";return}
+ navigator.geolocation.getCurrentPosition(p=>{loc={lat:p.coords.latitude,lon:p.coords.longitude,label:lang==="ar"?"موقعي الحالي":"My location"};store.set("loc",loc);fetchTimings()},
+ ()=>{$("#coordsLine").textContent=lang==="ar"?"رُفض إذن الموقع؛ فعّله من إعدادات المتصفح أو اختر مدينة يدويًا":"Location denied; enable it in browser settings or pick a city"})};
 $("#cityBtn").onclick=()=>{const c=$("#cityInput").value.trim();if(c){loc={city:c,country:"Egypt",label:c};store.set("loc",loc);fetchTimings()}};
 const sel=$("#reciterSel");sel.innerHTML=RECITERS.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join("");
 sel.value=store.get("reciter","minshawi");sel.onchange=()=>store.set("reciter",sel.value);
 const fr=$("#fontRange");fr.value=store.get("qfont",28);document.documentElement.style.setProperty("--qfont",fr.value+"px");
 fr.oninput=()=>{document.documentElement.style.setProperty("--qfont",fr.value+"px");store.set("qfont",+fr.value)};
-$("#versionLine").textContent="ليلة القدر · الإصدار 2.0.2 (20270101-0510)";
+$("#versionLine").textContent="ليلة القدر · الإصدار 2.0.3 (20270101-0535)";
 /* ===== home tab: adhkar card, quick access, tools, ayah of day ===== */
 function adhkarPeriod(){const now=new Date(),mins=now.getHours()*60+now.getMinutes();
  if(timings)return mins>=prayerMins("Fajr")&&mins<prayerMins("Dhuhr")?"morning":"evening";
@@ -359,9 +362,11 @@ function renderQibla(){const c=coords(),b=qiblaBearing(c.lat,c.lon);
  $("#compassDial").style.transform=`rotate(${b-(heading||0)}deg)`;
  $("#qiblaText").textContent=(lang==="ar"?"اتجاه القبلة من موقعك: ":"Qibla bearing: ")+digits(Math.round(b))+"°"+
   (heading===null?(lang==="ar"?" (من الشمال؛ حرّك الهاتف إن توفرت البوصلة)":" from north"):"");}
-$("#qiblaGps").onclick=()=>navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{
+$("#qiblaGps").onclick=()=>{if(!navigator.geolocation)return;
+ navigator.geolocation.getCurrentPosition(p=>{
  loc={lat:p.coords.latitude,lon:p.coords.longitude,label:lang==="ar"?"موقعي الحالي":"My location"};
- store.set("loc",loc);fetchTimings();renderQibla()});
+ store.set("loc",loc);fetchTimings();renderQibla()},
+ ()=>{$("#qiblaText").textContent=lang==="ar"?"رُفض إذن الموقع؛ الاتجاه محسوب من مدينتك الحالية":"Location denied; bearing uses your current city"})};
 if(window.DeviceOrientationEvent)window.addEventListener("deviceorientationabsolute",e=>{
  if(e.alpha!==null){heading=360-e.alpha;if(!$("#tool-qibla").hidden)renderQibla()}});
 /* tasbih */
@@ -413,7 +418,7 @@ const SET=Object.assign({simple:false,detectMove:true,track:true,persistent:fals
  adhkarMorningRem:true,adhkarEveningRem:true,adhkarDisplay:"list",adhkarFont:16,adhkarVibrate:true,adhkarLang:"ar",
  autoLocation:true,highLat:"angle",timezone:"Africa/Cairo",offsets:{},fajrAngle:19.5,ishaAngle:17.5,fixedIsha:false,fixedIshaMins:90},store.get("settings",{}));
 const saveSet=()=>store.set("settings",SET);
-const ADHAN_SRC={beautiful:"https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_adhan.ogg",
+const ADHAN_SRC={beautiful:"audio/adhan.mp3",
  "fajr-malmo":"https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b1/Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm/Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm.240p.vp9.webm"};
 const adhanAudio=new Audio();adhanAudio.preload="auto";
 function playAdhan(prayer){const fajr=prayer==="Fajr"&&SET.fajrSeparate;
@@ -803,3 +808,144 @@ $("#openHijri").onclick=()=>{showTab("hijri");renderHijri()};
 $("#openScreenDua").onclick=()=>{showTab("screendua");renderScreenDua()};
 $("#openAdhkarSet").onclick=()=>{showTab("adhkarset");renderAdhkarSet()};
 $("#openCalc").onclick=()=>{showTab("calc");renderCalc()};
+
+/* ===== adhan page + location-move check + backup (were referenced but undefined) ===== */
+function renderAdhanPage(){
+ $("#muezzinSel2").value=SET.muezzin;$("#extraSound").value=SET.extraSound;
+ $("#muezzinName").textContent=SET.muezzin==="fajr-malmo"?"أذان فجر — بسيم عظمي (مالمو)":"أذان كامل";
+ $("#adhanPageToggles").innerHTML=PRAYERS.filter(([k])=>k!=="Sunrise").map(([k,ar])=>
+  `<label class="field"><span>${lang==="ar"?ar:k} · <bdi>${timings?fmtTime(timings[k]):""}</bdi></span>
+   <button class="switch${SET.adhan[k]?" on":""}" data-prayer="${k}" role="switch" aria-label="${ar}"><i></i></button></label>`).join("");
+ $$("#adhanPageToggles .switch").forEach(b=>b.onclick=()=>{SET.adhan[b.dataset.prayer]=!SET.adhan[b.dataset.prayer];
+  saveSet();renderAdhanPage();renderSettings();scheduleAlerts()});
+ $("#sunriseCard").innerHTML=
+  `<label class="field"><span>${lang==="ar"?"إشعار الشروق":"Sunrise alert"} · <bdi>${timings?fmtTime(timings.Sunrise):""}</bdi></span>
+   <button class="switch${SET.sunriseNotif?" on":""}" id="sunriseToggle" role="switch"><i></i></button></label>`;
+ $("#sunriseToggle").onclick=()=>{SET.sunriseNotif=!SET.sunriseNotif;saveSet();renderAdhanPage();scheduleAlerts()};
+ const ex=SET.extraReminders||[];
+ $("#extraList").innerHTML=ex.length?ex.map((r,i)=>{const ar=(PRAYERS.find(p=>p[0]===r.prayer)||[])[1]||r.prayer;
+  return`<label class="field"><span>${ar} · ${digits(r.mins)} ${lang==="ar"?"دقيقة":"min"} ${r.when==="after"?(lang==="ar"?"بعدها":"after"):(lang==="ar"?"قبلها":"before")}</span>
+   <button class="btn ghost" data-del-extra="${i}">${lang==="ar"?"حذف":"Delete"}</button></label>`}).join("")
+  :`<p class="muted">${lang==="ar"?"لا تذكيرات إضافية":"No extra reminders"}</p>`;
+ $$("#extraList [data-del-extra]").forEach(b=>b.onclick=()=>{SET.extraReminders.splice(+b.dataset.delExtra,1);
+  saveSet();renderAdhanPage();scheduleAlerts()});}
+function checkMove(){if(!navigator.geolocation)return;
+ navigator.geolocation.getCurrentPosition(p=>{
+  const c=coords(),r=Math.PI/180;
+  const dLat=(p.coords.latitude-c.lat)*r,dLon=(p.coords.longitude-c.lon)*r;
+  const h=Math.sin(dLat/2)**2+Math.cos(c.lat*r)*Math.cos(p.coords.latitude*r)*Math.sin(dLon/2)**2;
+  const km=12742*Math.asin(Math.sqrt(h));
+  if(km>=30&&confirm(lang==="ar"?"يبدو أنك ابتعدت عن مدينتك الحالية. تحديث الموقع؟":"You seem far from your current city. Update location?")){
+   loc={lat:p.coords.latitude,lon:p.coords.longitude,label:lang==="ar"?"موقعي الحالي":"My location"};
+   store.set("loc",loc);fetchTimings()}},()=>{})}
+window.laqBackup=function(){const data={};
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+  if(k&&k.startsWith("laq2."))data[k]=localStorage.getItem(k)}
+ const blob=new Blob([JSON.stringify({app:"laylat-al-qadr",version:"2.0.2",data},null,1)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="laylat-al-qadr-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+window.laqRestore=function(file){if(!file)return;
+ file.text().then(txt=>{try{const j=JSON.parse(txt),data=j.data||j;
+  Object.keys(data).forEach(k=>{if(k.startsWith("laq2."))localStorage.setItem(k,data[k])});
+  location.reload()}catch(e){alert(lang==="ar"?"ملف النسخة الاحتياطية غير صالح":"Invalid backup file")}})};
+let sleepTimer=null;
+window.laqSleepTimer=function(mins){clearTimeout(sleepTimer);
+ if(mins>0)sleepTimer=setTimeout(()=>{const p=$("#player");if(p)p.pause();stopAdhan()},mins*60000)};
+
+/* ===== init (was missing: app never rendered or registered the SW on load) ===== */
+applyLang();applyTheme();renderCalendar();fetchTimings();armScreenDua();armAdhkarReminders();
+if("serviceWorker" in navigator&&navigator.serviceWorker.register)
+ navigator.serviceWorker.register("sw.js").catch(()=>{});
+const adhanParam=new URLSearchParams(location.search).get("adhan");
+if(adhanParam&&["Fajr","Dhuhr","Asr","Maghrib","Isha"].includes(adhanParam))playAdhan(adhanParam);
+if(SET.detectMove&&navigator.permissions&&navigator.permissions.query)
+ navigator.permissions.query({name:"geolocation"}).then(s=>{if(s.state==="granted")checkMove()}).catch(()=>{});
+
+/* ===== quran tab: listen / downloads / ayah search / hero buttons (were unwired) ===== */
+let listenReciter=store.get("reciter","minshawi");
+function favReciterIds(){return store.get("favReciters",[])}
+function renderListen(){
+ const favs=favReciterIds();
+ $("#favReciters").innerHTML=favs.length?favs.map(id=>{const r=RECITERS.find(x=>x[0]===id);if(!r)return"";
+  return`<button class="chip${id===listenReciter?" active":""}" data-rec="${id}">${r[1]}</button>`}).join("")
+  :`<p class="muted">${lang==="ar"?"لا مفضلة بعد — اضغط القلب على أي قارئ":"No favorites yet"}</p>`;
+ $$("#favReciters [data-rec]").forEach(b=>b.onclick=()=>selectReciter(b.dataset.rec));
+ $("#reciterList").innerHTML=RECITERS.map(r=>
+  `<div class="set-row static"><button class="set-text rec-pick" data-rec="${r[0]}"><h4>${r[1]}</h4></button>
+   <button class="fav-btn${favs.includes(r[0])?" on":""}" data-fav="${r[0]}" aria-label="favorite">${phIcon("heart")}</button></div>`).join("");
+ $$("#reciterList .rec-pick").forEach(b=>b.onclick=()=>selectReciter(b.dataset.rec));
+ $$("#reciterList [data-fav]").forEach(b=>b.onclick=()=>{let f=favReciterIds();
+  f=f.includes(b.dataset.fav)?f.filter(x=>x!==b.dataset.fav):[...f,b.dataset.fav];
+  store.set("favReciters",f);renderListen()});
+ renderListenSurahs();}
+function selectReciter(id){listenReciter=id;store.set("reciter",id);
+ const sel=$("#reciterSel");if(sel)sel.value=id;renderListen();renderListenCard();
+ $("#listenSurahs").scrollIntoView({block:"start"})}
+function renderListenSurahs(){const r=RECITERS.find(x=>x[0]===listenReciter)||RECITERS[0];
+ $("#listenSurahs").hidden=false;
+ $("#listenSurahsTitle").textContent=(lang==="ar"?"سور بصوت ":"Surahs by ")+r[1];
+ $("#listenSurahList").innerHTML=SURAHS.map(s=>
+  `<button class="set-row" data-n="${s.n}"><span class="set-text"><h4>${digits(s.n)} · ${s.name}</h4>
+   <p>${digits(s.ayahs)} ${t("ayahs")}</p></span>${phIcon("play-circle","duotone","chev")}</button>`).join("");
+ $$("#listenSurahList .set-row").forEach(b=>b.onclick=()=>playSurah(+b.dataset.n,listenReciter));}
+function renderDownloads(){const done=store.get("textDownloaded",false);
+ $("#downloadsSummary").textContent=done
+  ?(lang==="ar"?"نص المصحف محمّل أوفلاين (١١٤ سورة)":"Mushaf text downloaded offline (114 surahs)")
+  :(lang==="ar"?"نص المصحف غير محمّل بعد":"Mushaf text not downloaded yet");
+ $("#downloadList").innerHTML=SURAHS.slice(0,3).map(s=>
+  `<div class="set-row static"><span class="set-text"><h4>${s.name}</h4></span>
+   <small>${done?(lang==="ar"?"محمّلة":"downloaded"):"—"}</small></div>`).join("")+
+  `<p class="muted center">${digits(114)} ${t("surahsWord")}</p>`}
+$$("#quranSeg button").forEach(b=>b.onclick=()=>{
+ $$("#quranSeg button").forEach(x=>x.classList.toggle("active",x===b));
+ $("#quranRead").hidden=b.dataset.v!=="read";
+ $("#quranListen").hidden=b.dataset.v!=="listen";
+ $("#quranDownloads").hidden=b.dataset.v!=="downloads";
+ if(b.dataset.v==="listen")renderListen();
+ if(b.dataset.v==="downloads")renderDownloads();});
+$("#downloadText").onclick=async()=>{const btn=$("#downloadText");btn.disabled=true;
+ let ok=0;for(let n=1;n<=114;n++){try{
+   if(!window.__LAQ_TX||!window.__LAQ_TX[n])await loadScript(`data/text/${n}.js`);ok++}catch(e){}
+  if(n%20===0)$("#downloadsSummary").textContent=digits(n)+" / "+digits(114)}
+ store.set("textDownloaded",ok===114);btn.disabled=false;renderDownloads()};
+$("#clearDownloads").onclick=async()=>{store.set("textDownloaded",false);
+ try{if(typeof caches!=="undefined")await caches.delete("laq-audio")}catch(e){}
+ renderDownloads()};
+$("#khatmaCard").onclick=()=>openTool("khatma");
+$("#qShare").onclick=()=>{const txt=lang==="ar"?"تطبيق ليلة القدر — الصلاة والقرآن والأدعية والأذكار":"Laylat al-Qadr app";
+ if(navigator.share)navigator.share({text:txt,url:location.href});
+ else if(navigator.clipboard)navigator.clipboard.writeText(txt+" "+location.href)};
+$("#qBookmarks").onclick=()=>{showTab("settings");
+ $$(".set-panel").forEach(p=>p.hidden=p.id!=="panel-mushaf");renderSettings();renderBookmarks()};
+$("#qSettings").onclick=()=>{showTab("mushaf");renderMushaf()};
+$("#miniPlay").onclick=()=>{const p=$("#player");
+ if(p.src&&!p.paused){p.pause();renderListenCard();return}
+ if(p.src){p.play().catch(()=>{});renderListenCard();return}
+ playSurah(listenState?listenState.n:1,listenState?listenState.reciter:listenReciter)};
+$("#listenContinue").onclick=()=>playSurah(listenState?listenState.n:1,
+ listenState?listenState.reciter:listenReciter);
+$("#player").addEventListener("timeupdate",()=>{const p=$("#player");
+ if(listenState&&p.duration){listenState.time=p.currentTime;listenState.duration=p.duration;
+  store.set("listen",listenState);renderListenCard()}});
+$("#player").addEventListener("pause",renderListenCard);
+$("#player").addEventListener("play",renderListenCard);
+/* ayah text search across the whole mushaf (loads text files once, SW caches them) */
+let ayahSearchTimer=null;
+$("#qSearch").addEventListener("input",e=>{clearTimeout(ayahSearchTimer);
+ const q=norm(e.target.value||"");const box=$("#ayahResults");
+ if(q.length<3){box.innerHTML="";return}
+ ayahSearchTimer=setTimeout(async()=>{
+  for(let n=1;n<=114;n++){if(!window.__LAQ_TX||!window.__LAQ_TX[n]){
+   try{await loadScript(`data/text/${n}.js`)}catch(err){}}}
+  if(norm($("#qSearch").value||"")!==q)return;
+  const hits=[];for(let n=1;n<=114&&hits.length<30;n++){
+   const verses=(window.__LAQ_TX||{})[n]||[];
+   verses.forEach((v,i)=>{if(hits.length<30&&norm(v).includes(q))hits.push([n,i+1,v])})}
+  box.innerHTML=hits.length?`<h3 class="section-title">${t("searchResults")} · ${digits(hits.length)}</h3>
+   <div class="card list-card">${hits.map(([n,a,v])=>
+    `<button class="set-row" data-n="${n}" data-a="${a}"><span class="set-text">
+     <h4>${SURAHS[n-1].name} · ${digits(a)}</h4><p>${v.slice(0,110)}</p></span></button>`).join("")}</div>`
+   :`<p class="muted center">${lang==="ar"?"لا نتائج في نص الآيات":"No ayah results"}</p>`;
+  $$("#ayahResults .set-row").forEach(b=>b.onclick=()=>openSurah(+b.dataset.n,+b.dataset.a));
+ },450)});
+renderListen();renderDownloads();
