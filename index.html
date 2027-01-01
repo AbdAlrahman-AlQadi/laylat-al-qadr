@@ -251,7 +251,7 @@
         <button class="btn ghost" id="adhanStop" data-i18n="stop">إيقاف</button>
         <button class="btn ghost" id="adhanPerm" data-i18n="enableAlerts">تفعيل التنبيهات</button></div>
       <p class="muted small-note" data-i18n="adhanLimits"></p></div>
-    <button class="set-row" data-panel="panel-calc"><span class="set-icon"><span class="ph " data-ph="clock"></span></span>
+    <button class="set-row" id="openCalc"><span class="set-icon"><span class="ph " data-ph="clock"></span></span>
       <span class="set-text"><h4 data-i18n="calcMethod">حساب مواقيت الصلاة</h4><p id="calcSummary">الهيئة المصرية</p></span><span class="ph chev" data-ph="caret-left"></span></button>
     <div class="set-panel" id="panel-calc" hidden>
       <label class="field"><span data-i18n="method">الطريقة</span><select id="methodSel" class="inline-sel">
@@ -279,17 +279,17 @@
         <option value="dark">داكن</option><option value="sepia">ورقي</option><option value="light">فاتح</option></select></label>
       <label class="field"><span data-i18n="reciter">القارئ</span><select id="reciterSel" class="inline-sel"></select></label>
       <h4 data-i18n="bookmarks">العلامات</h4><ul id="bookmarkList" class="rows"></ul></div>
-    <button class="set-row" data-panel="panel-adhkar-set"><span class="set-icon"><span class="ph " data-ph="heart"></span></span>
+    <button class="set-row" id="openAdhkarSet"><span class="set-icon"><span class="ph " data-ph="heart"></span></span>
       <span class="set-text"><h4 data-i18n="adhkarSettings">إعدادات الأذكار</h4><p data-i18n="adhkarSettingsSub">لغة الأذكار ونمط العرض وتخصيص الأذكار</p></span><span class="ph chev" data-ph="caret-left"></span></button>
     <div class="set-panel" id="panel-adhkar-set" hidden><div id="adhkarCatToggles"></div></div>
-    <button class="set-row" data-panel="panel-screen-dua"><span class="set-icon"><span class="ph " data-ph="device-mobile"></span></span>
+    <button class="set-row" id="openScreenDua"><span class="set-icon"><span class="ph " data-ph="device-mobile"></span></span>
       <span class="set-text"><h4 data-i18n="screenDuas">أدعية على الشاشة</h4><p data-i18n="screenDuasSub">تظهر أثناء استخدام الهاتف</p></span><span class="ph chev" data-ph="caret-left"></span></button>
     <div class="set-panel" id="panel-screen-dua" hidden>
       <label class="field"><span data-i18n="enable">تفعيل</span><button class="switch" id="screenDuaToggle" role="switch"><i></i></button></label>
       <label class="field"><span data-i18n="everyMinutes">كل (دقائق)</span><select id="screenDuaEvery" class="inline-sel">
         <option value="5">٥</option><option value="15">١٥</option><option value="30">٣٠</option><option value="60">٦٠</option></select></label>
       <p class="muted small-note" data-i18n="screenDuaNote"></p></div>
-    <button class="set-row" data-panel="panel-hijri"><span class="set-icon"><span class="ph " data-ph="calendar-dots"></span></span>
+    <button class="set-row" id="openHijri"><span class="set-icon"><span class="ph " data-ph="calendar-dots"></span></span>
       <span class="set-text"><h4 data-i18n="hijriAdjust">ضبط التاريخ الهجري</h4><p data-i18n="hijriAdjustSub">تصحيح التاريخ الهجري لبلدك</p></span><span class="ph chev" data-ph="caret-left"></span></button>
     <div class="set-panel" id="panel-hijri" hidden>
       <div class="seg" id="hijriSeg"><button data-v="-2">-٢</button><button data-v="-1">-١</button><button data-v="0">٠</button><button data-v="1">+١</button><button data-v="2">+٢</button></div>
@@ -407,6 +407,22 @@
   </div>
   <p class="muted small-note" id="permNote"></p>
 </section>
+<section id="tab-hijri" class="tab">
+  <div class="reader-head"><button class="icon-btn sub-back" aria-label="رجوع"><span class="ph " data-ph="arrow-right"></span></button>
+    <h3>ضبط التاريخ الهجري</h3><span style="width:40px"></span></div>
+  <div id="hijriBody"></div></section>
+<section id="tab-screendua" class="tab">
+  <div class="reader-head"><button class="icon-btn sub-back" aria-label="رجوع"><span class="ph " data-ph="arrow-right"></span></button>
+    <h3>أدعية على الشاشة</h3><span style="width:40px"></span></div>
+  <div id="screenduaBody"></div></section>
+<section id="tab-adhkarset" class="tab">
+  <div class="reader-head"><button class="icon-btn sub-back" aria-label="رجوع"><span class="ph " data-ph="arrow-right"></span></button>
+    <h3>إعدادات الأذكار</h3><span style="width:40px"></span></div>
+  <div id="adhkarsetBody"></div></section>
+<section id="tab-calc" class="tab">
+  <div class="reader-head"><button class="icon-btn sub-back" aria-label="رجوع"><span class="ph " data-ph="arrow-right"></span></button>
+    <h3>حساب مواقيت الصلاة</h3><span style="width:40px"></span></div>
+  <div id="calcBody"></div></section>
 </main>
 
 <div id="sheet" hidden><div class="sheet-card">

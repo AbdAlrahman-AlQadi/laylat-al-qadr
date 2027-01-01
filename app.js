@@ -34,7 +34,11 @@ function hijriText(){const adj=typeof SET!=="undefined"?SET.hijriAdjust:0;
  const d=new Date();d.setDate(d.getDate()+adj);
  try{return digits(new Intl.DateTimeFormat(lang==="ar"?"ar-SA-u-ca-islamic-umalqura":"en-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(d))}catch(e){return""}}
 function locLabel(){const l=loc.label||loc.city||"";if(lang==="ar"&&!/[؀-ۿ]/.test(l))return loc.city==="Cairo"||!loc.lat?"القاهرة":"موقعي الحالي";if(lang!=="ar"&&/[؀-ۿ]/.test(l))return loc.city||"My location";return l}
-function afterTimings(){$("#headerDate").textContent=hijriText();
+function applyOffsets(){if(!timings||timings.__off)return;timings.__off=1;
+  PRAYERS.forEach(([k])=>{const o=(typeof SET!=="undefined"&&SET.offsets&&SET.offsets[k])||0;
+   if(o&&timings[k]){let[h,m]=timings[k].split(":").map(Number);let t=h*60+m+o;
+    timings[k]=String(Math.floor(t/60)%24).padStart(2,"0")+":"+String(t%60).padStart(2,"0")}})}
+function afterTimings(){applyOffsets();$("#headerDate").textContent=hijriText();
  $("#locLine").textContent=locLabel();renderAdhkarHome();scheduleAlerts();$("#setLoc").textContent=locLabel();renderPrayers();applyTheme();renderCalendar();if(typeof renderAdhkar==="function")renderAdhkar();}
 function fmtTime(s){let[h,m]=s.split(":").map(Number);const ap=h>=12?(lang==="ar"?"م":"PM"):(lang==="ar"?"ص":"AM");h=h%12||12;return digits(h+":"+String(m).padStart(2,"0"))+" "+ap}
 function prayerMins(k){const[a,b]=timings[k].split(":").map(Number);return a*60+b}
@@ -254,8 +258,14 @@ function renderAdhkarDetail(){const favMode=adhkarCat==="__fav";
  $("#adhkarProgressText").textContent=t("completed")+" "+digits(done)+" "+t("ofWord")+" "+digits(total);
  $$("#adhkarList .count").forEach(b=>b.onclick=()=>{const k=b.dataset.k;
   counts[k]=Math.min(+b.dataset.n,(counts[k]||0)+1);store.set("adhkarCounts."+dayKey(),counts);
-  if(navigator.vibrate&&counts[k]>=+b.dataset.n)navigator.vibrate(80);
+  if((typeof SET==="undefined"||SET.adhkarVibrate)&&navigator.vibrate&&counts[k]>=+b.dataset.n)navigator.vibrate(80);
   renderAdhkarDetail();renderAdhkarHome()});
+ if(typeof SET!=="undefined"&&SET.adhkarDisplay==="one"){
+  const cards=$$("#adhkarList .dhikr");let shown=false;
+  cards.forEach(c=>{const done=c.classList.contains("done");
+   c.style.display=(!done&&!shown)?"":"none";if(!done)shown=true});
+  if(!shown&&cards.length)cards[cards.length-1].style.display=""}
+ if(typeof applyAdhkarFont==="function")applyAdhkarFont();
  $$("#adhkarList .fav-btn").forEach(b=>b.onclick=()=>{const it=cat.items[+b.dataset.i];let fav=favorites();
   fav=fav.some(f=>f.t===it.t)?fav.filter(f=>f.t!==it.t):[...fav,it];
   store.set("favAdhkar",fav);renderAdhkarDetail();renderAdhkar()});}
@@ -398,7 +408,10 @@ $("#ayahDayCard").onclick=()=>ayahDayRef&&openSurah(ayahDayRef[0],ayahDayRef[1])
 const SET=Object.assign({simple:false,detectMove:true,track:true,persistent:false,
  adhan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},fajrSeparate:true,muezzin:"beautiful",
  volume:90,preReminder:10,method:5,madhab:0,hijriAdjust:0,pageColor:"dark",screenDua:false,screenDuaEvery:15,
- hiddenAdhkar:[],sunriseNotif:true,extraReminders:[],extraSound:"notif",fontWeight:"normal",readingMode:"scroll",pageDesign:"simple",quranLang:"ar",ayahReciter:"minshawi-mj",juzTitles:false,widgetTab:"prayer",widgetTheme:"sky",duaEvery:10},store.get("settings",{}));
+ hiddenAdhkar:[],sunriseNotif:true,extraReminders:[],extraSound:"notif",fontWeight:"normal",readingMode:"scroll",pageDesign:"simple",quranLang:"ar",ayahReciter:"minshawi-mj",juzTitles:false,widgetTab:"prayer",widgetTheme:"sky",duaEvery:10,
+ screenDuaDuration:12,quietStart:"23:00",quietEnd:"05:00",quietHours:false,pausePrayer:true,screenDuaCat:"nabawi",
+ adhkarMorningRem:true,adhkarEveningRem:true,adhkarDisplay:"list",adhkarFont:16,adhkarVibrate:true,adhkarLang:"ar",
+ autoLocation:true,highLat:"angle",timezone:"Africa/Cairo",offsets:{},fajrAngle:19.5,ishaAngle:17.5,fixedIsha:false,fixedIshaMins:90},store.get("settings",{}));
 const saveSet=()=>store.set("settings",SET);
 const ADHAN_SRC={beautiful:"https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_adhan.ogg",
  "fajr-malmo":"https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b1/Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm/Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm.240p.vp9.webm"};
@@ -560,150 +573,19 @@ $("#tourBtn").onclick=()=>{const steps=[["home",lang==="ar"?"الرئيسية: �
    if(i>=steps.length){box.remove();showTab("settings")}else draw()}};
  document.body.appendChild(box);draw()};
 let duaTimer=null;
+function showScreenDua(force){if(!force&&SET.quietHours){const n=new Date(),cur=n.getHours()*60+n.getMinutes();
+  const[h1,m1]=SET.quietStart.split(":").map(Number),[h2,m2]=SET.quietEnd.split(":").map(Number);
+  const s=h1*60+m1,e=h2*60+m2;if(s<=e?(cur>=s&&cur<e):(cur>=s||cur<e))return}
+ if(!force&&SET.pausePrayer&&timings){const n=new Date(),cur=n.getHours()*60+n.getMinutes();
+  if(PRAYERS.some(([k])=>k!=="Sunrise"&&Math.abs(prayerMins(k)-cur)<=10))return}
+ const cats=(window.__LAQ_ADHKAR__||[]).filter(c=>c.id===(SET.screenDuaCat||"nabawi"));
+ const items=cats.flatMap(c=>c.items);if(!items.length)return;
+ const it=items[Math.floor(Math.random()*items.length)];
+ let toast=$("#duaToast");if(!toast){toast=document.createElement("div");toast.id="duaToast";document.body.appendChild(toast)}
+ toast.textContent=it.t;toast.hidden=false;toast.onclick=()=>toast.hidden=true;
+ setTimeout(()=>toast.hidden=true,(SET.screenDuaDuration||12)*1000)}
 function armScreenDua(){clearInterval(duaTimer);if(!SET.screenDua)return;
- duaTimer=setInterval(()=>{const cats=(window.__LAQ_ADHKAR__||[]).filter(c=>c.id==="duas"||c.id==="morning");
-  const items=cats.flatMap(c=>c.items);if(!items.length)return;
-  const it=items[Math.floor(Math.random()*items.length)];
-  let toast=$("#duaToast");if(!toast){toast=document.createElement("div");toast.id="duaToast";document.body.appendChild(toast)}
-  toast.textContent=it.t;toast.hidden=false;toast.onclick=()=>toast.hidden=true;
-  setTimeout(()=>toast.hidden=true,12000)},SET.screenDuaEvery*60000)}
-function checkMove(){if(!SET.detectMove||!navigator.geolocation||!loc.lat)return;
- navigator.geolocation.getCurrentPosition(p=>{const R=6371,r=Math.PI/180;
-  const dLat=(p.coords.latitude-loc.lat)*r,dLon=(p.coords.longitude-loc.lon)*r;
-  const a=Math.sin(dLat/2)**2+Math.cos(loc.lat*r)*Math.cos(p.coords.latitude*r)*Math.sin(dLon/2)**2;
-  const km=2*R*Math.asin(Math.sqrt(a));
-  if(km>=30&&confirm(lang==="ar"?`ابتعدت ${Math.round(km)} كم عن موقعك المحفوظ. تحديث المدينة؟`:`You moved ${Math.round(km)} km. Update location?`)){
-   loc={lat:p.coords.latitude,lon:p.coords.longitude,label:lang==="ar"?"موقعي الحالي":"My location"};
-   store.set("loc",loc);fetchTimings()}},()=>{})}
-
-
-/* ===== quran tab: listen / downloads ===== */
-let quranMode="read";
-$$("#quranSeg button").forEach(b=>b.onclick=()=>{quranMode=b.dataset.v;
- $$("#quranSeg button").forEach(x=>x.classList.toggle("active",x===b));
- $("#quranRead").hidden=quranMode!=="read";$("#quranListen").hidden=quranMode!=="listen";
- $("#quranDownloads").hidden=quranMode!=="downloads";
- $("#qSearch").placeholder=quranMode==="listen"?t("searchReciter"):t("searchSurahAyah");
- if(quranMode==="listen")renderReciters($("#qSearch").value);
- if(quranMode==="downloads")renderDownloads();});
-$("#qSearch").addEventListener("input",e=>{if(quranMode==="listen")renderReciters(e.target.value);
- else if(quranMode==="read")ayahSearch(e.target.value)});
-async function ayahSearch(q){const box=$("#ayahResults");q=q.trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
- const nm=q.match(/^(.+?)\s+(\d{1,3})$/);if(nm){const sn=SURAHS.find(x=>norm(x.name)===norm(nm[1])||norm(x.name.replace(/^ال/,""))===norm(nm[1].replace(/^ال/,"")));if(sn&&+nm[2]<=sn.ayahs){box.innerHTML=`<button class="card ayah-day" id="ayahJump"><span>${sn.name} (${digits(sn.n)}:${digits(+nm[2])})</span></button>`;$("#ayahJump").onclick=()=>openSurah(sn.n,+nm[2]);return}}
- const m=q.match(/^(\d{1,3})[:：](\d{1,3})$/);
- if(m){const n=+m[1],a=+m[2];if(SURAHS[n-1]&&a<=SURAHS[n-1].ayahs){
-  box.innerHTML=`<button class="card ayah-day" id="ayahJump"><span>${SURAHS[n-1].name} (${digits(n)}:${digits(a)})</span></button>`;
-  $("#ayahJump").onclick=()=>openSurah(n,a);return}}
- if(q.length<3||/^\d+$/.test(q)){box.innerHTML="";return}
- box.innerHTML=`<p class="muted center">…</p>`;const nq=norm(q),hits=[];
- for(let n=1;n<=114&&hits.length<20;n++){
-  if(!window.__LAQ_TX||!window.__LAQ_TX[n]){try{await loadScript(`data/text/${n}.js`)}catch(e){continue}}
-  window.__LAQ_TX[n].forEach((v,i)=>{if(hits.length<20&&norm(v).includes(nq))hits.push([n,i+1,v])})}
- box.innerHTML=hits.map(([n,a,v])=>`<button class="card ayah-day" data-n="${n}" data-a="${a}"><p>${v}</p><span>${SURAHS[n-1].name} (${digits(n)}:${digits(a)})</span></button>`).join("");
- $$("#ayahResults .ayah-day").forEach(b=>b.onclick=()=>openSurah(+b.dataset.n,+b.dataset.a));}
-function initials(name){return name.split(" ").slice(0,2).map(w=>w[0]).join(" ")}
-function favReciters(){return store.get("favReciters",["minshawi","dosari","muaiqly"])}
-function renderReciters(q=""){const fav=favReciters();
- const favList=RECITERS.filter(r=>fav.includes(r[0]));
- $("#favReciters").innerHTML=favList.map(r=>`<button class="fav-reciter" data-id="${r[0]}">
-  <span class="avatar">${initials(r[1])}</span><small>${r[1]}</small></button>`).join("");
- $$("#favReciters .fav-reciter").forEach(b=>b.onclick=()=>openReciter(b.dataset.id));
- const nq=norm(q);
- $("#reciterList").innerHTML=RECITERS.filter(r=>!nq||norm(r[1]).includes(nq)).map(r=>
-  `<div class="set-row static"><span class="reciter-avatar">${initials(r[1])}</span>
-   <button class="set-text plain-btn" data-id="${r[0]}"><h4>${r[1]}</h4><p>${digits(114)} ${t("surahsWord")}</p></button>
-   <button class="fav-heart${fav.includes(r[0])?" on":""}" data-fav="${r[0]}" aria-label="favorite">${phIcon("heart")}</button></div>`).join("");
- $$("#reciterList .plain-btn").forEach(b=>b.onclick=()=>openReciter(b.dataset.id));
- $$("#reciterList .fav-heart").forEach(b=>b.onclick=()=>{let f=favReciters();
-  f=f.includes(b.dataset.fav)?f.filter(x=>x!==b.dataset.fav):[...f,b.dataset.fav];
-  store.set("favReciters",f);renderReciters($("#qSearch").value)});}
-function openReciter(id){store.set("reciter",id);sel.value=id;
- const r=RECITERS.find(x=>x[0]===id);$("#listenSurahs").hidden=false;
- $("#listenSurahsTitle").textContent=r[1];
- $("#listenSurahList").innerHTML=SURAHS.map(s=>`<div class="set-row static"><span class="num">${digits(s.n)}</span>
-  <span class="set-text"><h4 style="font-family:'Amiri Quran',serif">${s.name}</h4><p>${digits(s.ayahs)} ${t("ayahs")}</p></span>
-  <button class="icon-btn" data-play="${s.n}" aria-label="play">${phIcon("play-circle")}</button>
-  <button class="icon-btn" data-dl="${s.n}" aria-label="download">${phIcon("download")}</button></div>`).join("");
- $$("#listenSurahList [data-play]").forEach(b=>b.onclick=()=>playSurah(+b.dataset.play,id));
- $$("#listenSurahList [data-dl]").forEach(b=>b.onclick=()=>downloadAudio(+b.dataset.dl,id,b));
- $("#listenSurahs").scrollIntoView({behavior:"smooth"});}
-async function downloadAudio(n,rec,btn){const url=audioUrl(n,rec);
- if(btn)btn.innerHTML=phIcon("hourglass");
- try{const cache=await caches.open("laq-audio");await cache.add(url);
-  const meta=store.get("downloads",[]);if(!meta.some(d=>d.url===url))meta.push({url,n,rec});
-  store.set("downloads",meta);if(btn)btn.innerHTML=phIcon("check-circle");
- }catch(e){if(btn)btn.innerHTML=phIcon("warning-circle")}}
-async function renderDownloads(){const meta=store.get("downloads",[]);let total=0;const rows=[];
- try{const cache=await caches.open("laq-audio");
-  for(const d of meta){const hit=await cache.match(d.url);let size=0;
-   if(hit)size=(await hit.clone().blob()).size;total+=size;
-   const r=RECITERS.find(x=>x[0]===d.rec);
-   rows.push(`<div class="set-row static"><span class="set-icon">${phIcon("file-audio")}</span>
-    <span class="set-text"><h4>${SURAHS[d.n-1].name}</h4><p>${r?r[1]:""} · ${digits((size/1048576).toFixed(1))} MB</p></span>
-    <button class="icon-btn" data-play-dl="${d.n}" data-rec="${d.rec}">${phIcon("play-circle")}</button>
-    <button class="icon-btn" data-del="${d.url}">${phIcon("trash")}</button></div>`)}}catch(e){}
- $("#downloadsSummary").textContent=meta.length?digits(meta.length)+" · "+digits((total/1048576).toFixed(1))+" MB":t("notDownloaded");
- $("#downloadList").innerHTML=rows.join("");
- $$("#downloadList [data-play-dl]").forEach(b=>b.onclick=()=>playSurah(+b.dataset.playDl,b.dataset.rec));
- $$("#downloadList [data-del]").forEach(b=>b.onclick=async()=>{const cache=await caches.open("laq-audio");
-  await cache.delete(b.dataset.del);
-  store.set("downloads",store.get("downloads",[]).filter(d=>d.url!==b.dataset.del));renderDownloads()});}
-$("#clearDownloads").onclick=async()=>{await caches.delete("laq-audio");store.set("downloads",[]);renderDownloads()};
-$("#downloadText").onclick=async e=>{e.target.disabled=true;let ok=0;
- for(let n=1;n<=114;n++){try{await loadScript(`data/text/${n}.js`);ok++}catch(err){}}
- e.target.textContent=digits(ok)+" / "+digits(114);e.target.disabled=false};
-$("#khatmaCard").onclick=()=>openTool("khatma");
-$("#qSettings").onclick=()=>showTab("settings");
-$("#qBookmarks").onclick=()=>{showTab("settings");
- const p=$("#panel-mushaf");$$(".set-panel").forEach(x=>x.hidden=true);p.hidden=false;renderBookmarks()};
-$("#qShare").onclick=()=>$("#shareApp").click();
-$("#miniPlay").onclick=()=>{const p=$("#player");
- if(p.src&&!p.paused){p.pause()}else if(p.src){p.play()}
- else{playSurah(listenState?listenState.n:1,listenState?listenState.reciter:undefined);
-  p.addEventListener("loadedmetadata",()=>{p.currentTime=(listenState&&listenState.time)||0},{once:true})}
- renderListenCard()};
-$("#listenContinue").onclick=()=>$("#miniPlay").click();
-const playerEl=$("#player");
-playerEl.addEventListener("timeupdate",()=>{if(!listenState)return;listenState.time=playerEl.currentTime;
- listenState.duration=playerEl.duration||listenState.duration;
- if(Math.floor(playerEl.currentTime)%5===0)store.set("listen",listenState);renderListenCard()});
-playerEl.addEventListener("play",renderListenCard);playerEl.addEventListener("pause",()=>{
- if(listenState)store.set("listen",listenState);renderListenCard()});
-
-applyLang();applyTheme();fetchTimings();renderContinue();renderSettings();applyTrack();armScreenDua();checkMove();armAdhkarReminders();
-const _p=new URLSearchParams(location.search);if(_p.get("adhan"))playAdhan(_p.get("adhan"));
-const _sn=+(_p.get("surah")||_p.get("s")||0),_sa=+(_p.get("ayah")||_p.get("a")||1);
-if(_sn>=1&&_sn<=114)setTimeout(()=>openSurah(_sn,Math.min(_sa,SURAHS[_sn-1].ayahs)),300);
-window.laqBackup=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("laq2."))o[k]=localStorage.getItem(k)}const b=new Blob([JSON.stringify({app:"laylat-al-qadr",version:"2.0.0",data:o})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="laylat-al-qadr-backup.json";a.click()};
-window.laqRestore=f=>f.text().then(t=>{const o=JSON.parse(t).data||{};Object.entries(o).forEach(([k,v])=>{if(k.startsWith("laq2."))localStorage.setItem(k,v)});location.reload()});
-window.laqSleepTimer=min=>{clearTimeout(window.__sleepT);if(min>0)window.__sleepT=setTimeout(()=>{try{playerEl.pause()}catch(e){}try{stopAdhan()}catch(e){}},min*60000)};
-setTimeout(()=>$("#splash").classList.add("hide"),1400);
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-
-/* ===== adhan page (header sliders) ===== */
-const MUEZZIN_NAMES={beautiful:"أذان كامل","fajr-malmo":"بسيم عظمي"};
-function renderAdhanPage(){
- const row=([k,ar],sub)=>`<div class="set-row static"><span class="set-text"><h4>${lang==="ar"?ar:k}</h4>${sub?`<p>${sub}</p>`:""}</span>
-  <bdi class="adhan-time">${timings?fmtTime(timings[k]):"—"}</bdi>
-  <button class="switch${(k==="Sunrise"?SET.sunriseNotif:SET.adhan[k])?" on":""}" data-ap="${k}" role="switch" aria-label="${ar}"><i></i></button></div>`;
- $("#adhanPageToggles").innerHTML=PRAYERS.filter(([k])=>k!=="Sunrise").map(p=>row(p)).join("");
- $("#sunriseCard").innerHTML=row(PRAYERS.find(([k])=>k==="Sunrise"),"إشعار فقط، بدون أذان");
- $$("#tab-adhan .switch[data-ap]").forEach(b=>b.onclick=()=>{const k=b.dataset.ap;
-  if(k==="Sunrise")SET.sunriseNotif=!SET.sunriseNotif;else SET.adhan[k]=!SET.adhan[k];
-  saveSet();renderAdhanPage();renderSettings();scheduleAlerts()});
- $("#muezzinName").textContent=MUEZZIN_NAMES[SET.muezzin]||SET.muezzin;
- $("#muezzinSel2").value=SET.muezzin;
- $("#extraSound").value=SET.extraSound||"notif";
- const ex=SET.extraReminders||[];
- $("#extraList").innerHTML=ex.length?ex.map((r,i)=>{const ar=(PRAYERS.find(p=>p[0]===r.prayer)||[])[1]||r.prayer;
-  return `<div class="set-row static"><span class="set-text"><h4>تذكير ${r.when==="after"?"بعد":"قبل"} ${ar}</h4>
-   <p><bdi>${digits(r.mins)}</bdi> دقيقة</p></span>
-   <button class="link-btn" data-extra-del="${i}">حذف</button></div>`}).join("")
-  :`<div class="set-row static"><span class="set-text"><h4>إضافة تذكير</h4>
-     <p>احصل على تذكير قبل أي صلاة أو بعدها، مثل ١٠ دقائق قبل الفجر.</p></span></div>`;
- $$("#extraList [data-extra-del]").forEach(b=>b.onclick=()=>{SET.extraReminders.splice(+b.dataset.extraDel,1);
-  saveSet();renderAdhanPage();scheduleAlerts()});
-}
+ duaTimer=setInterval(()=>showScreenDua(false),SET.screenDuaEvery*60000)}
 $("#adhanBack").onclick=()=>history.back();
 $("#muezzinPlay").onclick=()=>playAdhan("Dhuhr");
 $("#adhanPageStop").onclick=()=>stopAdhan();
@@ -827,3 +709,97 @@ $("#permNotifyRow").onclick=async()=>{
  if(window.AndroidAdhan&&AndroidAdhan.requestNotifications)AndroidAdhan.requestNotifications();
  if(window.AndroidAdhan&&AndroidAdhan.openExactAlarmSettings)AndroidAdhan.openExactAlarmSettings();
  await requestNotify();renderPermsPage();scheduleAlerts()};
+
+/* ===== settings subpages: hijri / screen dua / adhkar / calc ===== */
+$$(".sub-back").forEach(b=>b.onclick=()=>history.back());
+const fld=(label,inner)=>`<label class="field"><span>${label}</span>${inner}</label>`;
+const sw=(id,on)=>`<button class="switch${on?" on":""}" id="${id}" role="switch"><i></i></button>`;
+const selEl=(id,opts,val)=>`<select id="${id}" class="inline-sel">${opts.map(([v,t])=>
+ `<option value="${v}"${String(v)===String(val)?" selected":""}>${t}</option>`).join("")}</select>`;
+function wireSwitch(id,key,after){const el=$("#"+id);if(!el)return;
+ el.onclick=()=>{SET[key]=!SET[key];el.classList.toggle("on",SET[key]);saveSet();if(after)after()}}
+function wireSel(id,key,num,after){const el=$("#"+id);if(!el)return;
+ el.onchange=()=>{SET[key]=num?+el.value:el.value;saveSet();if(after)after()}}
+function renderHijri(){
+ $("#hijriBody").innerHTML=`<div class="card"><p class="center" style="font-size:20px;font-weight:700">${hijriText()}</p>
+  <div class="seg" id="hijriSeg2">${[-2,-1,0,1,2].map(v=>
+   `<button data-v="${v}" class="${SET.hijriAdjust===v?"active":""}">${v>0?"+"+digits(v):digits(v)}</button>`).join("")}</div>
+  <p class="muted">صحّح التاريخ الهجري لبلدك بيوم أو يومين.</p></div>`;
+ $$("#hijriSeg2 button").forEach(b=>b.onclick=()=>{SET.hijriAdjust=+b.dataset.v;saveSet();
+  $("#headerDate").textContent=hijriText();renderCalendar();renderHijri()});}
+function renderScreenDua(){
+ const cats=(window.__LAQ_ADHKAR__||[]).map(c=>[c.id,lang==="ar"?c.ar:c.en]);
+ $("#screenduaBody").innerHTML=`<div class="card list-card">
+  ${fld("تفعيل أدعية على الشاشة",sw("sdOn",SET.screenDua))}
+  ${fld("كل (دقائق)",selEl("sdEvery",[[5,"٥"],[10,"١٠"],[15,"١٥"],[30,"٣٠"],[60,"ساعة"]],SET.screenDuaEvery))}
+  ${fld("مدة الظهور (ثانية)",selEl("sdDur",[[5,"٥"],[12,"١٢"],[20,"٢٠"],[30,"٣٠"]],SET.screenDuaDuration))}
+  ${fld("ساعات الهدوء",sw("sdQuiet",SET.quietHours))}
+  ${fld("من",`<input type="time" id="sdQuietStart" value="${SET.quietStart}">`)}
+  ${fld("إلى",`<input type="time" id="sdQuietEnd" value="${SET.quietEnd}">`)}
+  ${fld("إيقاف مؤقت وقت الصلاة",sw("sdPause",SET.pausePrayer))}
+  ${fld("التصنيف المختار",selEl("sdCat",cats,SET.screenDuaCat))}
+  <button class="btn wide" id="sdShowNow">اعرض الآن</button>
+  <p class="muted small-note">في نسخة الويب تظهر أثناء فتح التطبيق؛ الظهور فوق التطبيقات الأخرى يحتاج نسخة أصلية.</p></div>`;
+ wireSwitch("sdOn","screenDua",armScreenDua);wireSwitch("sdQuiet","quietHours");wireSwitch("sdPause","pausePrayer");
+ wireSel("sdEvery","screenDuaEvery",true,armScreenDua);wireSel("sdDur","screenDuaDuration",true);
+ wireSel("sdCat","screenDuaCat");
+ $("#sdQuietStart").onchange=e=>{SET.quietStart=e.target.value;saveSet()};
+ $("#sdQuietEnd").onchange=e=>{SET.quietEnd=e.target.value;saveSet()};
+ $("#sdShowNow").onclick=()=>showScreenDua(true);}
+function renderAdhkarSet(){
+ $("#adhkarsetBody").innerHTML=`<div class="card list-card">
+  ${fld("تذكير أذكار الصباح",sw("asMorning",SET.adhkarMorningRem))}
+  ${fld("تذكير أذكار المساء",sw("asEvening",SET.adhkarEveningRem))}
+  ${fld("طريقة العرض",selEl("asDisplay",[["list","قائمة"],["one","واحد تلو الآخر"]],SET.adhkarDisplay))}
+  ${fld("حجم الخط",`<span><bdi id="asFontVal">${digits(SET.adhkarFont)}</bdi>
+    <input type="range" id="asFont" min="13" max="24" value="${SET.adhkarFont}"></span>`)}
+  ${fld("اهتزاز عند الإتمام",sw("asVibrate",SET.adhkarVibrate))}
+  ${fld("لغة الأذكار",selEl("asLang",[["ar","العربية"],["en","English"]],SET.adhkarLang))}
+  <h3 class="set-title">إدارة التصنيفات</h3><div id="adhkarCatToggles2"></div></div>`;
+ wireSwitch("asMorning","adhkarMorningRem",armAdhkarReminders);
+ wireSwitch("asEvening","adhkarEveningRem",armAdhkarReminders);
+ wireSwitch("asVibrate","adhkarVibrate");
+ wireSel("asDisplay","adhkarDisplay",false,()=>{if(!$("#adhkarDetail").hidden)renderAdhkarDetail()});
+ wireSel("asLang","adhkarLang",false,renderAdhkar);
+ $("#asFont").oninput=e=>{SET.adhkarFont=+e.target.value;saveSet();
+  $("#asFontVal").textContent=digits(SET.adhkarFont);applyAdhkarFont()};
+ const cats=window.__LAQ_ADHKAR__||[];
+ $("#adhkarCatToggles2").innerHTML=cats.map(c=>
+  `<label class="field"><span>${lang==="ar"?c.ar:c.en}</span>
+   <button class="switch${SET.hiddenAdhkar.includes(c.id)?"":" on"}" data-cat="${c.id}" role="switch"><i></i></button></label>`).join("");
+ $$("#adhkarCatToggles2 .switch").forEach(b=>b.onclick=()=>{const id=b.dataset.cat;
+  SET.hiddenAdhkar=SET.hiddenAdhkar.includes(id)?SET.hiddenAdhkar.filter(x=>x!==id):[...SET.hiddenAdhkar,id];
+  saveSet();renderAdhkarSet();renderAdhkar()});}
+function applyAdhkarFont(){const el=$("#adhkarList");if(el)el.style.fontSize=(SET.adhkarFont||16)+"px"}
+function renderCalc(){
+ const tzOff=-new Date().getTimezoneOffset()/60;
+ $("#calcBody").innerHTML=`<div class="card list-card">
+  ${fld("الموقع التلقائي",sw("calcAuto",SET.autoLocation))}
+  ${fld("المدينة",`<bdi>${locLabel()}</bdi>`)}
+  ${fld("طريقة الحساب",selEl("calcMethod",[[5,"الهيئة المصرية العامة للمساحة"],[3,"رابطة العالم الإسلامي"],[2,"أمريكا الشمالية ISNA"],[4,"أم القرى — مكة"],[1,"كراتشي"],[13,"الشؤون الدينية التركية"]],SET.method))}
+  ${fld("مذهب العصر",selEl("calcMadhab",[[0,"الجمهور (الشافعي)"],[1,"الحنفي"]],SET.madhab))}
+  ${fld("خطوط العرض العالية",selEl("calcHighLat",[["angle","حسب الزاوية"],["middle","منتصف الليل"],["seventh","سُبع الليل"]],SET.highLat))}
+  ${fld("المنطقة الزمنية",`<bdi>UTC${tzOff>=0?"+":""}${String(tzOff).padStart(2,"0")}:00 · ${Intl.DateTimeFormat().resolvedOptions().timeZone}</bdi>`)}
+  <h3 class="set-title">تعديل الدقائق لكل صلاة</h3>
+  ${PRAYERS.map(([k,ar])=>fld(ar+` · <bdi>${timings?fmtTime(timings[k]):""}</bdi>`,
+   `<input type="number" min="-30" max="30" data-offset="${k}" value="${(SET.offsets&&SET.offsets[k])||0}" style="width:80px">`)).join("")}
+  <h3 class="set-title">زوايا مخصصة</h3>
+  ${fld("زاوية الفجر",`<input type="number" step="0.5" min="10" max="25" id="calcFajrAngle" value="${SET.fajrAngle}" style="width:80px">`)}
+  ${fld("زاوية العشاء",`<input type="number" step="0.5" min="10" max="25" id="calcIshaAngle" value="${SET.ishaAngle}" style="width:80px">`)}
+  ${fld("عشاء ثابت بعد المغرب",sw("calcFixedIsha",SET.fixedIsha))}
+  ${fld("دقائق العشاء الثابت",`<input type="number" min="60" max="180" id="calcFixedMins" value="${SET.fixedIshaMins}" style="width:80px">`)}
+  <p class="muted small-note">الزوايا المخصصة والعشاء الثابت تُطبق على الحساب الأوفلاين المحلي؛ تعديل الدقائق يطبق فورًا بعد إعادة جلب المواقيت.</p></div>`;
+ wireSwitch("calcAuto","autoLocation",()=>{if(SET.autoLocation)checkMove()});
+ wireSwitch("calcFixedIsha","fixedIsha");
+ wireSel("calcMethod","method",true,()=>{store.set("timings",null);fetchTimings()});
+ wireSel("calcMadhab","madhab",true,()=>{store.set("timings",null);fetchTimings()});
+ wireSel("calcHighLat","highLat");
+ $$("#calcBody [data-offset]").forEach(i=>i.onchange=()=>{SET.offsets=SET.offsets||{};
+  SET.offsets[i.dataset.offset]=+i.value||0;saveSet();store.set("timings",null);fetchTimings()});
+ $("#calcFajrAngle").onchange=e=>{SET.fajrAngle=+e.target.value;saveSet()};
+ $("#calcIshaAngle").onchange=e=>{SET.ishaAngle=+e.target.value;saveSet()};
+ $("#calcFixedMins").onchange=e=>{SET.fixedIshaMins=+e.target.value;saveSet()};}
+$("#openHijri").onclick=()=>{showTab("hijri");renderHijri()};
+$("#openScreenDua").onclick=()=>{showTab("screendua");renderScreenDua()};
+$("#openAdhkarSet").onclick=()=>{showTab("adhkarset");renderAdhkarSet()};
+$("#openCalc").onclick=()=>{showTab("calc");renderCalc()};
