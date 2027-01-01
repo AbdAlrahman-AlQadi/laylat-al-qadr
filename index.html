@@ -14,13 +14,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=2.0.5">
-<link rel="stylesheet" href="native-anim.css?v=2.0.5"><style id="splash-critical">#splash{position:fixed;inset:0;background:#101113;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;animation:splashKill .4s ease 1.8s forwards}@keyframes splashKill{to{opacity:0;visibility:hidden;pointer-events:none;display:none}}#splash.hide{opacity:0;visibility:hidden;pointer-events:none}</style></head>
+<link rel="stylesheet" href="native-anim.css?v=2.0.5"><style id="splash-critical">#splash{position:fixed;inset:0;background:#101113;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;animation:splashKill .3s ease .7s forwards}@keyframes splashKill{to{opacity:0;visibility:hidden;pointer-events:none;display:none}}#splash.hide{opacity:0;visibility:hidden;pointer-events:none}</style></head>
 <body>
 <div id="splash" aria-hidden="true">
   <img class="splash-art" src="icons/icon-512.png" alt="ليلة القدر">
   <h1>ليلة القدر</h1><p data-i18n="splashSub">الصلاة والقرآن والأدعية والأذكار</p>
 </div>
-<script>(function(){var done=false;function kill(){if(done)return;done=true;var s=document.getElementById("splash");if(s){s.classList.add("hide");s.style.display="none";setTimeout(function(){s.remove()},100)}}setTimeout(kill,1200);setTimeout(kill,2500);document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#splash"))kill()});window.addEventListener("load",function(){setTimeout(kill,600)});if("serviceWorker" in navigator){var reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!reloaded&&sessionStorage.getItem("laq-sw-205")!=="1"){sessionStorage.setItem("laq-sw-205","1");reloaded=true;location.reload()}});navigator.serviceWorker.getRegistration().then(function(r){if(r)return r.update()}).catch(function(){})}})();</script>
+<script>(function(){var done=false;function kill(){if(done)return;done=true;var s=document.getElementById("splash");if(s){s.classList.add("hide");s.style.display="none";setTimeout(function(){s.remove()},100)}}setTimeout(kill,900);setTimeout(kill,1000);document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#splash"))kill()});window.addEventListener("load",function(){setTimeout(kill,300)});if("serviceWorker" in navigator){var reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!reloaded&&sessionStorage.getItem("laq-sw-205")!=="1"){sessionStorage.setItem("laq-sw-205","1");reloaded=true;location.reload()}});navigator.serviceWorker.getRegistration().then(function(r){if(r)return r.update()}).catch(function(){})}})();</script>
 
 <header id="appHeader">
   <svg class="skyline" viewBox="0 0 400 210" preserveAspectRatio="none" aria-hidden="true">

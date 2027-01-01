@@ -37,14 +37,21 @@ async function fetchTimings(){const today=new Date().toDateString(),cache=store.
  if(loc.lat)url=`https://api.aladhan.com/v1/timings/${Math.floor(Date.now()/1000)}?latitude=${loc.lat}&longitude=${loc.lon}&method=${typeof SET!=="undefined"?SET.method:5}&school=${typeof SET!=="undefined"?SET.madhab:0}`;
  else url=`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(loc.city)}&country=${encodeURIComponent(loc.country)}&method=${typeof SET!=="undefined"?SET.method:5}&school=${typeof SET!=="undefined"?SET.madhab:0}`;
  try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);const r=await fetch(url,{signal:ctl.signal}),j=await r.json();timings=j.data.timings;hijri=j.data.date.hijri;
+  /* QA 2027-01-01: remember the resolved city coords/timezone so the offline
+     fallback computes for THIS city, not always Cairo. */
+  if(j.data.meta&&j.data.meta.latitude){loc.lat=j.data.meta.latitude;loc.lon=j.data.meta.longitude;
+   loc.tz=j.data.meta.timezone||loc.tz;store.set("loc",loc)}
   store.set("timings",{day:today,loc:JSON.stringify(loc),timings,hijri});}catch(e){const c=loc.lat?loc:{lat:30.0444,lon:31.2357};
-   timings=calcTimingsOffline(c.lat,c.lon,new Date(),typeof SET!=="undefined"?SET.method:5,typeof SET!=="undefined"?SET.madhab:0,loc.lat?null:tzOffsetHours("Africa/Cairo"));
+   timings=calcTimingsOffline(c.lat,c.lon,new Date(),typeof SET!=="undefined"?SET.method:5,typeof SET!=="undefined"?SET.madhab:0,loc.tz?tzOffsetHours(loc.tz):(loc.lat?null:tzOffsetHours("Africa/Cairo")));
    hijri=cache?cache.hijri:null}
  afterTimings();}
 function hijriText(){const adj=typeof SET!=="undefined"?SET.hijriAdjust:0;
  const d=new Date();d.setDate(d.getDate()+adj);
  try{return digits(new Intl.DateTimeFormat(lang==="ar"?"ar-SA-u-ca-islamic-umalqura":"en-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(d))}catch(e){return""}}
-function locLabel(){const l=loc.label||loc.city||"";if(lang==="ar"&&!/[؀-ۿ]/.test(l))return loc.city==="Cairo"?"القاهرة":(loc.lat?"موقعي الحالي":l);if(lang!=="ar"&&/[؀-ۿ]/.test(l))return loc.city||"My location";return l}
+function locLabel(){const l=loc.label||loc.city||"";
+ if(l==="موقعي الحالي"||l==="My location")return lang==="ar"?"موقعي الحالي":"My location";
+ if(lang==="ar"&&!/[؀-ۿ]/.test(l))return loc.city==="Cairo"?"القاهرة":l;
+ if(lang!=="ar"&&/[؀-ۿ]/.test(l))return loc.city||l;return l}
 function applyOffsets(){if(!timings||timings.__off)return;timings.__off=1;
   PRAYERS.forEach(([k])=>{const o=(typeof SET!=="undefined"&&SET.offsets&&SET.offsets[k])||0;
    if(o&&timings[k]){let[h,m]=timings[k].split(":").map(Number);let t=h*60+m+o;
@@ -345,7 +352,10 @@ $$("#langSeg button").forEach(b=>b.onclick=()=>{lang=b.dataset.v;store.set("lang
 $("#gpsBtn").onclick=()=>{if(!navigator.geolocation){$("#coordsLine").textContent=lang==="ar"?"الموقع غير متاح في هذا المتصفح":"Geolocation unavailable";return}
  navigator.geolocation.getCurrentPosition(p=>{loc={lat:p.coords.latitude,lon:p.coords.longitude,label:lang==="ar"?"موقعي الحالي":"My location"};store.set("loc",loc);fetchTimings()},
  ()=>{$("#coordsLine").textContent=lang==="ar"?"رُفض إذن الموقع؛ فعّله من إعدادات المتصفح أو اختر مدينة يدويًا":"Location denied; enable it in browser settings or pick a city"})};
-$("#cityBtn").onclick=()=>{const c=$("#cityInput").value.trim();if(c){loc={city:c,country:"Egypt",label:c};store.set("loc",loc);fetchTimings()}};
+$("#cityBtn").onclick=()=>{const c=$("#cityInput").value.trim();if(!c)return;
+ /* "City, Country" supported; bare city defaults to Egypt as before */
+ const parts=c.split(/[,،]/).map(s=>s.trim()).filter(Boolean);
+ loc={city:parts[0],country:parts[1]||"Egypt",label:parts[0]};store.set("loc",loc);fetchTimings()};
 const sel=$("#reciterSel");sel.innerHTML=RECITERS.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join("");
 sel.value=store.get("reciter","minshawi");sel.onchange=()=>store.set("reciter",sel.value);
 const fr=$("#fontRange");fr.value=store.get("qfont",28);document.documentElement.style.setProperty("--qfont",fr.value+"px");
@@ -955,16 +965,20 @@ $$("#quranSeg button").forEach(b=>b.onclick=()=>{
 $("#downloadText").onclick=async()=>{const btn=$("#downloadText");btn.disabled=true;
  let ok=0;
  try{const cache=typeof caches!=="undefined"?await caches.open(TEXT_CACHE):null;
-  for(let n=1;n<=114;n++){try{
+  /* Honest offline count: a surah counts only when it is actually stored
+     in Cache Storage. Without the Cache API nothing is downloaded, so
+     never set the downloaded flag from loadScript success alone. */
+  if(cache)for(let n=1;n<=114;n++){try{
     const url="data/text/"+n+".js";
-    if(cache&&await cache.match(url)){ok++}
+    if(await cache.match(url)){ok++}
     else{const r=await fetch(url);if(!r.ok)throw new Error(r.status);
-     if(cache)await cache.put(url,r.clone());
-     if(!window.__LAQ_TX||!window.__LAQ_TX[n])await loadScript(url);
-     ok++}}catch(e){}
+     await cache.put(url,r.clone());
+     if(await cache.match(url))ok++;
+     if(!window.__LAQ_TX||!window.__LAQ_TX[n])await loadScript(url)}}catch(e){}
    if(n%10===0||n===114)$("#downloadsSummary").textContent=
     (lang==="ar"?"جارٍ التحميل… ":"Downloading… ")+digits(n)+" / "+digits(114)}
  }catch(e){}
+ ok=await cachedTextCount();
  store.set("textDownloaded",ok===114);btn.disabled=false;renderDownloads()};
 $("#clearDownloads").onclick=async()=>{store.set("textDownloaded",false);
  try{if(typeof caches!=="undefined"){await caches.delete("laq-audio");
@@ -1018,8 +1032,12 @@ $("#qSearch").addEventListener("input",e=>{clearTimeout(ayahSearchTimer);
     `<p class="muted center" role="status">${lang==="ar"?"جارٍ تحميل نص المصحف للبحث…":"Loading mushaf text for search…"} ${digits(loaded)} / ${digits(114)}</p>`}
   if(norm($("#qSearch").value||"")!==q)return;
   ayahHits=[];ayahShown=30;
+  /* Match against the displayed ayah text: the basmala embedded in ayah 1
+     of 111 surahs is a header, not part of the ayah, so searching الرحمن
+     must not return 111 header hits (159 -> 48 real hits; Fatiha 1:1 is
+     a real ayah and still matches). */
   for(let n=1;n<=114;n++){const verses=(window.__LAQ_TX||{})[n]||[];
-   verses.forEach((v,i)=>{if(ayahMatches(v,raw))ayahHits.push([n,i+1,v])})}
+   verses.forEach((v,i)=>{if(ayahMatches(readerAyahText(n,i+1,v),raw))ayahHits.push([n,i+1,v])})}
   renderAyahHits();
  },450)});
 safe("init:listen",renderListen);safe("init:downloads",renderDownloads);
