@@ -29,7 +29,6 @@
     <path d="M16 196 Q200 92 384 196" fill="none" stroke="#ffffff44" stroke-width="1.2"/>
     <path d="M112 132a14 14 0 1 0 11 20A16 16 0 0 1 112 132z" fill="#F3D27A" class="glow"/>
     <path fill="#0a1518" d="M0 210v-24h30v-12h20v12h16v-24l6-18 6 18v24h36c2-18 16-27 32-34 16 7 30 16 32 34h34v-24l6-18 6 18v24h18v-12h20v12h30v24z"/>
-    <rect x="196" y="118" width="3" height="14" fill="#0a1518"/><circle cx="197.5" cy="114" r="3" fill="#0a1518"/>
   </svg>
   <div class="header-top">
     <div class="brand"><img class="brand-mark" src="icons/icon-192.png" alt=""><h1 id="appTitle">ليلة القدر</h1></div>
@@ -324,6 +323,28 @@
   </div>
   <p class="muted center" id="versionLine"></p>
 </section>
+<section id="tab-adhan" class="tab">
+  <div class="reader-head"><button class="icon-btn" id="adhanBack" aria-label="رجوع"><span class="ph " data-ph="arrow-right"></span></button>
+    <h3>الأذان والتنبيهات</h3><span style="width:40px"></span></div>
+  <div class="card muezzin-card">
+    <button class="play-ring muezzin-play" id="muezzinPlay" aria-label="تشغيل الأذان"><span class="ph" data-ph="play"></span></button>
+    <div class="muezzin-text"><h4 id="muezzinName">أذان كامل</h4><p class="muted">صوت الأذان</p></div>
+    <select id="muezzinSel2" class="inline-sel" aria-label="المؤذن">
+      <option value="beautiful">أذان كامل — CC0</option>
+      <option value="fajr-malmo">بسيم عظمي (مالمو) — CC BY 3.0</option></select>
+  </div>
+  <h3 class="section-title">الأذان لكل صلاة</h3>
+  <div class="card list-card" id="adhanPageToggles"></div>
+  <div class="card list-card" id="sunriseCard"></div>
+  <div class="card-head"><h3>تذكيرات إضافية</h3><button class="link-btn" id="extraAdd">إضافة</button></div>
+  <div class="card list-card">
+    <div id="extraList"></div>
+    <label class="field"><span>صوت التذكير<br><small class="muted">صوت المنبه</small></span>
+      <select id="extraSound" class="inline-sel"><option value="adhan">الأذان</option><option value="notif">إشعار فقط</option><option value="silent">صامت</option></select></label>
+    <div class="sheet-actions"><button class="btn ghost" id="adhanPageStop">إيقاف الأذان</button></div>
+    <p class="muted small-note">صوت ناصر القطامي غير متاح بترخيص موثق عندنا، فالمؤذن الحالي من مصدر مرخص مذكور في التراخيص.</p>
+  </div>
+</section>
 </main>
 
 <div id="sheet" hidden><div class="sheet-card">
@@ -349,4 +370,5 @@
 <script src="data/adhkar-data.js"></script>
 <script src="icons-phosphor.js"></script>
 <script src="app.js"></script>
-<script src="native-anim.js"></script></body></html>
+<script src="native-anim.js"></script>
+<script src="nav-gestures.js"></script></body></html>

@@ -33,8 +33,9 @@ async function fetchTimings(){const today=new Date().toDateString(),cache=store.
 function hijriText(){const adj=typeof SET!=="undefined"?SET.hijriAdjust:0;
  const d=new Date();d.setDate(d.getDate()+adj);
  try{return digits(new Intl.DateTimeFormat(lang==="ar"?"ar-SA-u-ca-islamic-umalqura":"en-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(d))}catch(e){return""}}
+function locLabel(){const l=loc.label||loc.city||"";if(lang==="ar"&&!/[؀-ۿ]/.test(l))return loc.city==="Cairo"||!loc.lat?"القاهرة":"موقعي الحالي";if(lang!=="ar"&&/[؀-ۿ]/.test(l))return loc.city||"My location";return l}
 function afterTimings(){$("#headerDate").textContent=hijriText();
- $("#locLine").textContent=loc.label||loc.city;renderAdhkarHome();scheduleAlerts();$("#setLoc").textContent=loc.label||loc.city;renderPrayers();applyTheme();renderCalendar();if(typeof renderAdhkar==="function")renderAdhkar();}
+ $("#locLine").textContent=locLabel();renderAdhkarHome();scheduleAlerts();$("#setLoc").textContent=locLabel();renderPrayers();applyTheme();renderCalendar();if(typeof renderAdhkar==="function")renderAdhkar();}
 function fmtTime(s){let[h,m]=s.split(":").map(Number);const ap=h>=12?(lang==="ar"?"م":"PM"):(lang==="ar"?"ص":"AM");h=h%12||12;return digits(h+":"+String(m).padStart(2,"0"))+" "+ap}
 function prayerMins(k){const[a,b]=timings[k].split(":").map(Number);return a*60+b}
 function nextPrayerInfo(){const now=new Date(),mins=now.getHours()*60+now.getMinutes();
@@ -298,7 +299,7 @@ const sel=$("#reciterSel");sel.innerHTML=RECITERS.map(r=>`<option value="${r[0]}
 sel.value=store.get("reciter","minshawi");sel.onchange=()=>store.set("reciter",sel.value);
 const fr=$("#fontRange");fr.value=store.get("qfont",28);document.documentElement.style.setProperty("--qfont",fr.value+"px");
 fr.oninput=()=>{document.documentElement.style.setProperty("--qfont",fr.value+"px");store.set("qfont",+fr.value)};
-$("#versionLine").textContent="ليلة القدر · الإصدار 2.0.0 (20270101-0130)";
+$("#versionLine").textContent="ليلة القدر · الإصدار 2.0.1 (20270101-0425)";
 /* ===== home tab: adhkar card, quick access, tools, ayah of day ===== */
 function adhkarPeriod(){const now=new Date(),mins=now.getHours()*60+now.getMinutes();
  if(timings)return mins>=prayerMins("Fajr")&&mins<prayerMins("Dhuhr")?"morning":"evening";
@@ -333,7 +334,7 @@ function openTool(id){showTab("tools");$$(".tool-panel").forEach(p=>p.hidden=p.i
  if(id==="qibla")renderQibla();if(id==="tasbih")renderTasbih();if(id==="khatma")renderKhatma();
  if(id==="library")renderLibrary();if(id==="notify")renderNotify();}
 $("#toolsBack").onclick=()=>showTab("home");
-$("#headerSettings").onclick=()=>showTab("settings");
+$("#headerSettings").onclick=()=>{showTab("adhan");renderAdhanPage()};
 $("#trackerMore").onclick=()=>{const h=$("#trackerHistory");h.hidden=!h.hidden;renderHistory();
  $("#trackerMore").textContent=h.hidden?t("showMore"):t("showLess")};
 $("#trackerLog").onclick=()=>{const h=$("#trackerHistory");h.hidden=false;renderHistory();h.scrollIntoView({behavior:"smooth"})};
@@ -396,7 +397,7 @@ $("#ayahDayCard").onclick=()=>ayahDayRef&&openSurah(ayahDayRef[0],ayahDayRef[1])
 const SET=Object.assign({simple:false,detectMove:true,track:true,persistent:false,
  adhan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},fajrSeparate:true,muezzin:"beautiful",
  volume:90,preReminder:10,method:5,madhab:0,hijriAdjust:0,pageColor:"dark",screenDua:false,screenDuaEvery:15,
- hiddenAdhkar:[]},store.get("settings",{}));
+ hiddenAdhkar:[],sunriseNotif:true,extraReminders:[],extraSound:"notif"},store.get("settings",{}));
 const saveSet=()=>store.set("settings",SET);
 const ADHAN_SRC={beautiful:"https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_adhan.ogg",
  "fajr-malmo":"https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b1/Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm/Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm.240p.vp9.webm"};
@@ -421,6 +422,11 @@ function scheduleAlerts(){alertTimers.forEach(clearTimeout);alertTimers=[];if(!t
   if(SET.adhan[k]&&at.getTime()>nowMs)alertTimers.push(setTimeout(()=>{playAdhan(k);notifyPrayer(k,true)},at-nowMs));
   if(SET.preReminder>0){const pre=at.getTime()-SET.preReminder*60000;
    if(pre>nowMs)alertTimers.push(setTimeout(()=>notifyPrayer(k,false),pre-nowMs))}});
+ if(SET.sunriseNotif&&timings.Sunrise){const[a,b]=timings.Sunrise.split(":").map(Number);const at=new Date(now);at.setHours(a,b,0,0);
+  if(at.getTime()>nowMs)alertTimers.push(setTimeout(()=>notifyPrayer("Sunrise",false),at-nowMs))}
+ (SET.extraReminders||[]).forEach(r=>{if(!timings[r.prayer])return;const[a,b]=timings[r.prayer].split(":").map(Number);
+  const at=new Date(now);at.setHours(a,b,0,0);const when=at.getTime()+(r.when==="after"?1:-1)*r.mins*60000;
+  if(when>nowMs)alertTimers.push(setTimeout(()=>{if(SET.extraSound==="adhan")playAdhan(r.prayer);if(SET.extraSound!=="silent")notifyPrayer(r.prayer,false)},when-nowMs))});
  if(SET.persistent&&"Notification"in window&&Notification.permission==="granted"){
   const next=nextPrayerInfo();navigator.serviceWorker.ready.then(reg=>reg.showNotification(
    (lang==="ar"?"الصلاة القادمة: ":"Next: ")+(lang==="ar"?next.ar:next.k)+" "+fmtTime(timings[next.k]),
@@ -672,3 +678,42 @@ window.laqRestore=f=>f.text().then(t=>{const o=JSON.parse(t).data||{};Object.ent
 window.laqSleepTimer=min=>{clearTimeout(window.__sleepT);if(min>0)window.__sleepT=setTimeout(()=>{try{playerEl.pause()}catch(e){}try{stopAdhan()}catch(e){}},min*60000)};
 setTimeout(()=>$("#splash").classList.add("hide"),1400);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* ===== adhan page (header sliders) ===== */
+const MUEZZIN_NAMES={beautiful:"أذان كامل","fajr-malmo":"بسيم عظمي"};
+function renderAdhanPage(){
+ const row=([k,ar],sub)=>`<div class="set-row static"><span class="set-text"><h4>${lang==="ar"?ar:k}</h4>${sub?`<p>${sub}</p>`:""}</span>
+  <bdi class="adhan-time">${timings?fmtTime(timings[k]):"—"}</bdi>
+  <button class="switch${(k==="Sunrise"?SET.sunriseNotif:SET.adhan[k])?" on":""}" data-ap="${k}" role="switch" aria-label="${ar}"><i></i></button></div>`;
+ $("#adhanPageToggles").innerHTML=PRAYERS.filter(([k])=>k!=="Sunrise").map(p=>row(p)).join("");
+ $("#sunriseCard").innerHTML=row(PRAYERS.find(([k])=>k==="Sunrise"),"إشعار فقط، بدون أذان");
+ $$("#tab-adhan .switch[data-ap]").forEach(b=>b.onclick=()=>{const k=b.dataset.ap;
+  if(k==="Sunrise")SET.sunriseNotif=!SET.sunriseNotif;else SET.adhan[k]=!SET.adhan[k];
+  saveSet();renderAdhanPage();renderSettings();scheduleAlerts()});
+ $("#muezzinName").textContent=MUEZZIN_NAMES[SET.muezzin]||SET.muezzin;
+ $("#muezzinSel2").value=SET.muezzin;
+ $("#extraSound").value=SET.extraSound||"notif";
+ const ex=SET.extraReminders||[];
+ $("#extraList").innerHTML=ex.length?ex.map((r,i)=>{const ar=(PRAYERS.find(p=>p[0]===r.prayer)||[])[1]||r.prayer;
+  return `<div class="set-row static"><span class="set-text"><h4>تذكير ${r.when==="after"?"بعد":"قبل"} ${ar}</h4>
+   <p><bdi>${digits(r.mins)}</bdi> دقيقة</p></span>
+   <button class="link-btn" data-extra-del="${i}">حذف</button></div>`}).join("")
+  :`<div class="set-row static"><span class="set-text"><h4>إضافة تذكير</h4>
+     <p>احصل على تذكير قبل أي صلاة أو بعدها، مثل ١٠ دقائق قبل الفجر.</p></span></div>`;
+ $$("#extraList [data-extra-del]").forEach(b=>b.onclick=()=>{SET.extraReminders.splice(+b.dataset.extraDel,1);
+  saveSet();renderAdhanPage();scheduleAlerts()});
+}
+$("#adhanBack").onclick=()=>history.back();
+$("#muezzinPlay").onclick=()=>playAdhan("Dhuhr");
+$("#adhanPageStop").onclick=()=>stopAdhan();
+$("#muezzinSel2").onchange=e=>{SET.muezzin=e.target.value;saveSet();renderAdhanPage();renderSettings()};
+$("#extraSound").onchange=e=>{SET.extraSound=e.target.value;saveSet();scheduleAlerts()};
+$("#extraAdd").onclick=()=>{
+ const names=PRAYERS.map(([k,ar],i)=>digits(i+1)+" "+ar).join("، ");
+ const pick=prompt("اختر الصلاة برقمها:\n"+names,"1");if(pick===null)return;
+ const p=PRAYERS[parseInt(pick.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)))-1];if(!p)return;
+ const mins=prompt("قبلها بكام دقيقة؟ (رقم سالب يعني بعدها)","10");if(mins===null)return;
+ const m=parseInt(String(mins).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)));if(!m)return;
+ SET.extraReminders=SET.extraReminders||[];
+ SET.extraReminders.push({prayer:p[0],mins:Math.abs(m),when:m<0?"after":"before"});
+ saveSet();renderAdhanPage();scheduleAlerts()};

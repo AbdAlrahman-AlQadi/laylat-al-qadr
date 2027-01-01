@@ -1,4 +1,4 @@
-@font-face{font-family:"Amiri Quran";src:url(fonts/amiri-quran.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Amiri Quran";src:url(amiri-quran.woff2) format("woff2");font-display:swap}
 *{box-sizing:border-box}html{scrollbar-width:thin}
 :root{--bg:#101113;--card:#1A1D1F;--border:#ffffff1a;--text:#f2f2f0;--muted:#a7adb3;--teal:#4DB6AC;--gold:#D4AF37;--nav:#15181ab8}
 body.light{--bg:#f4f1e8;--card:#fffdf6;--border:#00000014;--text:#1c2224;--muted:#5c666b;--nav:#fffdf6d9}
@@ -306,3 +306,45 @@ body.simple #bottomNav button small{font-size:12px}
 .play-ring{flex:none}
 
 .chip{background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer;white-space:nowrap}.chip.active{background:#4db6ac26;color:var(--teal);border-color:var(--teal)}
+
+/* header fix 2.0.1: no overlap, bidi-safe numbers */
+.header-next{display:block;padding:6px 20px 64px}
+.header-next .hijri{display:inline-block;margin:12px 0 0;max-width:100%}
+.next-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#countdown,#nextTime{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;display:inline-block}
+#countdown .flip-digit{display:inline-block;direction:ltr}
+.header-mid{gap:10px;flex-wrap:wrap}
+.loc{min-width:0}.loc bdi{unicode-bidi:isolate}
+@media (max-width:380px){.header-next h2{font-size:42px}.next-sub{font-size:16px}.hijri{font-size:15px}}
+
+/* adhan page + compact scale (reference proportions) */
+.muezzin-card{display:flex;align-items:center;gap:14px}
+.muezzin-play{width:64px;height:64px;flex:none;border-radius:50%;background:var(--teal);color:#06231f;display:grid;place-items:center;border:0;cursor:pointer}
+.muezzin-text{flex:1}.muezzin-text h4{margin:0;font-size:20px}.muezzin-text p{margin:2px 0 0}
+.adhan-time{direction:ltr;unicode-bidi:isolate;font-weight:700;white-space:nowrap;margin-inline:10px}
+body:not(.simple){font-size:15px}
+body:not(.simple) main{padding:10px 14px 0}
+body:not(.simple) .card{padding:14px 16px;margin-bottom:11px;border-radius:22px}
+body:not(.simple) #appHeader{min-height:0}
+body:not(.simple) .header-top{padding:12px 16px 2px}
+body:not(.simple) .brand h1{font-size:22px}
+body:not(.simple) .brand-mark{width:34px;height:34px}
+body:not(.simple) .header-mid{padding:6px 16px 0}
+body:not(.simple) .header-next{padding:2px 16px 52px}
+body:not(.simple) .header-next h2{font-size:40px}
+body:not(.simple) .next-sub{font-size:16px}
+body:not(.simple) .hijri{font-size:14px;margin-top:8px}
+body:not(.simple) .card-head h3{font-size:17px}
+body:not(.simple) .check-circle{width:38px;height:38px}
+body:not(.simple) .tracker-grid .tp-name{font-size:13px}
+body:not(.simple) .tracker-grid .tp-time{font-size:14px;margin:2px 0 7px}
+body:not(.simple) .btn.big{padding:11px 18px;font-size:15px}
+body:not(.simple) .quick-item .q-circle{width:58px;height:58px}
+body:not(.simple) .set-icon{width:50px;height:50px;border-radius:16px}
+body:not(.simple) .set-row{padding:12px 0}
+body:not(.simple) #bottomNav button{height:54px}
+body:not(.simple) .adhkar-hero h2,body:not(.simple) .quran-hero h2,body:not(.simple) .cal-hero h2{font-size:28px}
+body:not(.simple) .settings-hero h3{font-size:30px}
+body:not(.simple) .switch{width:62px;height:36px}
+body:not(.simple) .switch i{width:26px;height:26px}
+body:not(.simple) .switch.on i{inset-inline-start:29px}
