@@ -271,7 +271,7 @@
 
   <h3 class="section-title" data-i18n="quranAdhkarCal">القرآن والأذكار والتقويم</h3>
   <div class="card set-card list-card">
-    <button class="set-row" data-panel="panel-mushaf"><span class="set-icon"><span class="ph mushaf-ph" data-ph="book-open-text"></span></span>
+    <button class="set-row" id="openMushaf"><span class="set-icon"><span class="ph mushaf-ph" data-ph="book-open-text"></span></span>
       <span class="set-text"><h4 data-i18n="mushafSettings">إعدادات المصحف</h4><p data-i18n="mushafSettingsSub">حجم الخط ولون الصفحة وطريقة القراءة</p></span><span class="ph chev" data-ph="caret-left"></span></button>
     <div class="set-panel" id="panel-mushaf" hidden>
       <label class="field"><span data-i18n="fontSize">حجم خط المصحف</span><input type="range" id="fontRange" min="20" max="44" step="1"></label>
@@ -298,11 +298,11 @@
 
   <h3 class="section-title" data-i18n="appSection">التطبيق</h3>
   <div class="card set-card list-card">
-    <button class="set-row" data-panel="panel-widget"><span class="set-icon"><span class="ph " data-ph="squares-four"></span></span>
+    <button class="set-row" id="openWidget"><span class="set-icon"><span class="ph " data-ph="squares-four"></span></span>
       <span class="set-text"><h4 data-i18n="widget">الودجت</h4><p data-i18n="widgetSub">مواقيت الصلاة والأدعية على شاشتك الرئيسية</p></span><span class="ph chev" data-ph="caret-left"></span></button>
     <div class="set-panel" id="panel-widget" hidden><p class="muted small-note" data-i18n="widgetNote"></p>
       <button class="btn ghost" id="copyNextPrayer" data-i18n="copyNext">نسخ الصلاة القادمة</button></div>
-    <button class="set-row" data-panel="panel-perms"><span class="set-icon"><span class="ph " data-ph="shield-check"></span></span>
+    <button class="set-row" id="openPerms"><span class="set-icon"><span class="ph " data-ph="shield-check"></span></span>
       <span class="set-text"><h4 data-i18n="permissions">أذونات التطبيق</h4><p data-i18n="permissionsSub">إدارة أذونات الموقع والإشعارات والمنبه</p></span><span class="ph chev" data-ph="caret-left"></span></button>
     <div class="set-panel" id="panel-perms" hidden><ul class="rows" id="permList"></ul></div>
     <button class="set-row" id="tourBtn"><span class="set-icon"><span class="ph " data-ph="flag-banner"></span></span>
@@ -344,6 +344,68 @@
     <div class="sheet-actions"><button class="btn ghost" id="adhanPageStop">إيقاف الأذان</button></div>
     <p class="muted small-note">صوت ناصر القطامي غير متاح بترخيص موثق عندنا، فالمؤذن الحالي من مصدر مرخص مذكور في التراخيص.</p>
   </div>
+</section>
+<section id="tab-mushaf" class="tab">
+  <div class="reader-head"><button class="icon-btn" id="mushafBack" aria-label="رجوع"><span class="ph " data-ph="arrow-right"></span></button>
+    <h3>إعدادات المصحف</h3><span style="width:40px"></span></div>
+  <div class="card mushaf-preview" id="mushafPreview">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ﴿١﴾ ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ﴿٢﴾</div>
+  <div class="card">
+    <div class="card-head"><h3>حجم الخط</h3><bdi id="mushafFontVal">٢٠</bdi></div>
+    <input type="range" id="mushafFont" min="16" max="40" step="1" style="width:100%">
+    <div class="seg" id="mushafWeight"><button data-v="normal">عادي</button><button data-v="bold">غامق</button></div>
+    <h3 class="set-title">لون الصفحة</h3>
+    <div class="page-colors" id="pageColors"></div>
+  </div>
+  <div class="card">
+    <h3 class="set-title">وضع القراءة</h3>
+    <div class="seg" id="readingMode"><button data-v="page">صفحة</button><button data-v="scroll">تمرير</button><button data-v="tafsir">مع التفسير</button></div>
+    <p class="muted">مرّر من صفحة إلى صفحة</p>
+    <h3 class="set-title">تصميم الصفحة</h3>
+    <div class="seg" id="pageDesign"><button data-v="simple">بسيطة</button><button data-v="frame">بإطار</button></div>
+    <h3 class="set-title">لغة القرآن</h3>
+    <div class="seg" id="quranLang"><button data-v="ar">العربية</button><button data-v="en">English</button></div>
+  </div>
+  <div class="card list-card">
+    <div class="set-row static"><span class="set-icon"><span class="ph " data-ph="user-sound"></span></span>
+      <span class="set-text"><h4>قارئ الآيات</h4><p id="ayahReciterName"></p></span>
+      <select id="ayahReciterSel" class="inline-sel" aria-label="قارئ الآيات"></select></div>
+    <div class="set-row static"><span class="set-icon"><span class="ph " data-ph="list"></span></span>
+      <span class="set-text"><h4>عناوين الأجزاء في قائمة السور</h4></span>
+      <button class="switch" id="juzTitlesToggle" role="switch"><i></i></button></div>
+  </div>
+</section>
+<section id="tab-widget" class="tab">
+  <div class="reader-head"><button class="icon-btn" id="widgetBack" aria-label="رجوع"><span class="ph " data-ph="arrow-right"></span></button>
+    <h3>الودجت</h3><span style="width:40px"></span></div>
+  <div class="seg" id="widgetTabs"><button data-v="prayer">مواقيت الصلاة</button><button data-v="dua">الأدعية</button></div>
+  <div id="widgetPrayer">
+    <div class="widget-themes" id="widgetThemes"></div>
+    <p class="muted">تتغير السماء مع مواقيت الصلاة، ويُطبَّق اختيارك على كل ودجتات التطبيق.</p>
+  </div>
+  <div id="widgetDua" hidden>
+    <div class="card dua-widget-preview"><p id="duaWidgetText"></p><small>ليلة القدر</small></div>
+    <p class="muted">له سمة ودجتاتك الأخرى، غيّرها من ودجت الشاشة الرئيسية في الإعدادات.</p>
+    <h3 class="set-title">دعاء جديد كل</h3>
+    <div class="chips wrap" id="duaEvery"></div>
+    <p class="muted">يتغير أثناء استخدامك للهاتف أو عند فتحه.</p>
+  </div>
+  <h3 class="section-title">كيفية إضافة الودجت</h3>
+  <ol class="steps" id="widgetSteps"></ol>
+  <button class="btn wide" id="widgetDone">تمت</button>
+  <p class="muted small-note">في نسخة الويب دي إعدادات محفوظة ومعاينة؛ الودجت الفعلي على الشاشة الرئيسية في نسخة أندرويد الأصلية (APK).</p>
+</section>
+<section id="tab-perms" class="tab">
+  <div class="reader-head"><button class="icon-btn" id="permsBack" aria-label="رجوع"><span class="ph " data-ph="arrow-right"></span></button>
+    <h3>أذونات التطبيق</h3><span style="width:40px"></span></div>
+  <div class="card list-card">
+    <button class="set-row" id="permLocation"><span class="set-icon"><span class="ph " data-ph="map-pin"></span></span>
+      <span class="set-text"><h4>الموقع</h4><p>لحساب المواقيت في مدينتك</p></span>
+      <span class="perm-check" id="permLocationState"></span></button>
+    <button class="set-row" id="permNotifyRow"><span class="set-icon"><span class="ph " data-ph="bell-ringing"></span></span>
+      <span class="set-text"><h4>الإشعارات والمنبهات</h4><p>لتشغيل الأذان عند كل صلاة</p></span>
+      <span class="perm-check" id="permNotifyState"></span></button>
+  </div>
+  <p class="muted small-note" id="permNote"></p>
 </section>
 </main>
 

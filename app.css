@@ -348,3 +348,28 @@ body:not(.simple) .settings-hero h3{font-size:30px}
 body:not(.simple) .switch{width:62px;height:36px}
 body:not(.simple) .switch i{width:26px;height:26px}
 body:not(.simple) .switch.on i{inset-inline-start:29px}
+
+.mushaf-preview{font-family:"Amiri Quran",serif;line-height:2;text-align:center}
+.page-colors{display:flex;flex-wrap:wrap;gap:14px}
+.page-color{background:none;border:0;color:var(--text);font:inherit;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.pc-dot{width:52px;height:52px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;color:var(--teal);font-weight:800}
+.page-color.active .pc-dot{border-color:var(--teal);box-shadow:0 0 0 2px #4db6ac55}
+.page-color.active small{color:var(--teal);font-weight:700}
+.ayahs.mode-page{max-height:72vh;overflow-y:auto;scroll-snap-type:y mandatory}
+.ayah-tafsir{display:block;font-family:Cairo,sans-serif;font-size:15px;line-height:1.9;color:var(--muted);margin:4px 0 12px}
+.juz-head{margin:16px 4px 6px}
+
+.widget-themes{display:flex;gap:12px;margin:14px 0}
+.widget-theme{flex:1;background:none;border:0;color:var(--text);font:inherit;display:flex;flex-direction:column;gap:6px;align-items:center;cursor:pointer}
+.wt-preview{width:100%;aspect-ratio:1;border-radius:22px;border:2px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px}
+.wt-preview bdi{direction:ltr;unicode-bidi:isolate}
+.widget-theme.active .wt-preview{border-color:var(--teal);box-shadow:0 0 0 2px #4db6ac55}
+.widget-theme.active>small{color:var(--teal);font-weight:700}
+.dua-widget-preview{background:linear-gradient(180deg,#177a6b,#0d4f46);color:#fff;text-align:center;padding:26px 18px}
+.dua-widget-preview p{font-size:22px;line-height:1.9;font-weight:700;margin:0 0 10px}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.steps{line-height:2.2;padding-inline-start:22px}
+
+.perm-check{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#ffffff14;color:var(--muted)}
+.perm-check.granted{background:var(--teal);color:#06231f}
+.perm-check.denied{background:#e5484d33;color:#ff8589}
