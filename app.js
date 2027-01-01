@@ -1,6 +1,11 @@
 "use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem("laq2."+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("laq2."+k,JSON.stringify(v))}catch(e){}}};
+const APP_VERSION="2.0.5",APP_BUILD="20270101-0901";
+/* icons-phosphor.js failing (500/offline) must not kill init: stub phIcon */
+if(typeof window.phIcon!=="function")window.phIcon=function(){return ""};
+if(typeof window.hydratePhIcons!=="function")window.hydratePhIcons=function(){};
+function safe(label,fn){try{return fn()}catch(e){if(window.console)console.warn("[laq]",label,e);return undefined}}
 const I18N={ar:{splashSub:"الصلاة والقرآن والأدعية والأذكار",nextPrayer:"الصلاة القادمة",remaining:"المتبقي",prayerTimes:"مواقيت الصلاة",continueReading:"متابعة القراءة",continue:"تابع",dailyWird:"الورد اليومي",events:"المناسبات",searchSurah:"ابحث عن سورة",theme:"المظهر",themeAuto:"حسب الصلاة",themeLight:"فاتح",themeDark:"داكن",language:"اللغة",location:"الموقع",useGps:"استخدم موقعي",city:"المدينة",save:"حفظ",reciter:"القارئ",fontSize:"حجم خط المصحف",bookmarks:"العلامات",home:"الرئيسية",calendar:"التقويم",quran:"القرآن",adhkar:"الأدعية والأذكار",settings:"الإعدادات",listen:"استمع",bookmark:"علامة",share:"مشاركة",tafsir:"التفسير الميسر",close:"إغلاق",ayahs:"آية",noBookmarks:"لا علامات بعد",wirdDone:"أنجزت ورد اليوم",wirdLeft:"متبقي من ورد اليوم",pages:"صفحة",today:"اليوم",showMore:"عرض المزيد",showLess:"عرض أقل",log:"السجل",start:"ابدأ",complete:"أكمل",quickAccess:"الوصول السريع",ayahOfDay:"آية اليوم",qibla:"بوصلة القبلة",tasbih:"عداد التسبيح",khatma:"الختمة",mosques:"البحث عن مساجد",library:"المكتبة الإسلامية",prayerAlerts:"تنبيهات الصلاة",logPrayer:"سجّل صلاة",dhikrUnit:"ذكرًا",page:"صفحة",nextDhikr:"الذكر التالي",reset:"تصفير",currentPage:"الصفحة الحالية",targetDays:"أيام الإنهاء",enableAlerts:"تفعيل التنبيهات",testAlert:"تجربة",settingsHero:"اضبطه كما تحب",settingsHeroSub:"المظهر واللغة والأذان والقرآن والأذكار",themeAuto2:"مواقيت الصلاة",themeAutoNote:"مواقيت الصلاة: فاتح من الشروق إلى المغرب، ثم داكن",simpleMode:"الوضع البسيط",simpleModeSub:"نص كبير وأزرار كبيرة، لكبار السن والأطفال",prayerSection:"الصلاة",changeCity:"تغيير المدينة",detectMove:"اكتشاف تغيّر الموقع",detectMoveSub:"يسألك قبل تحديث مدينتك عندما تبتعد ٣٠ كم أو أكثر",adhanAlerts:"الأذان والتنبيهات",calcMethod:"حساب مواقيت الصلاة",trackPrayers:"تتبّع الصلوات",trackPrayersSub:"سجّل صلواتك وأذكارك من الشاشة الرئيسية",persistentNotif:"إشعار أوقات الصلاة",persistentNotifSub:"إشعار دائم يعرض أوقات الصلوات القادمة",quranAdhkarCal:"القرآن والأذكار والتقويم",mushafSettings:"إعدادات المصحف",mushafSettingsSub:"حجم الخط ولون الصفحة وطريقة القراءة",adhkarSettings:"إعدادات الأذكار",adhkarSettingsSub:"لغة الأذكار ونمط العرض وتخصيص الأذكار",screenDuas:"أدعية على الشاشة",screenDuasSub:"تظهر أثناء استخدام الهاتف",hijriAdjust:"ضبط التاريخ الهجري",hijriAdjustSub:"تصحيح التاريخ الهجري لبلدك",appSection:"التطبيق",widget:"الودجت",widgetSub:"مواقيت الصلاة والأدعية على شاشتك الرئيسية",permissions:"أذونات التطبيق",permissionsSub:"إدارة أذونات الموقع والإشعارات والمنبه",tour:"جولة في التطبيق",tourSub:"جولة في كل أقسام التطبيق",rateApp:"قيّم التطبيق",rateSub:"تقييمك يساعد على انتشار التطبيق، جعله الله في ميزان حسناتك",about:"عن التطبيق",aboutSub:"الأفكار والطلبات والتواصل",licenses:"التراخيص والمصادر",licensesSub:"محتوى وخرائط وبرمجيات من جهات أخرى",fajrAdhan:"أذان فجر منفصل",muezzin:"المؤذن",volume:"مستوى الصوت",preReminder:"تنبيه قبل الصلاة",testAdhan:"تجربة الأذان",testFajr:"تجربة أذان الفجر",stop:"إيقاف",method:"الطريقة",asrMadhab:"مذهب العصر",pageColor:"لون الصفحة",enable:"تفعيل",everyMinutes:"كل (دقائق)",copyNext:"نسخ الصلاة القادمة",forThisTime:"لهذا الوقت",searchAdhkar:"ابحث في الأدعية والأذكار",myAdhkar:"أذكاري",createList:"أنشئ قائمة",reminders:"التذكيرات",on:"مفعّلة",off:"متوقفة",countWord:"العدد",adhkarSourceNote:"النصوص من حصن المسلم للشيخ سعيد بن علي بن وهف القحطاني بأبوابها وتخريجها، والأدعية القرآنية من نص المصحف. دعاء ختم القرآن هنا أدعية قرآنية مختارة لعدم ثبوت دعاء مخصوص بعينه. لم يُولَّد أو يُختصر أي نص.",noFav:"لا مفضلة بعد — اضغط القلب على أي ذكر",searchResults:"نتائج البحث",completed:"أتممت",ofWord:"من",read:"اقرأ",listenTab:"استمع",downloads:"التحميلات",favorites:"المفضلة",allReciters:"كل القرّاء",continueListening:"متابعة الاستماع",juz:"الجزء",searchSurahAyah:"ابحث عن سورة أو آية",searchReciter:"ابحث عن القراء...",downloadText:"تحميل نص المصحف أوفلاين",clearDownloads:"حذف كل التحميلات",quranSourceNote:"نص المصحف من النسخة المحلية الموثقة بالمشروع (تنزيل Tanzil) ولم يُعد كتابته أو توليده. التلاوات من mp3quran.net.",surahsWord:"سورة",downloaded:"محمّلة",notDownloaded:"لا تحميلات صوتية بعد",dailyGoal:"حدّد وردًا يوميًا",hijriMode:"هجري",gregMode:"ميلادي",upcomingEvents:"المناسبات القادمة",daysWord:"يومًا",todayWord:"اليوم",adhanLimits:"بصراحة: هذا تطبيق ويب (PWA). الأذان الكامل يعمل تلقائيًا ما دام التطبيق مفتوحًا أو مثبّتًا ويعمل في الخلفية، ويصلك إشعار عند كل صلاة تضغطه فيُشغَّل الأذان. المتصفحات لا تسمح لمنبه دقيق يعمل والتطبيق مغلق تمامًا أو الهاتف مقفل مثل التطبيقات الأصلية (أندرويد/iOS)؛ لذلك لا يمكن ضمان الأذان التلقائي عند الإغلاق الكامل إلا بنسخة أصلية.",offlineCalcNote:"عند انقطاع الإنترنت تُحسب المواقيت محليًا من موقعك بالطريقة المختارة (الهيئة المصرية افتراضيًا).",screenDuaNote:"في نسخة الويب تظهر الأدعية أثناء فتح التطبيق فقط؛ الظهور فوق التطبيقات الأخرى يحتاج نسخة أصلية.",widgetNote:"ودجت الشاشة الرئيسية غير متاح لتطبيقات الويب؛ ثبّت التطبيق على الشاشة الرئيسية من متصفحك، واستخدم إشعار أوقات الصلاة الدائم بديلًا."},
 en:{splashSub:"Prayer, Quran, Duas & Adhkar",nextPrayer:"Next prayer",remaining:"Remaining",prayerTimes:"Prayer times",continueReading:"Continue reading",continue:"Continue",dailyWird:"Daily wird",events:"Events",searchSurah:"Search surah",theme:"Theme",themeAuto:"By prayer",themeLight:"Light",themeDark:"Dark",language:"Language",location:"Location",useGps:"Use my location",city:"City",save:"Save",reciter:"Reciter",fontSize:"Mushaf font size",bookmarks:"Bookmarks",home:"Home",calendar:"Calendar",quran:"Quran",adhkar:"Duas & Adhkar",settings:"Settings",listen:"Listen",bookmark:"Bookmark",share:"Share",tafsir:"Tafsir al-Muyassar",close:"Close",ayahs:"ayahs",noBookmarks:"No bookmarks yet",wirdDone:"Today's wird done",wirdLeft:"left of today's wird",pages:"pages",today:"Today",showMore:"Show more",showLess:"Show less",log:"Log",start:"Start",complete:"Continue",quickAccess:"Quick access",ayahOfDay:"Ayah of the day",qibla:"Qibla compass",tasbih:"Tasbih counter",khatma:"Khatma",mosques:"Find mosques",library:"Islamic library",prayerAlerts:"Prayer alerts",logPrayer:"Log prayer",dhikrUnit:"adhkar",page:"Page",nextDhikr:"Next dhikr",reset:"Reset",currentPage:"Current page",targetDays:"Days to finish",enableAlerts:"Enable alerts",testAlert:"Test",settingsHero:"Make it yours",settingsHeroSub:"Theme, language, adhan, Quran and adhkar",themeAuto2:"Prayer times",themeAutoNote:"Prayer times: light from sunrise to maghrib, then dark",simpleMode:"Simple mode",simpleModeSub:"Big text and buttons, for elders and children",prayerSection:"Prayer",changeCity:"Change city",detectMove:"Detect location change",detectMoveSub:"Asks before updating your city when you move 30 km or more",adhanAlerts:"Adhan & alerts",calcMethod:"Prayer time calculation",trackPrayers:"Prayer tracking",trackPrayersSub:"Log prayers and adhkar from home",persistentNotif:"Prayer times notification",persistentNotifSub:"Persistent notification with upcoming prayers",quranAdhkarCal:"Quran, adhkar & calendar",mushafSettings:"Mushaf settings",mushafSettingsSub:"Font size, page color, reading mode",adhkarSettings:"Adhkar settings",adhkarSettingsSub:"Language, display, customization",screenDuas:"Duas on screen",screenDuasSub:"Appear while using the phone",hijriAdjust:"Hijri date adjustment",hijriAdjustSub:"Correct the Hijri date for your country",appSection:"App",widget:"Widget",widgetSub:"Prayer times and duas on your home screen",permissions:"App permissions",permissionsSub:"Location, notifications, alarm",tour:"App tour",tourSub:"Tour all sections",rateApp:"Rate the app",rateSub:"Your rating helps the app spread",about:"About",aboutSub:"Ideas, requests, contact",licenses:"Licenses & sources",licensesSub:"Third-party content, maps, software",fajrAdhan:"Separate Fajr adhan",muezzin:"Muezzin",volume:"Volume",preReminder:"Pre-prayer reminder",testAdhan:"Test adhan",testFajr:"Test Fajr adhan",stop:"Stop",method:"Method",asrMadhab:"Asr madhab",pageColor:"Page color",enable:"Enable",everyMinutes:"Every (minutes)",copyNext:"Copy next prayer",forThisTime:"For this time",searchAdhkar:"Search duas & adhkar",myAdhkar:"My adhkar",createList:"Create a list",reminders:"Reminders",on:"On",off:"Off",countWord:"Count",adhkarSourceNote:"Texts from Hisn al-Muslim with chapter citations; Quranic duas from the mushaf text. Nothing was generated or paraphrased.",noFav:"No favorites yet — tap the heart on any dhikr",searchResults:"Search results",completed:"Completed",ofWord:"of",read:"Read",listenTab:"Listen",downloads:"Downloads",favorites:"Favorites",allReciters:"All reciters",continueListening:"Continue listening",juz:"Juz",searchSurahAyah:"Search surah or ayah",searchReciter:"Search reciters...",downloadText:"Download mushaf text offline",clearDownloads:"Delete all downloads",quranSourceNote:"Mushaf text from the project verified local copy (Tanzil); never retyped or generated. Recitations from mp3quran.net.",surahsWord:"surahs",downloaded:"downloaded",notDownloaded:"No audio downloads yet",dailyGoal:"Set a daily wird",hijriMode:"Hijri",gregMode:"Gregorian",upcomingEvents:"Upcoming events",daysWord:"days",todayWord:"Today",adhanLimits:"Honestly: this is a web app (PWA). The full adhan plays automatically while the app is open or installed running in background, and a notification arrives at each prayer; tap it to play the adhan. Browsers do not allow exact alarms when fully closed/locked like native Android/iOS apps, so automatic adhan when fully closed needs a native version.",offlineCalcNote:"Offline, times are calculated locally from your location with the chosen method (Egyptian Authority by default).",screenDuaNote:"In the web version duas appear only while the app is open; overlaying other apps needs a native version.",widgetNote:"Home-screen widgets are unavailable to web apps; install the app to your home screen and use the persistent prayer notification instead."}};
 let lang=store.get("lang","ar"),theme=store.get("theme","auto");
@@ -13,7 +18,13 @@ let timings=null,hijri=null,loc=store.get("loc",{city:"Cairo",country:"Egypt",la
 function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
  $$("[data-i18n]").forEach(e=>e.textContent=t(e.dataset.i18n));$$("[data-i18n-ph]").forEach(e=>e.placeholder=t(e.dataset.i18nPh));
  $("#appTitle").textContent=lang==="ar"?"ليلة القدر":"Laylat al-Qadr";document.title=$("#appTitle").textContent;
- $$("#langSeg button").forEach(b=>b.classList.toggle("active",b.dataset.v===lang));renderSurahs($("#qSearch").value);renderAdhkar();renderBookmarks();renderPrayers();renderContinue();renderQuick();renderAdhkarHome();renderAyahDay();if(typeof renderSettings==="function")renderSettings();applyTrack();$("#trackerTitle").textContent=t("today");$("#headerDate").textContent=hijriText();}
+ $$("#langSeg button").forEach(b=>b.classList.toggle("active",b.dataset.v===lang));
+ [["surahs",()=>renderSurahs($("#qSearch").value)],["adhkar",renderAdhkar],["bookmarks",renderBookmarks],
+  ["prayers",renderPrayers],["continue",renderContinue],["quick",renderQuick],["adhkarHome",renderAdhkarHome],
+  ["ayahDay",renderAyahDay],["settings",()=>{if(typeof renderSettings==="function")renderSettings()}],
+  ["track",applyTrack],["trackerTitle",()=>{$("#trackerTitle").textContent=t("today")}],
+  ["headerDate",()=>{$("#headerDate").textContent=hijriText()}]
+ ].forEach(([label,fn])=>safe("applyLang:"+label,fn));}
 function applyTheme(){$$("#themeSeg button").forEach(b=>b.classList.toggle("active",b.dataset.v===theme));
  let light=theme==="light";
  if(theme==="auto"&&timings){const now=new Date(),mins=now.getHours()*60+now.getMinutes();
@@ -137,29 +148,55 @@ $("#calTitleBtn").onclick=()=>{const picker=$("#calPicker");picker.hidden=!picke
 /* quran */
 const SURAHS=window.__LAQ_SURAHS__||[];let curSurah=null,curAyah=null;
 const norm=s=>s.replace(/ٰ/g,"ا").replace(/[ً-ٟـ]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي").trim();
+/* Ayah search matching: the mushaf writes الرَّحْمَٰن / ٱلصَّلَوٰة with dagger alef U+0670
+   (and وٰ in الصلوة). One normalization cannot serve both spellings, so match a
+   query against several normalized forms of the verse:
+   dagger->ا (الرحمان/الصلواة), dagger deleted (الرحمن), and وٰ->ا (الصلاة). */
+function normForms(s){const base=x=>x.replace(/[ً-ٟـ]/g,"").replace(/[إأآٱ]/g,"ا")
+   .replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي").trim();
+  return[base(s.replace(/ٰ/g,"ا")),base(s.replace(/ٰ/g,"")),
+         base(s.replace(/وٰ/g,"ا").replace(/ٰ/g,""))]}
+function ayahMatches(verse,query){const qs=normForms(query).filter(q=>q.length>=2);
+  if(!qs.length)return false;const vs=normForms(verse);
+  return qs.some(q=>vs.some(v=>v.includes(q)))}
+/* Basmala: data/text first ayahs embed it (except 9). Compare the first four
+   words normalized, so diacritic order (shadda+fatha vs fatha+shadda) is moot. */
+const BASMALA_FORMS=normForms("بسم الله الرحمن الرحيم");
+function stripBasmala(txt){const words=String(txt).trim().split(/\s+/);
+  if(words.length>4&&normForms(words.slice(0,4).join(" "))
+     .some(f=>BASMALA_FORMS.includes(f)))
+   return words.slice(4).join(" ");
+  return txt}
+function readerAyahText(n,a,txt){return(a===1&&n!==1&&n!==9)?stripBasmala(txt):txt}
+function surahName(s){const x=typeof s==="number"?SURAHS[s-1]:s;
+  return x?(lang==="en"?x.en:x.name):""}
 const JUZ_PAGES=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
 function juzOfPage(p){let j=1;JUZ_PAGES.forEach((sp,i)=>{if(p>=sp)j=i+1});return j}
 function renderSurahs(q=""){const nq=norm(q);
  let _lastJuz=0;
  $("#surahList").innerHTML=SURAHS.filter(s=>!nq||norm(s.name).includes(nq)||s.en.toLowerCase().includes(q.toLowerCase())||String(s.n)===q.trim())
  .map(s=>{const j=juzOfPage(START_PAGES[s.n-1]);const head=(typeof SET!=="undefined"&&SET.juzTitles&&j!==_lastJuz)?`<h3 class="section-title juz-head">الجزء ${digits(j)}</h3>`:"";_lastJuz=j;return head+`<button class="set-row" data-n="${s.n}"><span class="num">${digits(s.n)}</span>
-  <span class="set-text"><h4>${s.name}</h4><p>${lang==="ar"?s.type+"، "+digits(s.ayahs)+" "+t("ayahs")+"، "+t("page")+" "+digits(START_PAGES[s.n-1]):s.en+" · "+s.ayahs+" "+t("ayahs")+" · "+t("page")+" "+START_PAGES[s.n-1]}</p></span>
+  <span class="set-text"><h4>${surahName(s)}</h4><p>${lang==="ar"?s.type+"، "+digits(s.ayahs)+" "+t("ayahs")+"، "+t("page")+" "+digits(START_PAGES[s.n-1]):s.tr+" · "+s.ayahs+" "+t("ayahs")+" · "+t("page")+" "+START_PAGES[s.n-1]}</p></span>
   ${phIcon("caret-left","duotone","chev")}</button>`}).join("");
  $$("#surahList .set-row").forEach(b=>b.onclick=()=>openSurah(+b.dataset.n));
  renderQuranHero();}
 function renderQuranHero(){const last=store.get("last",null);
  const n=last?last.n:1,a=last?last.ayah:1,page=ayahPage(n,a);
- $("#lastReadSurah").textContent=SURAHS[n-1].name;
+ $("#lastReadSurah").textContent=surahName(n);
  $("#lastReadMeta").textContent=t("page")+" "+digits(page)+"، "+t("juz")+" "+digits(juzOfPage(page));
  $("#lastReadBtn").onclick=()=>openSurah(n,a);
  const perDay=Math.ceil((604-khatma.page)/Math.max(khatma.days,1));
  $("#khatmaCardSub").textContent=khatma.page?t("page")+" "+digits(khatma.page)+" · "+digits(perDay)+" "+t("page")+"/"+(lang==="ar"?"يوم":"day"):t("dailyGoal");
  renderListenCard();}
 function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
-async function openSurah(n,ayah){curSurah=n;const s=SURAHS[n-1];$("#readerTitle").textContent=s.name;
+async function openSurah(n,ayah){curSurah=n;$("#readerTitle").textContent=surahName(n);
  if(!window.__LAQ_TX||!window.__LAQ_TX[n])await loadScript(`data/text/${n}.js`);
- const verses=window.__LAQ_TX[n];$("#bismillah").textContent=n===9?"":"بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
- $("#ayahs").innerHTML=verses.map((v,i)=>{let txt=v;if(i===0&&n!==1&&n!==9)txt=v.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\s*/,"");
+ const verses=window.__LAQ_TX[n];
+ /* 1: basmala IS ayah 1, shown once in the text, no gold header.
+    9: no basmala at all. Others: gold header + embedded copy stripped. */
+ $("#bismillah").textContent=(n===1||n===9)?"":"بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+ $("#bismillah").hidden=(n===1||n===9);
+ $("#ayahs").innerHTML=verses.map((v,i)=>{const txt=readerAyahText(n,i+1,v);
   return`<span class="a" data-a="${i+1}">${txt} <span class="an">﴿${digits(i+1)}﴾</span></span>`}).join(" ");
  $$("#ayahs .a").forEach(e=>e.onclick=()=>openSheet(n,+e.dataset.a,verses[+e.dataset.a-1]));
  store.set("last",{n,ayah:ayah||1});showTab("reader");renderContinue();if(typeof applyMushaf==="function")applyMushaf();
@@ -182,7 +219,7 @@ function renderListenCard(){if(!listenState){
   $("#miniRing").style.strokeDashoffset=226;
   $("#miniPlayIcon").innerHTML=phIcon("play");return}
  const r=RECITERS.find(x=>x[0]===listenState.reciter)||RECITERS[0];
- $("#listenSurah").textContent=SURAHS[listenState.n-1].name;
+ $("#listenSurah").textContent=surahName(listenState.n);
  $("#listenReciter").textContent=r[1];
  $("#listenTime").textContent=fmtDur(listenState.time)+" / "+fmtDur(listenState.duration);
  const pct=listenState.duration?listenState.time/listenState.duration:0;
@@ -202,8 +239,8 @@ async function loadTafsir(n,a){const key=store.get("tafsir","muyassar");
   const j=await r.json();let tx=((j&&j.tafsir&&j.tafsir.text)||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
   if(tx)store.set(ck,tx);$("#sheetTafsir").textContent=tx||"—";
  }catch(e){$("#sheetTafsir").textContent="—"}}
-async function openSheet(n,a,txt){curAyah=a;$("#sheetTitle").textContent=SURAHS[n-1].name+" · "+digits(a);
- $("#sheetAyah").textContent=txt;$("#sheet").hidden=false;
+async function openSheet(n,a,txt){curAyah=a;$("#sheetTitle").textContent=surahName(n)+" · "+digits(a);
+ $("#sheetAyah").textContent=readerAyahText(n,a,txt);$("#sheet").hidden=false;
  $("#tafsirChips").innerHTML=TAFSIRS.map(t=>`<button class="chip" data-tf="${t[0]}">${t[1]}</button>`).join("");
  $$("#tafsirChips button").forEach(b=>b.onclick=()=>{store.set("tafsir",b.dataset.tf);loadTafsir(n,a)});
  loadTafsir(n,a)}
@@ -211,11 +248,11 @@ const START_PAGES=[1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282
 function ayahPage(n,a){const start=START_PAGES[n-1],end=n<114?START_PAGES[n]:604,total=SURAHS[n-1].ayahs;
  return Math.min(604,Math.max(start,Math.round(start+(end-start)*(a-1)/Math.max(total,1))))}
 function renderContinue(){const last=store.get("last",null);
- $("#continueSurah").textContent=last?SURAHS[last.n-1].name:(lang==="ar"?"الفاتحة":"Al-Faatiha");
+ $("#continueSurah").textContent=last?surahName(last.n):(lang==="ar"?"الفاتحة":"Al-Faatiha");
  $("#continueText").textContent=last?t("page")+" "+digits(ayahPage(last.n,last.ayah))+" · "+digits(last.ayah):t("page")+" "+digits(1);
  $("#continueBtn").onclick=()=>last?openSurah(last.n,last.ayah):openSurah(1,1);}
 function renderBookmarks(){const bm=store.get("bookmarks",[]);
- $("#bookmarkList").innerHTML=bm.length?bm.map((b,i)=>`<li data-i="${i}"><span>${SURAHS[b.n-1].name} · ${digits(b.a)}</span><button class="bm-del" data-del="${i}" aria-label="حذف العلامة">✕</button></li>`).join(""):`<li class="muted">${t("noBookmarks")}</li>`;
+ $("#bookmarkList").innerHTML=bm.length?bm.map((b,i)=>`<li data-i="${i}"><span>${surahName(b.n)} · ${digits(b.a)}</span><button class="bm-del" data-del="${i}" aria-label="حذف العلامة">✕</button></li>`).join(""):`<li class="muted">${t("noBookmarks")}</li>`;
  $$("#bookmarkList li[data-i]").forEach(li=>li.onclick=e=>{if(e.target.dataset.del!==undefined){bm.splice(+e.target.dataset.del,1);store.set("bookmarks",bm);renderBookmarks();return}const b=bm[+li.dataset.i];openSurah(b.n,b.a)});}
 /* adhkar */
 let adhkarCat="morning";let counts=store.get("adhkarCounts."+dayKey(),{});
@@ -300,7 +337,7 @@ $("#qSearch").oninput=e=>renderSurahs(e.target.value);
 $("#sheetClose").onclick=()=>$("#sheet").hidden=true;
 $("#sheetPlay").onclick=()=>playSurah(curSurah);
 $("#sheetBookmark").onclick=()=>{const bm=store.get("bookmarks",[]);if(!bm.some(b=>b.n===curSurah&&b.a===curAyah))bm.push({n:curSurah,a:curAyah});store.set("bookmarks",bm);renderBookmarks()};
-$("#sheetShare").onclick=()=>{const txt=$("#sheetAyah").textContent+" — "+SURAHS[curSurah-1].name+" "+curAyah;
+$("#sheetShare").onclick=()=>{const txt=$("#sheetAyah").textContent+" — "+surahName(curSurah)+" "+curAyah;
  if(navigator.share)navigator.share({text:txt});else navigator.clipboard&&navigator.clipboard.writeText(txt)};
 $("#calPrev").onclick=()=>{calOffset--;renderCalendar()};$("#calNext").onclick=()=>{calOffset++;renderCalendar()};
 $$("#themeSeg button").forEach(b=>b.onclick=()=>{theme=b.dataset.v;store.set("theme",theme);applyTheme()});
@@ -313,7 +350,7 @@ const sel=$("#reciterSel");sel.innerHTML=RECITERS.map(r=>`<option value="${r[0]}
 sel.value=store.get("reciter","minshawi");sel.onchange=()=>store.set("reciter",sel.value);
 const fr=$("#fontRange");fr.value=store.get("qfont",28);document.documentElement.style.setProperty("--qfont",fr.value+"px");
 fr.oninput=()=>{document.documentElement.style.setProperty("--qfont",fr.value+"px");store.set("qfont",+fr.value)};
-$("#versionLine").textContent="ليلة القدر · الإصدار 2.0.3 (20270101-0535)";
+$("#versionLine").textContent=(lang==="ar"?"ليلة القدر · الإصدار ":"Laylat al-Qadr · Version ")+APP_VERSION+" ("+APP_BUILD+")";
 /* ===== home tab: adhkar card, quick access, tools, ayah of day ===== */
 function adhkarPeriod(){const now=new Date(),mins=now.getHours()*60+now.getMinutes();
  if(timings)return mins>=prayerMins("Fajr")&&mins<prayerMins("Dhuhr")?"morning":"evening";
@@ -405,7 +442,7 @@ async function renderAyahDay(){const now=new Date(),start=new Date(now.getFullYe
  const doy=Math.floor((now-start)/864e5);const[n,a]=AYAH_DAY[doy%AYAH_DAY.length];ayahDayRef=[n,a];
  try{if(!window.__LAQ_TX||!window.__LAQ_TX[n])await loadScript(`data/text/${n}.js`);
   $("#ayahDayText").textContent=window.__LAQ_TX[n][a-1];
-  $("#ayahDayRef").textContent=(lang==="ar"?"سورة ":"Surah ")+SURAHS[n-1].name+" ("+digits(n)+":"+digits(a)+")";
+  $("#ayahDayRef").textContent=(lang==="ar"?"سورة ":"Surah ")+surahName(n)+" ("+digits(n)+":"+digits(a)+")";
  }catch(e){$("#ayahDayText").textContent="—"}}
 $("#ayahDayCard").onclick=()=>ayahDayRef&&openSurah(ayahDayRef[0],ayahDayRef[1]);
 
@@ -841,7 +878,7 @@ function checkMove(){if(!navigator.geolocation)return;
 window.laqBackup=function(){const data={};
  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
   if(k&&k.startsWith("laq2."))data[k]=localStorage.getItem(k)}
- const blob=new Blob([JSON.stringify({app:"laylat-al-qadr",version:"2.0.2",data},null,1)],{type:"application/json"});
+ const blob=new Blob([JSON.stringify({app:"laylat-al-qadr",version:APP_VERSION,data},null,1)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
  a.download="laylat-al-qadr-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 window.laqRestore=function(file){if(!file)return;
@@ -853,9 +890,11 @@ window.laqSleepTimer=function(mins){clearTimeout(sleepTimer);
  if(mins>0)sleepTimer=setTimeout(()=>{const p=$("#player");if(p)p.pause();stopAdhan()},mins*60000)};
 
 /* ===== init (was missing: app never rendered or registered the SW on load) ===== */
-applyLang();applyTheme();renderCalendar();fetchTimings();armScreenDua();armAdhkarReminders();
+[["applyLang",applyLang],["applyTheme",applyTheme],["calendar",renderCalendar],
+ ["timings",fetchTimings],["screenDua",armScreenDua],["adhkarReminders",armAdhkarReminders]
+].forEach(([label,fn])=>safe("init:"+label,fn));
 if("serviceWorker" in navigator&&navigator.serviceWorker.register)
- navigator.serviceWorker.register("sw.js?v=2.0.4",{updateViaCache:"none"}).catch(()=>{});
+ navigator.serviceWorker.register("sw.js?v="+APP_VERSION,{updateViaCache:"none"}).catch(()=>{});
 const adhanParam=new URLSearchParams(location.search).get("adhan");
 if(adhanParam&&["Fajr","Dhuhr","Asr","Maghrib","Isha"].includes(adhanParam))playAdhan(adhanParam);
 if(SET.detectMove&&navigator.permissions&&navigator.permissions.query)
@@ -885,16 +924,26 @@ function renderListenSurahs(){const r=RECITERS.find(x=>x[0]===listenReciter)||RE
  $("#listenSurahs").hidden=false;
  $("#listenSurahsTitle").textContent=(lang==="ar"?"سور بصوت ":"Surahs by ")+r[1];
  $("#listenSurahList").innerHTML=SURAHS.map(s=>
-  `<button class="set-row" data-n="${s.n}"><span class="set-text"><h4>${digits(s.n)} · ${s.name}</h4>
+  `<button class="set-row" data-n="${s.n}"><span class="set-text"><h4>${digits(s.n)} · ${surahName(s)}</h4>
    <p>${digits(s.ayahs)} ${t("ayahs")}</p></span>${phIcon("play-circle","duotone","chev")}</button>`).join("");
  $$("#listenSurahList .set-row").forEach(b=>b.onclick=()=>playSurah(+b.dataset.n,listenReciter));}
-function renderDownloads(){const done=store.get("textDownloaded",false);
- $("#downloadsSummary").textContent=done
+const TEXT_CACHE="laq-text";
+async function cachedTextCount(){if(typeof caches==="undefined")return 0;
+ try{const cache=await caches.open(TEXT_CACHE);let n=0;
+  for(let i=1;i<=114;i++)if(await cache.match("data/text/"+i+".js"))n++;
+  return n}catch(e){return 0}}
+async function renderDownloads(){const done=await cachedTextCount();
+ const all=done===114;
+ $("#downloadsSummary").textContent=all
   ?(lang==="ar"?"نص المصحف محمّل أوفلاين (١١٤ سورة)":"Mushaf text downloaded offline (114 surahs)")
+  :done?(lang==="ar"?"محمّل جزئيًا: ":"Partially downloaded: ")+digits(done)+" / "+digits(114)
   :(lang==="ar"?"نص المصحف غير محمّل بعد":"Mushaf text not downloaded yet");
- $("#downloadList").innerHTML=SURAHS.slice(0,3).map(s=>
-  `<div class="set-row static"><span class="set-text"><h4>${s.name}</h4></span>
-   <small>${done?(lang==="ar"?"محمّلة":"downloaded"):"—"}</small></div>`).join("")+
+ let rows="";
+ if(typeof caches!=="undefined"){try{const cache=await caches.open(TEXT_CACHE);
+  for(const s of SURAHS){const hit=await cache.match("data/text/"+s.n+".js");
+   rows+=`<div class="set-row static"><span class="set-text"><h4>${digits(s.n)} · ${surahName(s)}</h4></span>
+    <small>${hit?(lang==="ar"?"محمّلة":"downloaded"):"—"}</small></div>`}}catch(e){}}
+ $("#downloadList").innerHTML=rows||
   `<p class="muted center">${digits(114)} ${t("surahsWord")}</p>`}
 $$("#quranSeg button").forEach(b=>b.onclick=()=>{
  $$("#quranSeg button").forEach(x=>x.classList.toggle("active",x===b));
@@ -904,12 +953,22 @@ $$("#quranSeg button").forEach(b=>b.onclick=()=>{
  if(b.dataset.v==="listen")renderListen();
  if(b.dataset.v==="downloads")renderDownloads();});
 $("#downloadText").onclick=async()=>{const btn=$("#downloadText");btn.disabled=true;
- let ok=0;for(let n=1;n<=114;n++){try{
-   if(!window.__LAQ_TX||!window.__LAQ_TX[n])await loadScript(`data/text/${n}.js`);ok++}catch(e){}
-  if(n%20===0)$("#downloadsSummary").textContent=digits(n)+" / "+digits(114)}
+ let ok=0;
+ try{const cache=typeof caches!=="undefined"?await caches.open(TEXT_CACHE):null;
+  for(let n=1;n<=114;n++){try{
+    const url="data/text/"+n+".js";
+    if(cache&&await cache.match(url)){ok++}
+    else{const r=await fetch(url);if(!r.ok)throw new Error(r.status);
+     if(cache)await cache.put(url,r.clone());
+     if(!window.__LAQ_TX||!window.__LAQ_TX[n])await loadScript(url);
+     ok++}}catch(e){}
+   if(n%10===0||n===114)$("#downloadsSummary").textContent=
+    (lang==="ar"?"جارٍ التحميل… ":"Downloading… ")+digits(n)+" / "+digits(114)}
+ }catch(e){}
  store.set("textDownloaded",ok===114);btn.disabled=false;renderDownloads()};
 $("#clearDownloads").onclick=async()=>{store.set("textDownloaded",false);
- try{if(typeof caches!=="undefined")await caches.delete("laq-audio")}catch(e){}
+ try{if(typeof caches!=="undefined"){await caches.delete("laq-audio");
+  await caches.delete(TEXT_CACHE)}}catch(e){}
  renderDownloads()};
 $("#khatmaCard").onclick=()=>openTool("khatma");
 $("#qShare").onclick=()=>{const txt=lang==="ar"?"تطبيق ليلة القدر — الصلاة والقرآن والأدعية والأذكار":"Laylat al-Qadr app";
@@ -930,22 +989,37 @@ $("#player").addEventListener("timeupdate",()=>{const p=$("#player");
 $("#player").addEventListener("pause",renderListenCard);
 $("#player").addEventListener("play",renderListenCard);
 /* ayah text search across the whole mushaf (loads text files once, SW caches them) */
-let ayahSearchTimer=null;
+let ayahSearchTimer=null,ayahHits=[],ayahShown=30;
+function renderAyahHits(){const box=$("#ayahResults");
+ if(!ayahHits.length){box.innerHTML=
+   `<p class="muted center">${lang==="ar"?"لا نتائج في نص الآيات":"No ayah results"}</p>`;return}
+ const shown=ayahHits.slice(0,ayahShown);
+ box.innerHTML=`<h3 class="section-title">${t("searchResults")} · ${digits(ayahHits.length)}</h3>
+  <div class="card list-card">${shown.map(([n,a,v])=>
+   `<button class="set-row" data-n="${n}" data-a="${a}"><span class="set-text">
+    <h4>${surahName(n)} · ${digits(a)}</h4><p>${readerAyahText(n,a,v).slice(0,110)}</p></span></button>`).join("")}</div>`+
+  (ayahHits.length>ayahShown
+   ?`<button class="btn ghost wide" id="ayahMore">${lang==="ar"?"المزيد":"Show more"} (${digits(ayahHits.length-ayahShown)})</button>`:"");
+ $$("#ayahResults .set-row").forEach(b=>b.onclick=()=>openSurah(+b.dataset.n,+b.dataset.a));
+ const more=$("#ayahMore");if(more)more.onclick=()=>{ayahShown+=30;renderAyahHits()}}
 $("#qSearch").addEventListener("input",e=>{clearTimeout(ayahSearchTimer);
- const q=norm(e.target.value||"");const box=$("#ayahResults");
- if(q.length<3){box.innerHTML="";return}
+ const raw=e.target.value||"",q=norm(raw);const box=$("#ayahResults");
+ if(q.length<3){box.innerHTML="";ayahHits=[];return}
  ayahSearchTimer=setTimeout(async()=>{
-  for(let n=1;n<=114;n++){if(!window.__LAQ_TX||!window.__LAQ_TX[n]){
-   try{await loadScript(`data/text/${n}.js`)}catch(err){}}}
+  const missing=[];for(let n=1;n<=114;n++)
+   if(!window.__LAQ_TX||!window.__LAQ_TX[n])missing.push(n);
+  if(missing.length)box.innerHTML=
+   `<p class="muted center" role="status">${lang==="ar"?"جارٍ تحميل نص المصحف للبحث…":"Loading mushaf text for search…"} ${digits(114-missing.length)} / ${digits(114)}</p>`;
+  let loaded=114-missing.length;
+  for(const n of missing){
+   if(norm($("#qSearch").value||"")!==q)return;
+   try{await loadScript(`data/text/${n}.js`)}catch(err){}
+   loaded++;if(loaded%20===0)box.innerHTML=
+    `<p class="muted center" role="status">${lang==="ar"?"جارٍ تحميل نص المصحف للبحث…":"Loading mushaf text for search…"} ${digits(loaded)} / ${digits(114)}</p>`}
   if(norm($("#qSearch").value||"")!==q)return;
-  const hits=[];for(let n=1;n<=114&&hits.length<30;n++){
-   const verses=(window.__LAQ_TX||{})[n]||[];
-   verses.forEach((v,i)=>{if(hits.length<30&&norm(v).includes(q))hits.push([n,i+1,v])})}
-  box.innerHTML=hits.length?`<h3 class="section-title">${t("searchResults")} · ${digits(hits.length)}</h3>
-   <div class="card list-card">${hits.map(([n,a,v])=>
-    `<button class="set-row" data-n="${n}" data-a="${a}"><span class="set-text">
-     <h4>${SURAHS[n-1].name} · ${digits(a)}</h4><p>${v.slice(0,110)}</p></span></button>`).join("")}</div>`
-   :`<p class="muted center">${lang==="ar"?"لا نتائج في نص الآيات":"No ayah results"}</p>`;
-  $$("#ayahResults .set-row").forEach(b=>b.onclick=()=>openSurah(+b.dataset.n,+b.dataset.a));
+  ayahHits=[];ayahShown=30;
+  for(let n=1;n<=114;n++){const verses=(window.__LAQ_TX||{})[n]||[];
+   verses.forEach((v,i)=>{if(ayahMatches(v,raw))ayahHits.push([n,i+1,v])})}
+  renderAyahHits();
  },450)});
-renderListen();renderDownloads();
+safe("init:listen",renderListen);safe("init:downloads",renderDownloads);

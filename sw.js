@@ -1,7 +1,13 @@
-/* v2.0.4 force update */
-const C="laylat-al-qadr-v2.0.4",CORE=["./","index.html","app.css","app.js","icons-phosphor.js","data/surahs-data.js","data/adhkar-data.js","amiri-quran.woff2","audio/adhan.mp3","manifest.webmanifest","native-anim.css","native-anim.js","nav-gestures.js","icons/icon-192.png","icons/icon-512.png"];
-self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
-self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=="laq-audio").map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+/* v2.0.5 force update */
+const C="laylat-al-qadr-v2.0.5",CORE=["./","index.html","app.css","app.js","icons-phosphor.js","data/surahs-data.js","data/adhkar-data.js","amiri-quran.woff2","audio/adhan.mp3","manifest.webmanifest","native-anim.css","native-anim.js","nav-gestures.js","icons/icon-192.png","icons/icon-512.png"];
+/* Cache each CORE file on its own: one missing file (e.g. audio/adhan.mp3 or
+   amiri-quran.woff2 not yet uploaded to a host) must not fail the whole
+   install the way cache.addAll() did, which killed offline/adhan/font. */
+self.addEventListener("install",e=>e.waitUntil(
+ caches.open(C).then(c=>Promise.allSettled(CORE.map(u=>
+  fetch(u).then(r=>{if(!r.ok)throw new Error(u+" "+r.status);return c.put(u,r)}))))
+ .then(()=>self.skipWaiting())));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=="laq-audio"&&!k.startsWith("laq-text")).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;
  const u=new URL(e.request.url),fresh=e.request.mode==="navigate"||/\.(html|js|css|json)$/.test(u.pathname)||u.pathname.endsWith("/");
  if(fresh){e.respondWith(fetch(e.request).then(r=>{const cl=r.clone();if(u.origin===location.origin)caches.open(C).then(c=>c.put(e.request,cl));return r}).catch(()=>caches.match(e.request).then(h=>h||caches.match("index.html"))));return}

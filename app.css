@@ -401,3 +401,56 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
  #bottomNav button small{font-size:11px}}
 @media (min-width:412px){main{padding-inline:16px}}
 @media (min-width:700px){main{max-width:640px;margin-inline:auto}}
+
+/* 2.0.5: zero horizontal overflow at 320px (home/quran/adhkar measured
+   29/27/37px over). Grid/flex children may shrink, long nowrap labels wrap
+   or scale down only on narrow screens; design/colors/content unchanged. */
+html,body{overflow-x:hidden}
+.quran-cards>*,.adhkar-cards>*,.quick-grid>*,.theme-previews>*,
+.tracker-grid>*,.cal-grid>*{min-width:0}
+.mini-card,.listen-text,.adhkar-text,.continue-text,.set-text{min-width:0}
+.listen-text b{overflow-wrap:anywhere}
+#listenContinue{white-space:normal;text-align:start}
+@media (max-width:380px){
+ /* heroes: main padding-inline is 12px here, -14px margins overflowed */
+ .adhkar-hero,.quran-hero,.cal-hero,.settings-hero{margin-inline:-12px;padding-inline:16px}
+ /* home: tracker check circles (min-width:48px x6 > card) + adhkar row */
+ .check-circle{width:38px;height:38px;min-width:38px;min-height:38px}
+ .tracker-grid .tp-name{font-size:12px}
+ .tracker-grid .tp-time{font-size:12.5px}
+ .tracker-actions{gap:10px}
+ .adhkar-main{gap:10px}
+ .ring-wrap,.ring{width:66px;height:66px}
+ .adhkar-text h3{white-space:normal;font-size:19px}
+ .btn.pill{padding:11px 20px}
+ .continue-home{gap:10px}
+ .mushaf-tile{width:60px;height:60px}
+ .continue-text h3{font-size:21px;overflow-wrap:anywhere}
+ .header-next h2{font-size:38px}
+ .next-sub{white-space:normal}
+ .hijri{white-space:normal}
+ /* quran: listen card + last-read hero */
+ .quran-cards{gap:10px}
+ .play-ring,.play-ring svg{width:58px;height:58px}
+ .listen-row{gap:8px}
+ .listen-text b{font-size:18px}
+ .last-surah{font-size:34px;white-space:normal;overflow-wrap:anywhere}
+ .adhkar-hero-row{gap:10px}
+ .adhkar-hero-row>*{min-width:0}
+ .btn.light-pill{padding:12px 24px;flex:none}
+ .adhkar-hero h2{white-space:normal;font-size:27px}
+ /* adhkar: 3 mini cards, reminders switch row */
+ .adhkar-cards{gap:8px}
+ .mini-card{padding:14px 10px}
+ .mini-card b{font-size:16px;overflow-wrap:anywhere}
+ .rem-row{flex-wrap:wrap;gap:6px}
+ .switch.small{width:50px}
+ .switch.small.on i{inset-inline-start:21px}
+ /* generic rows that could push past 320 */
+ .set-row{gap:10px}
+ .set-text h4{overflow-wrap:anywhere}
+ .days-badge{width:62px;height:62px}
+ .cal-hero h3{white-space:normal;font-size:30px}
+ .settings-hero h3{white-space:normal}
+ .brand h1{font-size:19px}
+}
