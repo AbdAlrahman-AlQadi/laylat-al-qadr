@@ -1,9 +1,11 @@
-const C="laylat-al-qadr-v2.0.1-r1",CORE=["./","index.html","app.css","app.js","icons-phosphor.js","data/surahs-data.js","data/adhkar-data.js","fonts/amiri-quran.woff2","manifest.webmanifest","native-anim.css","native-anim.js","nav-gestures.js","icons/icon-192.png","icons/icon-512.png"];
+const C="laylat-al-qadr-v2.0.2-r1",CORE=["./","index.html","app.css","app.js","icons-phosphor.js","data/surahs-data.js","data/adhkar-data.js","fonts/amiri-quran.woff2","manifest.webmanifest","native-anim.css","native-anim.js","nav-gestures.js","icons/icon-192.png","icons/icon-512.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=="laq-audio").map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;
+ const u=new URL(e.request.url),fresh=e.request.mode==="navigate"||/\.(html|js|css|json)$/.test(u.pathname)||u.pathname.endsWith("/");
+ if(fresh){e.respondWith(fetch(e.request).then(r=>{const cl=r.clone();if(u.origin===location.origin)caches.open(C).then(c=>c.put(e.request,cl));return r}).catch(()=>caches.match(e.request).then(h=>h||caches.match("index.html"))));return}
  e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{const cl=r.clone();
-  if(new URL(e.request.url).origin===location.origin)caches.open(C).then(c=>c.put(e.request,cl));return r}).catch(()=>hit)))});
+  if(u.origin===location.origin)caches.open(C).then(c=>c.put(e.request,cl));return r}).catch(()=>hit)))});
 /* Prayer notifications: best-effort scheduling while the SW stays alive.
    Browsers may terminate the SW; exact alarms when fully closed need a native app. */
 let timers=[];

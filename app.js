@@ -310,7 +310,7 @@ const sel=$("#reciterSel");sel.innerHTML=RECITERS.map(r=>`<option value="${r[0]}
 sel.value=store.get("reciter","minshawi");sel.onchange=()=>store.set("reciter",sel.value);
 const fr=$("#fontRange");fr.value=store.get("qfont",28);document.documentElement.style.setProperty("--qfont",fr.value+"px");
 fr.oninput=()=>{document.documentElement.style.setProperty("--qfont",fr.value+"px");store.set("qfont",+fr.value)};
-$("#versionLine").textContent="ليلة القدر · الإصدار 2.0.1 (20270101-0425)";
+$("#versionLine").textContent="ليلة القدر · الإصدار 2.0.2 (20270101-0510)";
 /* ===== home tab: adhkar card, quick access, tools, ayah of day ===== */
 function adhkarPeriod(){const now=new Date(),mins=now.getHours()*60+now.getMinutes();
  if(timings)return mins>=prayerMins("Fajr")&&mins<prayerMins("Dhuhr")?"morning":"evening";
