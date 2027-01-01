@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ليلة القدر</title>
+<title>ليلة القدر · المصحف والصلاة والأذكار</title>
+<meta name="description" content="تطبيق ليلة القدر: المصحف كاملًا بتلاوات ٢٤ إصدارًا من ١٩ قارئًا، ٧ تفاسير، بحث في نص المصحف، مواقيت صلاة وأذان، أدعية وأذكار موثقة، ويعمل دون اتصال.">
+<meta property="og:title" content="ليلة القدر"><meta property="og:description" content="المصحف والصلاة والأدعية والأذكار">
+<meta property="og:image" content="icons/icon-512.png">
 <meta name="theme-color" content="#101113">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-192.png">
-<link rel="icon" type="image/png" sizes="16x16" href="icons/icon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
@@ -312,7 +314,10 @@
       <button class="btn ghost" id="shareApp" data-i18n="share">مشاركة</button></div>
     <button class="set-row" data-panel="panel-about"><span class="set-icon"><span class="ph " data-ph="info"></span></span>
       <span class="set-text"><h4 data-i18n="about">عن التطبيق</h4><p data-i18n="aboutSub">الأفكار والطلبات والتواصل</p></span><span class="ph chev" data-ph="caret-left"></span></button>
-    <div class="set-panel" id="panel-about" hidden><p class="muted" id="aboutText"></p></div>
+    <div class="set-panel" id="panel-about" hidden><p class="muted" id="aboutText"></p>
+<button class="card" onclick="laqBackup()">نسخة احتياطية (علامات وختمة وموضع وإعدادات)</button>
+<label class="card">استعادة نسخة احتياطية<input type="file" accept="application/json" onchange="laqRestore(this.files[0])"></label>
+<label class="field"><span>مؤقت نوم المشغل (دقائق، 0 إيقاف)</span><input type="number" min="0" max="180" value="0" onchange="laqSleepTimer(+this.value)"></label></div>
     <button class="set-row" data-panel="panel-licenses"><span class="set-icon"><span class="ph " data-ph="file-text"></span></span>
       <span class="set-text"><h4 data-i18n="licenses">التراخيص والمصادر</h4><p data-i18n="licensesSub">محتوى وخرائط وبرمجيات من جهات أخرى</p></span><span class="ph chev" data-ph="caret-left"></span></button>
     <div class="set-panel" id="panel-licenses" hidden><ul class="rows small-rows" id="licenseList"></ul></div>

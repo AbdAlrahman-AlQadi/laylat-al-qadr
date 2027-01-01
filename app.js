@@ -209,8 +209,8 @@ function renderContinue(){const last=store.get("last",null);
  $("#continueText").textContent=last?t("page")+" "+digits(ayahPage(last.n,last.ayah))+" · "+digits(last.ayah):t("page")+" "+digits(1);
  $("#continueBtn").onclick=()=>last?openSurah(last.n,last.ayah):openSurah(1,1);}
 function renderBookmarks(){const bm=store.get("bookmarks",[]);
- $("#bookmarkList").innerHTML=bm.length?bm.map((b,i)=>`<li data-i="${i}"><span>${SURAHS[b.n-1].name} · ${digits(b.a)}</span>${phIcon("bookmark-simple")}</li>`).join(""):`<li class="muted">${t("noBookmarks")}</li>`;
- $$("#bookmarkList li[data-i]").forEach(li=>li.onclick=()=>{const b=bm[+li.dataset.i];openSurah(b.n,b.a)});}
+ $("#bookmarkList").innerHTML=bm.length?bm.map((b,i)=>`<li data-i="${i}"><span>${SURAHS[b.n-1].name} · ${digits(b.a)}</span><button class="bm-del" data-del="${i}" aria-label="حذف العلامة">✕</button></li>`).join(""):`<li class="muted">${t("noBookmarks")}</li>`;
+ $$("#bookmarkList li[data-i]").forEach(li=>li.onclick=e=>{if(e.target.dataset.del!==undefined){bm.splice(+e.target.dataset.del,1);store.set("bookmarks",bm);renderBookmarks();return}const b=bm[+li.dataset.i];openSurah(b.n,b.a)});}
 /* adhkar */
 let adhkarCat="morning";let counts=store.get("adhkarCounts."+dayKey(),{});
 function adhkarCats(){return (window.__LAQ_ADHKAR__||[]).filter(c=>typeof SET==="undefined"||!SET.hiddenAdhkar.includes(c.id))}
@@ -581,12 +581,13 @@ $$("#quranSeg button").forEach(b=>b.onclick=()=>{quranMode=b.dataset.v;
  if(quranMode==="downloads")renderDownloads();});
 $("#qSearch").addEventListener("input",e=>{if(quranMode==="listen")renderReciters(e.target.value);
  else if(quranMode==="read")ayahSearch(e.target.value)});
-async function ayahSearch(q){const box=$("#ayahResults");q=q.trim();
+async function ayahSearch(q){const box=$("#ayahResults");q=q.trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+ const nm=q.match(/^(.+?)\s+(\d{1,3})$/);if(nm){const sn=SURAHS.find(x=>norm(x.name)===norm(nm[1])||norm(x.name.replace(/^ال/,""))===norm(nm[1].replace(/^ال/,"")));if(sn&&+nm[2]<=sn.ayahs){box.innerHTML=`<button class="card ayah-day" id="ayahJump"><span>${sn.name} (${digits(sn.n)}:${digits(+nm[2])})</span></button>`;$("#ayahJump").onclick=()=>openSurah(sn.n,+nm[2]);return}}
  const m=q.match(/^(\d{1,3})[:：](\d{1,3})$/);
  if(m){const n=+m[1],a=+m[2];if(SURAHS[n-1]&&a<=SURAHS[n-1].ayahs){
   box.innerHTML=`<button class="card ayah-day" id="ayahJump"><span>${SURAHS[n-1].name} (${digits(n)}:${digits(a)})</span></button>`;
   $("#ayahJump").onclick=()=>openSurah(n,a);return}}
- if(q.length<4||/^\d+$/.test(q)){box.innerHTML="";return}
+ if(q.length<3||/^\d+$/.test(q)){box.innerHTML="";return}
  box.innerHTML=`<p class="muted center">…</p>`;const nq=norm(q),hits=[];
  for(let n=1;n<=114&&hits.length<20;n++){
   if(!window.__LAQ_TX||!window.__LAQ_TX[n]){try{await loadScript(`data/text/${n}.js`)}catch(e){continue}}
@@ -663,6 +664,11 @@ playerEl.addEventListener("play",renderListenCard);playerEl.addEventListener("pa
  if(listenState)store.set("listen",listenState);renderListenCard()});
 
 applyLang();applyTheme();fetchTimings();renderContinue();renderSettings();applyTrack();armScreenDua();checkMove();armAdhkarReminders();
-if(new URLSearchParams(location.search).get("adhan"))playAdhan(new URLSearchParams(location.search).get("adhan"));
+const _p=new URLSearchParams(location.search);if(_p.get("adhan"))playAdhan(_p.get("adhan"));
+const _sn=+(_p.get("surah")||_p.get("s")||0),_sa=+(_p.get("ayah")||_p.get("a")||1);
+if(_sn>=1&&_sn<=114)setTimeout(()=>openSurah(_sn,Math.min(_sa,SURAHS[_sn-1].ayahs)),300);
+window.laqBackup=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("laq2."))o[k]=localStorage.getItem(k)}const b=new Blob([JSON.stringify({app:"laylat-al-qadr",version:"2.0.0",data:o})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="laylat-al-qadr-backup.json";a.click()};
+window.laqRestore=f=>f.text().then(t=>{const o=JSON.parse(t).data||{};Object.entries(o).forEach(([k,v])=>{if(k.startsWith("laq2."))localStorage.setItem(k,v)});location.reload()});
+window.laqSleepTimer=min=>{clearTimeout(window.__sleepT);if(min>0)window.__sleepT=setTimeout(()=>{try{playerEl.pause()}catch(e){}try{stopAdhan()}catch(e){}},min*60000)};
 setTimeout(()=>$("#splash").classList.add("hide"),1400);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
