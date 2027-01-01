@@ -1,4 +1,5 @@
-const C="laylat-al-qadr-v2.0.2-r2",CORE=["./","index.html","app.css","app.js","icons-phosphor.js","data/surahs-data.js","data/adhkar-data.js","amiri-quran.woff2","audio/adhan.mp3","manifest.webmanifest","native-anim.css","native-anim.js","nav-gestures.js","icons/icon-192.png","icons/icon-512.png"];
+/* v2.0.4 force update */
+const C="laylat-al-qadr-v2.0.4",CORE=["./","index.html","app.css","app.js","icons-phosphor.js","data/surahs-data.js","data/adhkar-data.js","amiri-quran.woff2","audio/adhan.mp3","manifest.webmanifest","native-anim.css","native-anim.js","nav-gestures.js","icons/icon-192.png","icons/icon-512.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=="laq-audio").map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;

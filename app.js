@@ -855,7 +855,7 @@ window.laqSleepTimer=function(mins){clearTimeout(sleepTimer);
 /* ===== init (was missing: app never rendered or registered the SW on load) ===== */
 applyLang();applyTheme();renderCalendar();fetchTimings();armScreenDua();armAdhkarReminders();
 if("serviceWorker" in navigator&&navigator.serviceWorker.register)
- navigator.serviceWorker.register("sw.js").catch(()=>{});
+ navigator.serviceWorker.register("sw.js?v=2.0.4",{updateViaCache:"none"}).catch(()=>{});
 const adhanParam=new URLSearchParams(location.search).get("adhan");
 if(adhanParam&&["Fajr","Dhuhr","Asr","Maghrib","Isha"].includes(adhanParam))playAdhan(adhanParam);
 if(SET.detectMove&&navigator.permissions&&navigator.permissions.query)
